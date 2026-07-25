@@ -41,16 +41,16 @@ export function SignalLensHeroCopy({
       <h1>{copy.headline}</h1>
       <p className={styles.subtitle}>{copy.subtitle}</p>
       <div className={styles.actions} aria-label={copy.eyebrow}>
-        <button
+        <a
           className={styles.primaryAction}
+          href="#signal-lens-method"
           onBlur={() => onPrimaryProximityChange?.(false)}
           onFocus={() => onPrimaryProximityChange?.(true)}
           onPointerEnter={() => onPrimaryProximityChange?.(true)}
           onPointerLeave={() => onPrimaryProximityChange?.(false)}
-          type="button"
         >
           {copy.primaryAction}
-        </button>
+        </a>
         <a className={styles.secondaryAction} href="#signal-lens-method">
           {copy.secondaryAction}
         </a>
@@ -150,7 +150,16 @@ export function SignalLensHero() {
           data-signal-lens-wordmark
           href="/visual-lab/signal-lens"
         >
-          <span aria-hidden="true">THE LIVING OBSERVATORY</span>
+          <span aria-hidden="true" className={styles.wordmarkFull}>
+            THE LIVING OBSERVATORY
+          </span>
+          <span
+            aria-hidden="true"
+            className={styles.wordmarkCompact}
+            data-signal-lens-wordmark-compact
+          >
+            LIVING
+          </span>
         </a>
         <div className={styles.headerControls}>
           <div className={styles.languagePreview} data-signal-lens-language-preview>
@@ -175,9 +184,9 @@ export function SignalLensHero() {
               中文
             </button>
           </div>
-          <button aria-label="Menu" className={styles.menuButton} type="button">
+          <div aria-hidden="true" className={styles.menuButton}>
             <span aria-hidden="true" />
-          </button>
+          </div>
         </div>
       </header>
       <div className={styles.instrumentStage}>

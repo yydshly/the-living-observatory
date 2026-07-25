@@ -66,6 +66,10 @@
   text-decoration: none;
 }
 
+.wordmarkCompact {
+  display: none;
+}
+
 .headerControls,
 .languagePreview {
   display: flex;
@@ -95,7 +99,6 @@
   border: 1px solid transparent;
   background: transparent;
   color: var(--color-text-primary);
-  cursor: pointer;
 }
 
 .menuButton::before,
@@ -127,7 +130,6 @@
 }
 
 .languageButton:focus-visible,
-.menuButton:focus-visible,
 .wordmark:focus-visible,
 .primaryAction:focus-visible,
 .secondaryAction:focus-visible {
@@ -175,11 +177,13 @@
 
 .primaryAction,
 .secondaryAction {
+  box-sizing: border-box;
   min-height: 44px;
   padding: 10px 18px;
   border: 1px solid var(--border-strong);
   font-family: var(--font-body);
   font-size: 0.9375rem;
+  line-height: 22px;
   text-decoration: none;
   cursor: pointer;
 }
@@ -302,11 +306,18 @@
   }
 
   .wordmark {
-    display: grid;
-    width: 44px;
+    width: auto;
     min-height: 44px;
-    overflow: hidden;
-    white-space: nowrap;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .wordmarkFull {
+    display: none;
+  }
+
+  .wordmarkCompact {
+    display: inline;
   }
 
   .languagePreview {
