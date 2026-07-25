@@ -23,7 +23,8 @@ describe('Signal Lens entrance timeline', () => {
     expect(getSignalLensEntrancePhase(8_000)).toBe('pointer');
     expect(getSignalLensEntrancePhase(9_000)).toBe('focus');
     expect(getSignalLensEntrancePhase(10_000)).toBe('idle');
-    expect(getSignalLensEntrancePhase(11_000)).toBe('complete');
+    expect(getSignalLensEntrancePhase(11_000)).toBe('idle');
+    expect(getSignalLensEntrancePhase(12_000)).toBe('complete');
     expect(getSignalLensEntrancePhase(50_000)).toBe('complete');
   });
 

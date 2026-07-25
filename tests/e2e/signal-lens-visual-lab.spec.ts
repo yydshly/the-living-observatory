@@ -25,43 +25,102 @@ test.describe('Signal Lens visual lab', () => {
       page.getByRole('heading', { name: 'Observe where intelligence meets everyday life.' }),
     ).toBeVisible();
     await expect(primaryAction).toBeVisible();
-    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'capture');
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('capture');
 
-    await expect
-      .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflowY))
-      .not.toBe('hidden');
-
-    await page.clock.fastForward(2_000);
-    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'refract');
-
-    await page.clock.fastForward(5_000);
-    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'scan');
-    await expect(page.locator('[data-instrument-part="signal-scan"]')).toHaveCount(1);
+    await page.evaluate(() => window.scrollTo(0, 1));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
     await page.clock.fastForward(1_000);
-    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'pointer');
-    await hero.hover({ position: { x: 900, y: 300 } });
-    await expect
-      .poll(() =>
-        hero.evaluate((element) => element.style.getPropertyValue('--signal-lens-tick-x')),
-      )
-      .not.toBe('0px');
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('filament');
 
     await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('refract');
+
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('copy');
+
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('method');
+
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('actions');
+
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('coordinates');
+
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('scan');
+    expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(1);
+
+    await page.clock.fastForward(799);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('scan');
+    expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(1);
+    expect(
+      await page
+        .locator('[data-instrument-part="signal-scan"] path')
+        .evaluate((element) => getComputedStyle(element).animationDuration),
+    ).toBe('0.8s');
+
+    await page.clock.fastForward(1);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('scan');
+
+    await page.clock.fastForward(200);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('pointer');
+    const yokeBeforePointer = await page
+      .locator('[data-instrument-part="asymmetric-yoke"]')
+      .boundingBox();
+    await hero.hover({ position: { x: 1400, y: 800 } });
+    const pointerOffsets = await hero.evaluate((element) => ({
+      plateX: Number.parseFloat(element.style.getPropertyValue('--signal-lens-plate-x')),
+      plateY: Number.parseFloat(element.style.getPropertyValue('--signal-lens-plate-y')),
+      tickX: Number.parseFloat(element.style.getPropertyValue('--signal-lens-tick-x')),
+    }));
+    const yokeAfterPointer = await page
+      .locator('[data-instrument-part="asymmetric-yoke"]')
+      .boundingBox();
+
+    expect(Math.abs(pointerOffsets.tickX)).toBeLessThanOrEqual(14);
+    expect(Math.abs(pointerOffsets.plateX)).toBeLessThanOrEqual(6);
+    expect(Math.abs(pointerOffsets.plateY)).toBeLessThanOrEqual(6);
+    expect(yokeAfterPointer).toEqual(yokeBeforePointer);
+
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('focus');
     await primaryAction.focus();
-    await expect(hero).toHaveAttribute('data-signal-lens-primary-proximity', 'true');
-    await expect
-      .poll(() =>
-        page
-          .locator('[data-instrument-part="rectangular-slit"]')
-          .evaluate((element) => getComputedStyle(element).filter),
-      )
-      .toContain('brightness');
+    expect(await hero.getAttribute('data-signal-lens-primary-proximity')).toBe('true');
+    expect(
+      await page
+        .locator('[data-instrument-part="rectangular-slit"]')
+        .evaluate((element) => getComputedStyle(element).filter),
+    ).toBe('brightness(1.12) contrast(1.12)');
 
-    await page.clock.fastForward(2_000);
-    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
-    await expect(page.getByText('PUBLIC OBSERVATIONS 路 0', { exact: true })).toBeVisible();
-    await expect(page.locator('[data-instrument-part="signal-scan"]')).toHaveCount(0);
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('idle');
+
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('idle');
+
+    await page.clock.fastForward(1_000);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('complete');
+    expect(await page.getByText('PUBLIC OBSERVATIONS 路 0', { exact: true }).isVisible()).toBe(
+      true,
+    );
+    expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(0);
+  });
+
+  test('recovers the current phase when a visible document event follows a suspended clock', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date('2026-07-25T00:00:00Z') });
+    await page.goto('/visual-lab/signal-lens');
+
+    const hero = page.locator('[data-signal-lens-hero]');
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('capture');
+
+    await page.clock.setFixedTime(new Date('2026-07-25T00:00:13Z'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('complete');
   });
 
   test('is directly accessible but absent from public navigation', async ({ page }) => {

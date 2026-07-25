@@ -1,6 +1,6 @@
 .hero {
   position: relative;
-  min-height: 900px;
+  min-height: max(900px, calc(100vh + 1px));
   overflow: hidden;
   isolation: isolate;
   background: var(--color-void);
@@ -220,7 +220,6 @@
 
 .instrumentStage :global([data-instrument-part='rectangular-slit']) {
   transform: translateX(35px);
-  transition: filter var(--duration-micro) var(--ease-observe);
 }
 
 .instrumentStage :global([data-optical-plate]) {

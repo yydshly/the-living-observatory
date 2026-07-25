@@ -10,7 +10,7 @@ export const signalLensEntranceMilestones = [
   [8_000, 'pointer'],
   [9_000, 'focus'],
   [10_000, 'idle'],
-  [11_000, 'complete'],
+  [12_000, 'complete'],
 ] as const;
 
 export type SignalLensEntrancePhase = (typeof signalLensEntranceMilestones)[number][1];
