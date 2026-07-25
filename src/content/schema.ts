@@ -21,6 +21,7 @@ export const projectStatusSchema = z.enum(['concept', 'active', 'paused', 'archi
 export const publicationStatusSchema = z.enum(['draft', 'published', 'unlisted']);
 export const readinessSchema = z.enum(['pending', 'ready']);
 export const assetTruthTypeSchema = z.enum(['real', 'generated', '3d', 'video', 'audio']);
+export const assetUsageSchema = z.enum(['evidence', 'presentation', 'identity']);
 
 export const assetReferenceSchema = z
   .object({
@@ -42,6 +43,7 @@ export const assetReferenceSchema = z
     captionTranscriptState: z.enum(['not-required', 'available', 'missing']),
     captionTranscriptReference: z.string().trim().min(1).optional(),
     containsSpokenContent: z.boolean().default(false),
+    usage: assetUsageSchema.optional(),
     path: z.string().startsWith('/assets/').optional(),
     externalUrl: z
       .url()

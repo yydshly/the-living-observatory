@@ -61,6 +61,17 @@ describe('asset registry governance', () => {
     );
   });
 
+  it('rejects generated material declared as identity', () => {
+    const asset = validPublicImage();
+    asset.authenticityClassification = 'generated';
+    asset.declaredUse = 'identity';
+    asset.filePath = '/assets/generated/asset-valid-image/field-photograph.jpg';
+
+    expect(validate([asset]).errors.join('\n')).toContain(
+      'OH-01 assets.asset-valid-image.authenticityClassification',
+    );
+  });
+
   it('keeps generated material out of evidence directories', () => {
     const asset = validPublicImage();
     asset.authenticityClassification = 'generated';

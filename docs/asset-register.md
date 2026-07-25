@@ -66,6 +66,8 @@ Every registry entry needs a non-empty truthful description. Images require alt 
 
 ## Publication gate
 
-`npm run validate:assets` validates the registry and any future content-level `AssetReference`. Production builds invoke it before `next build`. A content reference must resolve to a registered asset with the same Observation association, published status, and public-use license. It cannot resolve to an unknown, pending, unpublished, restricted, or generated-as-evidence asset.
+`npm run validate:assets` validates the registry against the existing `contentRegistry.assets` `AssetReference` records. Production builds invoke it before `next build`. A content reference must resolve to a registered asset with the same Observation association, published status, and public-use license. It cannot resolve to an unknown, pending, unpublished, restricted, or generated-as-evidence-or-identity asset.
+
+Content AssetReferences may state `usage` as `evidence`, `presentation`, or `identity`. Generated material may be presented when disclosed as such, but it must never be declared or referenced as evidence or identity.
 
 When validation fails, correct the cited Observation ID, asset ID, and field. Do not weaken validation or substitute missing material.

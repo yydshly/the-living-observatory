@@ -1,11 +1,13 @@
 import { pendingObservations } from '../content/examples';
+import {
+  assetReferenceSchema as contentAssetReferenceSchema,
+  type AssetReference as ContentAssetReference,
+} from '../content/schema';
 
 import { localAssetPathError } from './paths';
 import {
-  assetReferenceSchema,
   assetRegistryEntrySchema,
   pendingAssetIntakeSchema,
-  type AssetReference,
   type AssetRegistry,
   type AssetRegistryEntry,
   type PendingAssetIntake,
@@ -14,7 +16,7 @@ import {
 type ParsedRegistry = {
   assets: AssetRegistryEntry[];
   pendingIntakes: PendingAssetIntake[];
-  assetReferences: AssetReference[];
+  assetReferences: ContentAssetReference[];
 };
 
 export type AssetValidationResult = { errors: string[]; registry: ParsedRegistry };
@@ -50,6 +52,14 @@ const intakeIdFor = (intake: unknown, fallback: string) =>
   typeof (intake as { observationId?: unknown }).observationId === 'string'
     ? (intake as { observationId: string }).observationId
     : fallback;
+const referenceScopesFor = (reference: unknown, fallback: string) =>
+  typeof reference === 'object' &&
+  reference !== null &&
+  Array.isArray((reference as { associatedObservationIds?: unknown }).associatedObservationIds)
+    ? (reference as { associatedObservationIds: unknown[] }).associatedObservationIds.filter(
+        (id): id is string => typeof id === 'string',
+      )
+    : [fallback];
 
 function scopeError(
   errors: string[],
@@ -189,16 +199,18 @@ export function validateAssetRegistry(registry: AssetRegistry): AssetValidationR
 
   registry.assetReferences.forEach((candidate, index) => {
     const fallback = `assetReference[${index}]`;
-    const observationId = intakeIdFor(candidate, fallback);
-    const result = assetReferenceSchema.safeParse(candidate);
+    const scopes = referenceScopesFor(candidate, fallback);
+    const result = contentAssetReferenceSchema.safeParse(candidate);
     if (!result.success) {
       result.error.issues.forEach((issue) =>
-        scopeError(
-          errors,
-          observationId,
-          `assetReferences.${fallback}`,
-          issuePath(issue.path),
-          issue.message,
+        scopes.forEach((observationId) =>
+          scopeError(
+            errors,
+            observationId,
+            `assetReferences.${fallback}`,
+            issuePath(issue.path),
+            issue.message,
+          ),
         ),
       );
       return;
@@ -250,13 +262,16 @@ export function validateAssetRegistry(registry: AssetRegistry): AssetValidationR
           scopeError(errors, observationId, subject, 'licenseStatus', 'must permit public use');
         }
       }
-      if (asset.authenticityClassification === 'generated' && asset.declaredUse === 'evidence') {
+      if (
+        asset.authenticityClassification === 'generated' &&
+        (asset.declaredUse === 'evidence' || asset.declaredUse === 'identity')
+      ) {
         scopeError(
           errors,
           observationId,
           subject,
           'authenticityClassification',
-          'generated assets cannot be declared as evidence',
+          'generated assets cannot be declared as evidence or identity',
         );
       }
       if (
@@ -280,60 +295,43 @@ export function validateAssetRegistry(registry: AssetRegistry): AssetValidationR
     const subject = `assetReferences.${reference.id}`;
     const asset = assetsById.get(reference.id);
     if (!asset) {
-      scopeError(
-        errors,
-        reference.observationId,
-        subject,
-        'id',
-        'references an unknown registered asset',
+      reference.associatedObservationIds.forEach((observationId) =>
+        scopeError(errors, observationId, subject, 'id', 'references an unknown registered asset'),
       );
       return;
     }
-    if (!asset.associatedObservationIds.includes(reference.observationId)) {
-      scopeError(
-        errors,
-        reference.observationId,
-        subject,
-        'observationId',
-        'does not match the registered asset association',
-      );
-    }
-    if (asset.publicationStatus !== 'published') {
-      scopeError(
-        errors,
-        reference.observationId,
-        subject,
-        'publicationStatus',
-        'must be published',
-      );
-    }
-    if (!publicUseLicenses.has(asset.licenseStatus)) {
-      scopeError(
-        errors,
-        reference.observationId,
-        subject,
-        'licenseStatus',
-        'must permit public use',
-      );
-    }
-    if (asset.authenticityClassification === 'pending') {
-      scopeError(
-        errors,
-        reference.observationId,
-        subject,
-        'id',
-        'must not resolve to a pending asset',
-      );
-    }
-    if (reference.usage === 'evidence' && asset.authenticityClassification === 'generated') {
-      scopeError(
-        errors,
-        reference.observationId,
-        subject,
-        'usage',
-        'cannot use a generated asset as evidence',
-      );
-    }
+    reference.associatedObservationIds.forEach((observationId) => {
+      if (!asset.associatedObservationIds.includes(observationId)) {
+        scopeError(
+          errors,
+          observationId,
+          subject,
+          'associatedObservationIds',
+          'does not match the registered asset association',
+        );
+      }
+      if (asset.publicationStatus !== 'published') {
+        scopeError(errors, observationId, subject, 'publicationStatus', 'must be published');
+      }
+      if (!publicUseLicenses.has(asset.licenseStatus)) {
+        scopeError(errors, observationId, subject, 'licenseStatus', 'must permit public use');
+      }
+      if (asset.authenticityClassification === 'pending') {
+        scopeError(errors, observationId, subject, 'id', 'must not resolve to a pending asset');
+      }
+      if (
+        (reference.usage === 'evidence' || reference.usage === 'identity') &&
+        (asset.authenticityClassification === 'generated' || reference.truthType === 'generated')
+      ) {
+        scopeError(
+          errors,
+          observationId,
+          subject,
+          'usage',
+          'cannot use generated material as evidence or identity',
+        );
+      }
+    });
   });
 
   return { errors, registry: parsed };

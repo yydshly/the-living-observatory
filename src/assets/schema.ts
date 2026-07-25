@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { AssetReference as ContentAssetReference } from '../content/schema';
 
 export const assetTypeSchema = z.enum(['image', 'video', 'audio', 'model', 'document']);
 export const authenticityClassificationSchema = z.enum([
@@ -109,19 +110,10 @@ export const pendingAssetIntakeSchema = z
   })
   .strict();
 
-export const assetReferenceSchema = z
-  .object({
-    id: z.string().trim().min(1),
-    observationId: z.string().trim().min(1),
-    usage: z.enum(['evidence', 'presentation', 'identity']),
-  })
-  .strict();
-
 export type AssetRegistryEntry = z.infer<typeof assetRegistryEntrySchema>;
 export type PendingAssetIntake = z.infer<typeof pendingAssetIntakeSchema>;
-export type AssetReference = z.infer<typeof assetReferenceSchema>;
 export type AssetRegistry = {
   assets: AssetRegistryEntry[];
   pendingIntakes: PendingAssetIntake[];
-  assetReferences: AssetReference[];
+  assetReferences: ContentAssetReference[];
 };
