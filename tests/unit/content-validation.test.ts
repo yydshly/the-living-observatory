@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { pendingObservations } from '../../src/content/examples';
+import { assetRegistry } from '../../src/assets/registry';
+import { contentRegistry, pendingObservations } from '../../src/content/examples';
 import type { AssetReference, FieldNote, Observation } from '../../src/content/schema';
 import { createContentRepository } from '../../src/content/repository';
 import { assertContentReadiness, validateContentRegistry } from '../../src/content/validation';
@@ -267,11 +268,7 @@ describe('content readiness validation', () => {
   });
 
   it('keeps pending metadata-only projects out of public repository queries', () => {
-    const repository = createContentRepository({
-      observations: pendingObservations,
-      fieldNotes: [],
-      assets: [],
-    });
+    const repository = createContentRepository(contentRegistry);
 
     expect(repository.getPublishableObservations()).toEqual([]);
     expect(pendingObservations).toHaveLength(5);
@@ -279,5 +276,41 @@ describe('content readiness validation', () => {
       true,
     );
     expect(pendingObservations.every((observation) => !('sections' in observation))).toBe(true);
+  });
+
+  it('keeps Companion Habitat as a metadata-only pending intake with its required editorial inputs', () => {
+    const companionHabitat = pendingObservations.find(
+      (observation) => observation.missionId === 'OH-01',
+    );
+    const repository = createContentRepository({
+      observations: pendingObservations,
+      fieldNotes: [],
+      assets: [],
+    });
+
+    expect(companionHabitat).toMatchObject({
+      readiness: 'pending',
+      slug: 'companion-habitat',
+      localizedNarrativeAvailable: false,
+    });
+    expect(companionHabitat).not.toHaveProperty('sections');
+    expect(companionHabitat).not.toHaveProperty('assets');
+    expect(contentRegistry.assets).toEqual([]);
+    expect(assetRegistry).toEqual([]);
+    expect(repository.getPublishableObservations()).not.toContainEqual(companionHabitat);
+    expect(companionHabitat?.missingMaterials).toEqual(
+      expect.arrayContaining([
+        'Signal section — authored English and Simplified Chinese source material',
+        'Question section — authored English and Simplified Chinese source material',
+        'Hypothesis section — authored English and Simplified Chinese source material',
+        'Experiment section — authored English and Simplified Chinese source material',
+        'Experience section — authored English and Simplified Chinese source material',
+        'Discovery section — authored English and Simplified Chinese source material',
+        'Next Unknown section — authored English and Simplified Chinese source material',
+        'Real hero and evidence assets — source files, provenance, rights clearance, public-use status, and accessibility descriptions',
+        'Technical explanation — implementation details supplied and approved for public disclosure',
+        'Current limitations and unresolved questions — source material supplied and approved for public disclosure',
+      ]),
+    );
   });
 });

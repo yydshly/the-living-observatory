@@ -9,6 +9,21 @@ const missingPublicMaterials = [
   'Publication review',
 ];
 
+const companionHabitatMissingMaterials = [
+  'Signal section — authored English and Simplified Chinese source material',
+  'Question section — authored English and Simplified Chinese source material',
+  'Hypothesis section — authored English and Simplified Chinese source material',
+  'Experiment section — authored English and Simplified Chinese source material',
+  'Experience section — authored English and Simplified Chinese source material',
+  'Discovery section — authored English and Simplified Chinese source material',
+  'Next Unknown section — authored English and Simplified Chinese source material',
+  'Project description and core question — authored English and Simplified Chinese source material',
+  'Technical explanation — implementation details supplied and approved for public disclosure',
+  'Current limitations and unresolved questions — source material supplied and approved for public disclosure',
+  'Real hero and evidence assets — source files, provenance, rights clearance, public-use status, and accessibility descriptions',
+  'Publication review — publication status, date, technical tags, related links, and claim review',
+];
+
 export const pendingObservations: PendingObservation[] = [
   {
     readiness: 'pending',
@@ -16,7 +31,7 @@ export const pendingObservations: PendingObservation[] = [
     slug: 'companion-habitat',
     projectName: 'Companion Habitat / Desktop Girlfriend',
     localizedNarrativeAvailable: false,
-    missingMaterials: missingPublicMaterials,
+    missingMaterials: companionHabitatMissingMaterials,
   },
   {
     readiness: 'pending',
