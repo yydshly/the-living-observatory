@@ -23,7 +23,7 @@ const isFocusableNativeElement = (child: FocusableNativeElement): boolean => {
   }
 
   if (child.type === 'input') {
-    return child.props.type !== 'hidden' && !child.props.disabled;
+    return (child.props.type ?? 'text').toLowerCase() !== 'hidden' && !child.props.disabled;
   }
 
   return ['button', 'select', 'textarea'].includes(child.type) && !child.props.disabled;

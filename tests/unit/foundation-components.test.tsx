@@ -105,6 +105,14 @@ describe('foundation components', () => {
     ).toThrow('FocusRing requires a native focusable child.');
   });
 
+  it('rejects an uppercase hidden input child', () => {
+    expect(() =>
+      renderToStaticMarkup(
+        createElement(FocusRing, null, createElement('input', { type: 'HIDDEN' })),
+      ),
+    ).toThrow('FocusRing requires a native focusable child.');
+  });
+
   it('exposes skip-navigation with usable accessible labels', () => {
     const skipMarkup = renderToStaticMarkup(
       createElement(SkipLinks, { links: [{ href: '#content', label: 'Skip to content' }] }),
