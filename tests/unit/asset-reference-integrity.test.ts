@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { PendingAssetIntake } from '../../src/assets/schema';
 import { validateAssetRegistry } from '../../src/assets/validation';
+import { pendingObservations } from '../../src/content/examples';
 
 const intake = (): PendingAssetIntake => ({
   observationId: 'OH-01',
@@ -25,6 +26,7 @@ describe('asset reference integrity', () => {
         assets: [],
         pendingIntakes: [invalid],
         assetReferences: [],
+        observations: pendingObservations,
       }).errors.join('\n');
 
       expect(errors).toContain(`OH-01 pendingIntakes.OH-01.${field}`);

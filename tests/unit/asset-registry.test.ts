@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { assetRegistry, pendingAssetIntakes } from '../../src/assets/registry';
 import type { AssetRegistryEntry } from '../../src/assets/schema';
 import { validateAssetRegistry } from '../../src/assets/validation';
+import { pendingObservations } from '../../src/content/examples';
 
 const missionId = 'OH-01';
 
@@ -25,7 +26,12 @@ const validPublicImage = (): AssetRegistryEntry => ({
 });
 
 const validate = (assets: AssetRegistryEntry[] = [validPublicImage()]) =>
-  validateAssetRegistry({ assets, pendingIntakes: [], assetReferences: [] });
+  validateAssetRegistry({
+    assets,
+    pendingIntakes: [],
+    assetReferences: [],
+    observations: pendingObservations,
+  });
 
 describe('asset registry governance', () => {
   it('accepts a registered public asset with complete provenance and accessibility', () => {
@@ -162,6 +168,7 @@ describe('asset registry governance', () => {
       assets: assetRegistry,
       pendingIntakes: pendingAssetIntakes,
       assetReferences: [],
+      observations: pendingObservations,
     });
 
     expect(result.errors).toEqual([]);

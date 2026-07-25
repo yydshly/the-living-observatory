@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { AssetReference as ContentAssetReference } from '../content/schema';
+import type { AssetReference as ContentAssetReference, ContentRecord } from '../content/schema';
 
 export const assetTypeSchema = z.enum(['image', 'video', 'audio', 'model', 'document']);
 export const authenticityClassificationSchema = z.enum([
@@ -116,4 +116,5 @@ export type AssetRegistry = {
   assets: AssetRegistryEntry[];
   pendingIntakes: PendingAssetIntake[];
   assetReferences: ContentAssetReference[];
+  observations: ContentRecord[];
 };

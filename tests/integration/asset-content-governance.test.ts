@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { AssetRegistryEntry } from '../../src/assets/schema';
 import { validateAssetRegistry } from '../../src/assets/validation';
-import type { AssetReference as ContentAssetReference } from '../../src/content/schema';
+import type {
+  AssetReference as ContentAssetReference,
+  ContentRegistry,
+  FieldNote,
+  Observation,
+} from '../../src/content/schema';
+import { validateContentRegistry } from '../../src/content/validation';
 
 type ContentAssetUse = ContentAssetReference & {
   usage?: 'evidence' | 'presentation' | 'identity';
@@ -44,11 +50,54 @@ const contentReference = (usage: ContentAssetUse['usage'] = 'presentation'): Con
   usage,
 });
 
+const readyObservation = (): Observation => ({
+  readiness: 'ready',
+  missionId: 'OH-02',
+  slug: 'asset-governance-attack-fixture',
+  projectStatus: 'active',
+  publicationStatus: 'published',
+  publicationDate: '2026-07-25',
+  readingTimeMinutes: 1,
+  projectName: localized('Asset governance attack fixture'),
+  projectDescription: localized('A complete test-only Observation.'),
+  coreQuestion: localized('Can registry authenticity be bypassed?'),
+  sections: {
+    signal: localized('Test signal'),
+    question: localized('Test question'),
+    hypothesis: localized('Test hypothesis'),
+    experiment: localized('Test experiment'),
+    experience: localized('Test experience'),
+    discovery: localized('Test discovery'),
+    nextUnknown: localized('Test next unknown'),
+  },
+  heroAssetId: 'content-linked-asset',
+  evidenceAssetIds: ['content-linked-asset'],
+  externalLinks: [],
+  technicalTags: ['test-fixture'],
+  relatedObservationIds: [],
+  relatedFieldNoteIds: ['FN-ASSET-GOVERNANCE'],
+  discoveryEvidenceLabels: ['design-hypothesis'],
+});
+
+const relatedFieldNote = (): FieldNote => ({
+  id: 'FN-ASSET-GOVERNANCE',
+  type: 'experiment-log',
+  title: localized('Asset governance fixture note'),
+  abstract: localized('Test-only related content.'),
+  body: localized('Test-only related content body.'),
+  publicationDate: '2026-07-25',
+  publicationStatus: 'published',
+  relatedObservationIds: ['OH-02'],
+  externalSources: [],
+  technicalTags: ['test-fixture'],
+});
+
 const validate = (asset = registryAsset(), reference = contentReference()) =>
   validateAssetRegistry({
     assets: [asset],
     pendingIntakes: [],
     assetReferences: [reference],
+    observations: [readyObservation()],
   });
 
 describe('content AssetReference governance integration', () => {
@@ -84,11 +133,39 @@ describe('content AssetReference governance integration', () => {
       asset.authenticityClassification = 'generated';
       asset.filePath = '/assets/generated/content-linked-asset/presentation-image.jpg';
       const reference = contentReference(usage);
-      reference.truthType = 'generated';
 
       expect(validate(asset, reference).errors.join('\n')).toContain(
         `OH-02 assetReferences.content-linked-asset.usage`,
       );
     },
   );
+
+  it('rejects a generated registered asset used as a ready Observation hero and evidence when the reference omits usage and claims to be real', () => {
+    const asset = registryAsset();
+    asset.authenticityClassification = 'generated';
+    asset.filePath = '/assets/generated/content-linked-asset/presentation-image.jpg';
+    const reference = contentReference();
+    delete reference.usage;
+    reference.truthType = 'real';
+    const content: ContentRegistry = {
+      observations: [readyObservation()],
+      fieldNotes: [relatedFieldNote()],
+      assets: [reference],
+    };
+
+    expect(validateContentRegistry(content).errors).toEqual([]);
+
+    const errors = validateAssetRegistry({
+      assets: [asset],
+      pendingIntakes: [],
+      assetReferences: content.assets,
+      observations: content.observations,
+    }).errors.join('\n');
+    expect(errors).toContain(
+      'OH-02 assetReferences.content-linked-asset.heroAssetId cannot use generated material',
+    );
+    expect(errors).toContain(
+      'OH-02 assetReferences.content-linked-asset.evidenceAssetIds cannot use generated material',
+    );
+  });
 });

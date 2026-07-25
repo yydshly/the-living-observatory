@@ -1,7 +1,7 @@
-import { pendingObservations } from '../content/examples';
 import {
   assetReferenceSchema as contentAssetReferenceSchema,
   type AssetReference as ContentAssetReference,
+  type Observation,
 } from '../content/schema';
 
 import { localAssetPathError } from './paths';
@@ -133,7 +133,7 @@ export function validateAssetRegistry(registry: AssetRegistry): AssetValidationR
   const errors: string[] = [];
   const parsed: ParsedRegistry = { assets: [], pendingIntakes: [], assetReferences: [] };
   const knownObservationIds = new Set(
-    pendingObservations.map((observation) => observation.missionId),
+    registry.observations.map((observation) => observation.missionId),
   );
 
   registry.assets.forEach((candidate, index) => {
@@ -291,6 +291,27 @@ export function validateAssetRegistry(registry: AssetRegistry): AssetValidationR
   });
 
   const assetsById = new Map(parsed.assets.map((asset) => [asset.id, asset]));
+  registry.observations
+    .filter((observation): observation is Observation => observation.readiness === 'ready')
+    .forEach((observation) => {
+      const rejectGeneratedAsset = (assetId: string, field: 'heroAssetId' | 'evidenceAssetIds') => {
+        if (assetsById.get(assetId)?.authenticityClassification === 'generated') {
+          scopeError(
+            errors,
+            observation.missionId,
+            `assetReferences.${assetId}`,
+            field,
+            'cannot use generated material',
+          );
+        }
+      };
+
+      rejectGeneratedAsset(observation.heroAssetId, 'heroAssetId');
+      observation.evidenceAssetIds.forEach((assetId) =>
+        rejectGeneratedAsset(assetId, 'evidenceAssetIds'),
+      );
+    });
+
   parsed.assetReferences.forEach((reference) => {
     const subject = `assetReferences.${reference.id}`;
     const asset = assetsById.get(reference.id);
@@ -321,7 +342,7 @@ export function validateAssetRegistry(registry: AssetRegistry): AssetValidationR
       }
       if (
         (reference.usage === 'evidence' || reference.usage === 'identity') &&
-        (asset.authenticityClassification === 'generated' || reference.truthType === 'generated')
+        asset.authenticityClassification === 'generated'
       ) {
         scopeError(
           errors,
