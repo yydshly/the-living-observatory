@@ -1,0 +1,89 @@
+.instrument {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 56rem);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.diagram {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  background: linear-gradient(112deg, #091019 0%, #101821 58%, #080b0f 100%);
+  border: 1px solid var(--border-subtle);
+}
+
+.referenceGrid path {
+  fill: none;
+  stroke: rgb(125 145 156 / 0.18);
+  stroke-width: 1;
+}
+
+.yoke path {
+  fill: none;
+  stroke: var(--color-instrument-line);
+  stroke-linecap: square;
+  stroke-linejoin: bevel;
+  stroke-width: 4;
+}
+
+.yoke text,
+.plates text,
+.signalSlit text,
+.readouts text {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-telemetry);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.coordinatePaths path {
+  stroke: var(--color-focus);
+  stroke-dasharray: 7 11;
+  stroke-width: 2;
+}
+
+.plates polygon {
+  fill: rgb(86 215 232 / 0.1);
+  stroke: #56d7e8;
+  stroke-linejoin: bevel;
+  stroke-width: 2;
+}
+
+.plates g:nth-child(2) polygon {
+  fill: rgb(177 140 255 / 0.1);
+  stroke: var(--accent-voice-chamber);
+}
+
+.plates g:nth-child(3) polygon {
+  fill: rgb(242 139 121 / 0.1);
+  stroke: var(--accent-companion-habitat);
+}
+
+.plates g:nth-child(4) polygon {
+  fill: rgb(197 238 80 / 0.1);
+  stroke: var(--accent-autonomous-core);
+}
+
+.signalSlit rect {
+  fill: #050608;
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+}
+
+.signalSlit path,
+.readouts path {
+  fill: none;
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.5;
+}
+
+.caption {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-telemetry);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
