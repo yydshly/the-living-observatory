@@ -1,7 +1,9 @@
 # Existing Project Evidence Discovery Pass
 
-**Audit date:** 2026-07-25 (Asia/Shanghai)  
-**Method:** read-only local archival audit; no audited project was modified, copied from, staged, or committed.  
+**Audit date:** 2026-07-25 (Asia/Shanghai)
+
+**Method:** read-only local archival audit; no audited project was modified, copied from, staged, or committed.
+
 **Public-availability rule:** a local directory or Git repository does not establish public availability.
 
 ## Audited scope
