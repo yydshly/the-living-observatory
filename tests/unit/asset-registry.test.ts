@@ -25,6 +25,27 @@ const validPublicImage = (): AssetRegistryEntry => ({
   accessibility: { altText: 'Researcher records a field observation.' },
 });
 
+const validSignalLensPresentationAsset = (): AssetRegistryEntry => ({
+  id: 'signal-lens-calibration-paths',
+  name: 'Signal Lens calibration paths',
+  assetType: 'image',
+  source: {
+    sourceType: 'original',
+    owner: 'The Living Observatory',
+    acquisitionDate: '2026-07-25',
+  },
+  associatedObservationIds: [],
+  authenticityClassification: 'presentation',
+  licenseStatus: 'public-use-cleared',
+  publicationStatus: 'draft',
+  filePath: '/assets/presentation/signal-lens-calibration-paths/calibration-paths.svg',
+  description: 'A locally authored procedural SVG for internal Signal Lens calibration review.',
+  accessibility: {
+    altText: 'Four calibrated paths extend from a rectangular slit on an optical instrument.',
+  },
+  declaredUse: 'presentation',
+});
+
 const validate = (assets: AssetRegistryEntry[] = [validPublicImage()]) =>
   validateAssetRegistry({
     assets,
@@ -163,7 +184,23 @@ describe('asset registry governance', () => {
     );
   });
 
-  it('keeps the current registry empty and records five truthful pending intakes only', () => {
+  it('accepts a draft presentation asset without an Observation association', () => {
+    const result = validate([validSignalLensPresentationAsset()]);
+
+    expect(result.errors).toEqual([]);
+    expect(result.registry.assets).toEqual([validSignalLensPresentationAsset()]);
+  });
+
+  it('rejects an unassociated draft presentation asset declared for evidence', () => {
+    const asset = validSignalLensPresentationAsset();
+    asset.declaredUse = 'evidence';
+
+    expect(validate([asset]).errors.join('\n')).toContain(
+      'asset-registry assets.signal-lens-calibration-paths.declaredUse',
+    );
+  });
+
+  it('registers the Signal Lens calibration paths as a local draft presentation asset', () => {
     const result = validateAssetRegistry({
       assets: assetRegistry,
       pendingIntakes: pendingAssetIntakes,
@@ -172,7 +209,7 @@ describe('asset registry governance', () => {
     });
 
     expect(result.errors).toEqual([]);
-    expect(assetRegistry).toEqual([]);
+    expect(assetRegistry).toEqual([validSignalLensPresentationAsset()]);
     expect(pendingAssetIntakes.map((intake) => intake.observationId)).toEqual([
       'OH-01',
       'OH-02',

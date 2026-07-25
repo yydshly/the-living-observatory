@@ -42,9 +42,12 @@ const assetScopesFor = (asset: unknown, fallback: string) =>
   typeof asset === 'object' &&
   asset !== null &&
   Array.isArray((asset as { associatedObservationIds?: unknown }).associatedObservationIds)
-    ? (asset as { associatedObservationIds: unknown[] }).associatedObservationIds.filter(
-        (id): id is string => typeof id === 'string',
-      )
+    ? (() => {
+        const observationIds = (
+          asset as { associatedObservationIds: unknown[] }
+        ).associatedObservationIds.filter((id): id is string => typeof id === 'string');
+        return observationIds.length > 0 ? observationIds : [fallback];
+      })()
     : [fallback];
 const intakeIdFor = (intake: unknown, fallback: string) =>
   typeof intake === 'object' &&
@@ -138,7 +141,7 @@ export function validateAssetRegistry(registry: AssetRegistry): AssetValidationR
 
   registry.assets.forEach((candidate, index) => {
     const assetId = assetIdFor(candidate, `asset[${index}]`);
-    const scopes = assetScopesFor(candidate, `asset[${index}]`);
+    const scopes = assetScopesFor(candidate, 'asset-registry');
     const result = assetRegistryEntrySchema.safeParse(candidate);
     if (!result.success) {
       result.error.issues.forEach((issue) =>
@@ -220,32 +223,50 @@ export function validateAssetRegistry(registry: AssetRegistry): AssetValidationR
 
   const assetIds = new Set<string>();
   parsed.assets.forEach((asset) => {
+    const scopes = assetScopesFor(asset, 'asset-registry');
+    const subject = `assets.${asset.id}`;
+    if (asset.associatedObservationIds.length === 0) {
+      if (
+        asset.authenticityClassification !== 'presentation' ||
+        asset.publicationStatus !== 'draft'
+      ) {
+        scopeError(
+          errors,
+          'asset-registry',
+          subject,
+          'associatedObservationIds',
+          'may be empty only for draft presentation material',
+        );
+      }
+      if (asset.declaredUse && asset.declaredUse !== 'presentation') {
+        scopeError(
+          errors,
+          'asset-registry',
+          subject,
+          'declaredUse',
+          'must be presentation material when no Observation is associated',
+        );
+      }
+    }
     asset.associatedObservationIds.forEach((observationId) => {
       if (!knownObservationIds.has(observationId)) {
         scopeError(
           errors,
           observationId,
-          `assets.${asset.id}`,
+          subject,
           'associatedObservationIds',
           'references an unknown Observation',
         );
       }
     });
     if (assetIds.has(asset.id)) {
-      asset.associatedObservationIds.forEach((observationId) =>
-        scopeError(
-          errors,
-          observationId,
-          `assets.${asset.id}`,
-          'id',
-          'duplicates an Asset Registry ID',
-        ),
+      scopes.forEach((observationId) =>
+        scopeError(errors, observationId, subject, 'id', 'duplicates an Asset Registry ID'),
       );
     }
     assetIds.add(asset.id);
 
-    asset.associatedObservationIds.forEach((observationId) => {
-      const subject = `assets.${asset.id}`;
+    scopes.forEach((observationId) => {
       const pathError = localAssetPathError(asset);
       if (pathError) scopeError(errors, observationId, subject, 'filePath', pathError);
       if (asset.publicationStatus === 'published') {

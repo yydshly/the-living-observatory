@@ -71,7 +71,7 @@ export const assetRegistryEntrySchema = z
     name: z.string().trim().min(1),
     assetType: assetTypeSchema,
     source: assetSourceSchema,
-    associatedObservationIds: z.array(z.string().trim().min(1)).min(1),
+    associatedObservationIds: z.array(z.string().trim().min(1)),
     authenticityClassification: authenticityClassificationSchema,
     licenseStatus: licenseStatusSchema,
     publicationStatus: assetPublicationStatusSchema,

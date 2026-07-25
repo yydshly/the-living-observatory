@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Signal Lens calibration paths</title>
+  <desc id="desc">Four calibrated paths extend from a rectangular slit on an optical instrument.</desc>
+  <g fill="none" stroke="#9fb7c4" stroke-linecap="square">
+    <path d="M200 450H612" stroke-width="2"/>
+    <rect x="612" y="412" width="88" height="76" stroke-width="3"/>
+    <path d="M700 450C860 450 930 250 1160 212" stroke-width="2"/>
+    <path d="M700 450C880 450 980 368 1320 368" stroke-width="2" stroke-dasharray="12 10"/>
+    <path d="M700 450C880 450 980 532 1320 532" stroke-width="2" stroke-dasharray="3 9"/>
+    <path d="M700 450C860 450 930 650 1160 688" stroke-width="2" stroke-dasharray="18 8 3 8"/>
+  </g>
+  <g stroke="#dceaf0" stroke-width="1">
+    <path d="M1160 194V230M1320 350V386M1320 514V550M1160 670V706"/>
+    <path d="M248 432V468M296 440V460M344 432V468M392 440V460M440 432V468M488 440V460M536 432V468"/>
+  </g>
+</svg>
