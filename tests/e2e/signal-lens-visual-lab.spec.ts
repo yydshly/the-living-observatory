@@ -328,4 +328,52 @@ test.describe('Signal Lens visual lab', () => {
     expect(mobileCopy.y).toBeCloseTo(346, 0);
     expect(mobileActions).toEqual([expect.closeTo(664, 0), expect.closeTo(720, 0)]);
   });
+
+  test('keeps each approved composition within its viewport and exposes mobile actions immediately', async ({
+    page,
+  }) => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 1024, height: 768 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/visual-lab/signal-lens');
+
+      expect(
+        await page.evaluate(
+          () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+        ),
+      ).toBeLessThanOrEqual(viewport.width);
+    }
+
+    const primaryAction = page.getByRole('button', { name: 'Enter the Observatory' });
+    const secondaryAction = page.getByRole('link', { name: 'Read the Method' });
+    const [primaryBox, secondaryBox] = await Promise.all([
+      primaryAction.boundingBox(),
+      secondaryAction.boundingBox(),
+    ]);
+
+    expect(requiredBox(primaryBox).y + requiredBox(primaryBox).height).toBeLessThanOrEqual(844);
+    expect(requiredBox(secondaryBox).y + requiredBox(secondaryBox).height).toBeLessThanOrEqual(844);
+    await expect(primaryAction).toBeInViewport();
+    await expect(secondaryAction).toBeInViewport();
+  });
+
+  test('keeps the dedicated optical crop inside compact mobile viewports', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const instrument = requiredBox(
+      await page.locator('[data-signal-lens-instrument] svg').boundingBox(),
+    );
+
+    expect(instrument.x).toBeGreaterThanOrEqual(0);
+    expect(instrument.x + instrument.width).toBeLessThanOrEqual(320);
+    expect(
+      await page.evaluate(
+        () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+      ),
+    ).toBeLessThanOrEqual(320);
+  });
 });

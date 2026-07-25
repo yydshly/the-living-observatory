@@ -304,8 +304,8 @@
 
   .instrumentStage {
     top: 68px;
-    left: 122px;
-    width: 260px;
+    left: max(20px, min(122px, calc(100% - 268px)));
+    width: min(260px, calc(100% - 28px));
   }
 
   .instrumentStage :global(svg) {
