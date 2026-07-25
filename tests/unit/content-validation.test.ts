@@ -210,6 +210,26 @@ describe('content readiness validation', () => {
     expect(errors).toContain(`${missionId} assets.asset-extra-video.captionTranscriptState`);
   });
 
+  it('applies associated-asset public-use validation to a ready draft observation', () => {
+    const observation = validObservation();
+    observation.publicationStatus = 'draft';
+    const assets = validAssets();
+    assets[0].licenseStatus = 'unverified';
+    assets[1] = {
+      ...assets[1],
+      assetType: 'video',
+      truthType: 'video',
+      publicationStatus: 'draft',
+      containsSpokenContent: true,
+      captionTranscriptState: 'missing',
+    };
+
+    const errors = validate(observation, assets).errors.join('\n');
+    expect(errors).toContain(`${missionId} assets.asset-hero.licenseStatus`);
+    expect(errors).toContain(`${missionId} assets.asset-evidence.publicationStatus`);
+    expect(errors).toContain(`${missionId} assets.asset-evidence.captionTranscriptState`);
+  });
+
   it('rejects an asset associated with an unknown observation ID', () => {
     const assets = validAssets();
     assets.push({

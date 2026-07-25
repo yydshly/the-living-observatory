@@ -94,6 +94,11 @@ export function validateContentRegistry(registry: ContentRegistry): ContentValid
   });
 
   const observationIds = new Set(parsed.observations.map((observation) => observation.missionId));
+  const readyObservationIds = new Set(
+    parsed.observations
+      .filter((observation): observation is Observation => observation.readiness === 'ready')
+      .map((observation) => observation.missionId),
+  );
   const publishedObservationIds = new Set(
     parsed.observations
       .filter((observation): observation is Observation => observation.readiness === 'ready')
@@ -152,7 +157,7 @@ export function validateContentRegistry(registry: ContentRegistry): ContentValid
         );
         return;
       }
-      if (publishedObservationIds.has(missionId)) {
+      if (readyObservationIds.has(missionId)) {
         validateAssetForPublicUse(asset, missionId);
       }
     });
