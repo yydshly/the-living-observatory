@@ -6,6 +6,22 @@
 
 This intake does not describe the project. No verified project material has been supplied for public use. It is an editorial checklist for turning real, approved source material into a bilingual Observation later.
 
+## Verified source ledger (non-public)
+
+Read the internal [Companion Habitat evidence map](../research/companion-habitat-evidence-map.md)
+before drafting any narrative. Its 2026-07-25 read-only source audit identifies
+a narrow, locally operated 3D character-asset pipeline with versioned previews,
+approval gates, VRM export, and Unity-validation steps. It also records that
+the inspected local preview/review materials are not public-ready and that
+multiple visual experiments were rejected for revision.
+
+This ledger does **not** verify a public Desktop Girlfriend product, a released
+interactive experience, long-term memory, emotion, proactive interaction,
+user value, adoption, commercial results, or any public asset. Those claims
+remain unverified and must not be written into the Observation. The candidate
+repository is source material for further review, not a portfolio Asset
+Registry entry.
+
 ## Required bilingual research narrative
 
 Supply separate, authored English and Simplified Chinese text for each field. Do not translate or infer one locale from the other without editorial approval.
