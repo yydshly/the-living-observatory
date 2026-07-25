@@ -327,6 +327,19 @@
     transform: translate(64px, 36px);
   }
 
+  .instrumentStage :global(#signal-lens-instrument-caption) {
+    position: absolute;
+    inset-inline-start: -9999px;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .copy {
     top: 346px;
     left: 20px;

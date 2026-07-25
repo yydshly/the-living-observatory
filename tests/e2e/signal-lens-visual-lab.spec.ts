@@ -23,6 +23,21 @@ const requiredBox = (
   return box;
 };
 
+const boxesOverlap = (
+  first: Awaited<ReturnType<import('@playwright/test').Locator['boundingBox']>>,
+  second: Awaited<ReturnType<import('@playwright/test').Locator['boundingBox']>>,
+) => {
+  const firstBox = requiredBox(first);
+  const secondBox = requiredBox(second);
+
+  return (
+    firstBox.x < secondBox.x + secondBox.width &&
+    firstBox.x + firstBox.width > secondBox.x &&
+    firstBox.y < secondBox.y + secondBox.height &&
+    firstBox.y + firstBox.height > secondBox.y
+  );
+};
+
 test.describe('Signal Lens visual lab', () => {
   test('captures approved visual acceptance states without exposing the lab publicly', async ({
     page,
@@ -132,6 +147,43 @@ test.describe('Signal Lens visual lab', () => {
     expect(mobileCopy.x).toBeCloseTo(20, 0);
     expect(mobileCopy.y).toBeCloseTo(346, 0);
     expect(mobileActions).toEqual([expect.closeTo(664, 0), expect.closeTo(720, 0)]);
+  });
+
+  test('keeps the mobile instrument caption accessible without crossing the hero copy', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const instrument = page.locator('[data-signal-lens-instrument]');
+    const caption = page.locator('#signal-lens-instrument-caption');
+    const eyebrow = page.locator('[data-signal-lens-copy] > p').first();
+    const headline = page.getByRole('heading', {
+      name: 'Observe where intelligence meets everyday life.',
+    });
+    const primaryAction = page.getByRole('button', { name: 'Enter the Observatory' });
+    const secondaryAction = page.getByRole('link', { name: 'Read the Method' });
+
+    await expect(instrument).toHaveAttribute('aria-labelledby', 'signal-lens-instrument-caption');
+    await expect(caption).toHaveText('Signal Lens / calibrated optical assembly');
+    expect(boxesOverlap(await caption.boundingBox(), await eyebrow.boundingBox())).toBe(false);
+    expect(boxesOverlap(await caption.boundingBox(), await headline.boundingBox())).toBe(false);
+
+    const instrumentBox = requiredBox(await instrument.locator('svg').boundingBox());
+    const copyBox = requiredBox(await page.locator('[data-signal-lens-copy]').boundingBox());
+    const [primaryBox, secondaryBox] = await Promise.all([
+      primaryAction.boundingBox(),
+      secondaryAction.boundingBox(),
+    ]);
+
+    expect(instrumentBox.x).toBeCloseTo(122, 0);
+    expect(instrumentBox.y).toBeCloseTo(68, 0);
+    expect(instrumentBox.width).toBeCloseTo(260, 0);
+    expect(instrumentBox.height).toBeCloseTo(314, 0);
+    expect(copyBox.x).toBeCloseTo(20, 0);
+    expect(copyBox.y).toBeCloseTo(346, 0);
+    expect(requiredBox(primaryBox).y).toBeCloseTo(664, 0);
+    expect(requiredBox(secondaryBox).y).toBeCloseTo(720, 0);
   });
 
   test('keeps reduced-motion instrument state static when the pointer moves', async ({ page }) => {
