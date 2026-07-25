@@ -313,4 +313,27 @@ describe('content readiness validation', () => {
       ]),
     );
   });
+
+  it('keeps Signal Scanner pending when no attributable source, workflow, output, or evidence exists', () => {
+    const signalScanner = pendingObservations.find(
+      (observation) => observation.missionId === 'OH-02',
+    );
+
+    expect(signalScanner).toMatchObject({
+      readiness: 'pending',
+      slug: 'signal-scanner',
+      localizedNarrativeAvailable: false,
+    });
+    expect(signalScanner).not.toHaveProperty('sections');
+    expect(signalScanner).not.toHaveProperty('assets');
+    expect(signalScanner?.missingMaterials).toEqual(
+      expect.arrayContaining([
+        'Attributable repository, README, and development documentation',
+        'Verified input data sources and collection boundaries',
+        'Verified processing workflow and technical explanation',
+        'Real output, screenshot, report, or code evidence with public-use approval',
+        'Owner-approved bilingual narrative, limitations, and unresolved questions',
+      ]),
+    );
+  });
 });

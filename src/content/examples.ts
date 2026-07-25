@@ -24,6 +24,16 @@ const companionHabitatMissingMaterials = [
   'Publication review — publication status, date, technical tags, related links, and claim review',
 ];
 
+const signalScannerMissingMaterials = [
+  'Attributable repository, README, and development documentation',
+  'Verified input data sources and collection boundaries',
+  'Verified processing workflow and technical explanation',
+  'Real output, screenshot, report, or code evidence with public-use approval',
+  'Owner-approved bilingual narrative, limitations, and unresolved questions',
+  'Real hero and evidence assets: source files, provenance, rights clearance, public-use status, and accessibility descriptions',
+  'Publication review: project status, date, technical tags, related links, and claim review',
+];
+
 export const pendingObservations: PendingObservation[] = [
   {
     readiness: 'pending',
@@ -39,7 +49,7 @@ export const pendingObservations: PendingObservation[] = [
     slug: 'signal-scanner',
     projectName: 'Signal Scanner / AI Frontier Radar',
     localizedNarrativeAvailable: false,
-    missingMaterials: missingPublicMaterials,
+    missingMaterials: signalScannerMissingMaterials,
   },
   {
     readiness: 'pending',
