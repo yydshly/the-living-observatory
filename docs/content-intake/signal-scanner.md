@@ -1,7 +1,7 @@
 # Signal Scanner / AI Frontier Radar content intake
 
-**Observation:** `OH-02`  
-**Readiness:** `pending`  
+**Observation:** `OH-02`
+**Readiness:** `pending`
 **Public status:** not publishable
 
 This is an internal editorial intake, not a project description. It records
