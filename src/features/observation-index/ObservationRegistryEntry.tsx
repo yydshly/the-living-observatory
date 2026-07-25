@@ -11,9 +11,9 @@ export function ObservationRegistryEntry({ entry }: Readonly<{ entry: Observatio
       </p>
       <p>Design research framing — not verified capability</p>
       <p>
-        <strong>Status:</strong> {entry.readiness === 'pending' ? 'Pending' : entry.readiness}
+        <strong>Status:</strong> {entry.accessState === 'pending' ? 'Pending' : entry.accessState}
       </p>
-      {entry.readiness === 'pending' ? (
+      {entry.accessState === 'pending' ? (
         <p>Pending — source material and publication approval required</p>
       ) : null}
       <p>
@@ -25,9 +25,9 @@ export function ObservationRegistryEntry({ entry }: Readonly<{ entry: Observatio
           <a href={entry.detailAccess.href}>Open internal prototype</a>{' '}
           <span>This remains pending and is not a public project page.</span>
         </p>
-      ) : entry.readiness === 'pending' ? (
+      ) : entry.accessState === 'pending' ? (
         <p>Detail unavailable while pending</p>
-      ) : entry.readiness === 'draft' ? (
+      ) : entry.accessState === 'draft' ? (
         <p>Detail unavailable while draft</p>
       ) : (
         <p>Detail route reserved for a future ready observation.</p>

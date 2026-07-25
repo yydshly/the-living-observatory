@@ -1,15 +1,15 @@
-import { pendingObservations } from '../../content/examples';
+import { getInternalObservations, type InternalAccessState } from '../../content/access';
 
-export type ObservationIndexStatus = 'ready' | 'pending' | 'draft';
+export type ObservationIndexStatus = InternalAccessState;
 
 export const observationStatusLegend = [
-  { readiness: 'ready', label: 'Ready' },
-  { readiness: 'pending', label: 'Pending' },
-  { readiness: 'draft', label: 'Draft' },
-] as const satisfies ReadonlyArray<{ readiness: ObservationIndexStatus; label: string }>;
+  { accessState: 'ready', label: 'Ready' },
+  { accessState: 'pending', label: 'Pending' },
+  { accessState: 'draft', label: 'Draft' },
+] as const satisfies ReadonlyArray<{ accessState: ObservationIndexStatus; label: string }>;
 
 type ObservationIndexSource = {
-  readiness: ObservationIndexStatus;
+  accessState: ObservationIndexStatus;
   missionId: string;
   slug: string;
   projectName: string;
@@ -56,17 +56,17 @@ export type ObservationDetailAccess =
   | { kind: 'unavailable' };
 
 export function resolveObservationDetailAccess({
-  readiness,
+  accessState,
   missionId,
   slug,
-}: Pick<ObservationIndexSource, 'readiness' | 'missionId' | 'slug'>): ObservationDetailAccess {
-  if (readiness === 'ready') {
+}: Pick<ObservationIndexSource, 'accessState' | 'missionId' | 'slug'>): ObservationDetailAccess {
+  if (accessState === 'ready') {
     return { kind: 'future-observation', href: `/observations/${slug}` };
   }
 
   const internalPrototype =
     internalPrototypeRoutes[missionId as keyof typeof internalPrototypeRoutes];
-  if (readiness === 'pending' && internalPrototype?.slug === slug) {
+  if (accessState === 'pending' && internalPrototype?.slug === slug) {
     return { kind: 'internal-prototype', href: internalPrototype.href };
   }
 
@@ -79,7 +79,15 @@ export type ObservationIndexEntry = ObservationIndexSource &
   };
 
 export function buildObservationIndexEntries(
-  observations: readonly ObservationIndexSource[] = pendingObservations,
+  observations: readonly ObservationIndexSource[] = getInternalObservations().map(
+    ({ record, state }) => ({
+      accessState: state,
+      missionId: record.missionId,
+      slug: record.slug,
+      projectName:
+        typeof record.projectName === 'string' ? record.projectName : record.projectName.en,
+    }),
+  ),
 ): ObservationIndexEntry[] {
   return observations.map((observation) => {
     const researchFraming = researchFramingByMissionId[observation.missionId];
@@ -97,9 +105,9 @@ export function buildObservationIndexEntries(
 }
 
 export function countObservationStatuses(entries: readonly ObservationIndexEntry[]) {
-  return observationStatusLegend.map(({ readiness, label }) => ({
-    readiness,
+  return observationStatusLegend.map(({ accessState, label }) => ({
+    accessState,
     label,
-    count: entries.filter((entry) => entry.readiness === readiness).length,
+    count: entries.filter((entry) => entry.accessState === accessState).length,
   }));
 }

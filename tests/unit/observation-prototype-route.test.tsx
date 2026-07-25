@@ -2,11 +2,15 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import ObservationPrototypePage, { generateStaticParams } from '../../app/observations/[slug]/page';
+import ObservationPrototypePage, {
+  generateStaticParams,
+  metadata,
+} from '../../app/observations/[slug]/page';
 
 describe('internal observation prototype route', () => {
   it('renders the bounded Companion Habitat research surface', async () => {
     expect(generateStaticParams()).toEqual([{ slug: 'companion-habitat' }]);
+    expect(metadata.robots).toEqual({ index: false, follow: false });
 
     const page = await ObservationPrototypePage({
       params: Promise.resolve({ slug: 'companion-habitat' }),

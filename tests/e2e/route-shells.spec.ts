@@ -11,6 +11,8 @@ test.describe('baseline routes', () => {
 
       expect(response?.ok()).toBe(true);
       await expect(page.locator(`main[data-route-shell="${shell}"]`)).toBeAttached();
+      await expect(page.locator('a[href="/observations"]')).toHaveCount(0);
+      await expect(page.locator('a[href^="/observations/"]')).toHaveCount(0);
     }
   });
 

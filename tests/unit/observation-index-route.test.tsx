@@ -48,7 +48,7 @@ describe('internal observation index route', () => {
     expect(entries.map((entry) => entry.slug)).toEqual(
       pendingObservations.map((entry) => entry.slug),
     );
-    expect(entries.map((entry) => entry.readiness)).toEqual([
+    expect(entries.map((entry) => entry.accessState)).toEqual([
       'pending',
       'pending',
       'pending',
@@ -92,21 +92,21 @@ describe('internal observation index route', () => {
   it('allows only explicitly configured pending prototype access', () => {
     expect(
       resolveObservationDetailAccess({
-        readiness: 'pending',
+        accessState: 'pending',
         missionId: 'OH-01',
         slug: 'companion-habitat',
       }),
     ).toEqual({ kind: 'internal-prototype', href: '/observations/companion-habitat' });
     expect(
       resolveObservationDetailAccess({
-        readiness: 'pending',
+        accessState: 'pending',
         missionId: 'OH-02',
         slug: 'signal-scanner',
       }),
     ).toEqual({ kind: 'unavailable' });
     expect(
       resolveObservationDetailAccess({
-        readiness: 'draft',
+        accessState: 'draft',
         missionId: 'OH-06',
         slug: 'future-observation',
       }),
@@ -115,7 +115,7 @@ describe('internal observation index route', () => {
     });
     expect(
       resolveObservationDetailAccess({
-        readiness: 'ready',
+        accessState: 'ready',
         missionId: 'OH-06',
         slug: 'future-observation',
       }),

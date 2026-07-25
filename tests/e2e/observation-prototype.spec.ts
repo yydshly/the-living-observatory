@@ -11,6 +11,10 @@ test.describe('internal observation prototype', () => {
       page.locator('main[data-route-shell="internal-observation-prototype"]'),
     ).toBeAttached();
     await expect(page.getByLabel('Pending research status')).toBeAttached();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      /noindex.*nofollow/,
+    );
 
     const indexResponse = await page.goto('/en/index');
 

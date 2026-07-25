@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest';
+
+import { contentRegistry } from '../../src/content/examples';
+import type {
+  AssetReference,
+  ContentRegistry,
+  FieldNote,
+  Observation,
+} from '../../src/content/schema';
+
+const localized = (value: string) => ({ en: `${value} English`, zh: `${value} 中文` });
+
+const observation = (
+  missionId: string,
+  slug: string,
+  publicationStatus: 'published' | 'draft' | 'unlisted',
+): Observation => ({
+  readiness: 'ready',
+  missionId,
+  slug,
+  projectStatus: 'active',
+  publicationStatus,
+  publicationDate: '2026-07-25',
+  readingTimeMinutes: 5,
+  projectName: localized(`${missionId} project`),
+  projectDescription: localized(`${missionId} description`),
+  coreQuestion: localized(`${missionId} question`),
+  sections: {
+    signal: localized('Signal'),
+    question: localized('Question'),
+    hypothesis: localized('Hypothesis'),
+    experiment: localized('Experiment'),
+    experience: localized('Experience'),
+    discovery: localized('Discovery'),
+    nextUnknown: localized('Next unknown'),
+  },
+  heroAssetId: `${missionId}-hero`,
+  evidenceAssetIds: [`${missionId}-evidence`],
+  externalLinks: [],
+  technicalTags: ['testing'],
+  relatedObservationIds: [],
+  relatedFieldNoteIds: [`${missionId}-note`],
+  discoveryEvidenceLabels: ['creator-observation'],
+});
+
+const assetsFor = (missionId: string): AssetReference[] =>
+  ['hero', 'evidence'].map((kind) => ({
+    id: `${missionId}-${kind}`,
+    name: `${missionId} ${kind}`,
+    assetType: 'image',
+    sourceType: 'first-party',
+    licenseStatus: 'cleared',
+    associatedObservationIds: [missionId],
+    publicationStatus: 'published',
+    truthType: 'real',
+    altText: localized(`${missionId} ${kind}`),
+    captionTranscriptState: 'not-required',
+    path: `/assets/${missionId}-${kind}.jpg`,
+  }));
+
+const noteFor = (missionId: string): FieldNote => ({
+  id: `${missionId}-note`,
+  type: 'research-record',
+  title: localized(`${missionId} note`),
+  abstract: localized(`${missionId} abstract`),
+  body: localized(`${missionId} body`),
+  publicationDate: '2026-07-25',
+  publicationStatus: 'published',
+  relatedObservationIds: [missionId],
+  externalSources: [],
+});
+
+const fixtureRegistry = (): ContentRegistry => {
+  const published = observation('OBS-PUBLIC', 'public-observation', 'published');
+  const draft = observation('OBS-DRAFT', 'draft-observation', 'draft');
+  const unlisted = observation('OBS-UNLISTED', 'unlisted-observation', 'unlisted');
+  const pending = {
+    readiness: 'pending' as const,
+    missionId: 'OBS-PENDING',
+    slug: 'pending-observation',
+    projectName: 'Pending observation',
+    localizedNarrativeAvailable: false as const,
+    missingMaterials: ['Publication review'],
+  };
+
+  return {
+    observations: [published, draft, unlisted, pending],
+    fieldNotes: [
+      noteFor(published.missionId),
+      noteFor(draft.missionId),
+      noteFor(unlisted.missionId),
+    ],
+    assets: [
+      ...assetsFor(published.missionId),
+      ...assetsFor(draft.missionId),
+      ...assetsFor(unlisted.missionId),
+    ],
+  };
+};
+
+describe('public and internal content boundary', () => {
+  it('keeps pending and unpublished-ready records out of public access while exposing derived internal states', async () => {
+    const { createContentAccess } = await import('../../src/content/access');
+    const access = createContentAccess(fixtureRegistry());
+
+    expect(access.getPublicObservations().map(({ slug }) => slug)).toEqual(['public-observation']);
+    expect(access.getPublicObservationBySlug('pending-observation')).toBeUndefined();
+    expect(access.getPublicObservationBySlug('draft-observation')).toBeUndefined();
+    expect(access.getPublicObservationBySlug('unlisted-observation')).toBeUndefined();
+    expect(access.getPublicObservationBySlug('public-observation')?.missionId).toBe('OBS-PUBLIC');
+    expect(
+      access.getInternalObservations().map(({ record, state }) => [record.slug, state]),
+    ).toEqual([
+      ['public-observation', 'ready'],
+      ['draft-observation', 'draft'],
+      ['unlisted-observation', 'draft'],
+      ['pending-observation', 'pending'],
+    ]);
+    expect(access.getInternalObservationBySlug('pending-observation')?.state).toBe('pending');
+    expect(access.getInternalObservationBySlug('draft-observation')?.state).toBe('draft');
+  });
+
+  it('keeps the current five-record registry completely out of public access', async () => {
+    const { createContentAccess } = await import('../../src/content/access');
+    const access = createContentAccess(contentRegistry);
+
+    expect(access.getPublicObservations()).toEqual([]);
+    expect(access.getInternalObservations().map(({ record }) => record.missionId)).toEqual([
+      'OH-01',
+      'OH-02',
+      'OH-03',
+      'OH-04',
+      'OH-05',
+    ]);
+  });
+
+  it('builds observation metadata only for public-query results', async () => {
+    const { getPublicObservationMetadata } = await import('../../src/content/public-metadata');
+    const registry = fixtureRegistry();
+
+    expect(getPublicObservationMetadata('pending-observation', registry)).toBeUndefined();
+    expect(getPublicObservationMetadata('draft-observation', registry)).toBeUndefined();
+    expect(getPublicObservationMetadata('unlisted-observation', registry)).toBeUndefined();
+    expect(getPublicObservationMetadata('public-observation', registry)).toEqual({
+      title: 'OBS-PUBLIC project English',
+      description: 'OBS-PUBLIC description English',
+    });
+  });
+
+  it('builds the sitemap from public roots and publishable observations only', async () => {
+    const { buildSitemapEntries } = await import('../../app/sitemap');
+    const currentUrls = buildSitemapEntries(contentRegistry).map(({ url }: { url: string }) => url);
+    const fixtureUrls = buildSitemapEntries(fixtureRegistry()).map(
+      ({ url }: { url: string }) => url,
+    );
+
+    expect(currentUrls).toEqual(['/', '/en', '/zh']);
+    expect(fixtureUrls).toEqual(['/', '/en', '/zh', '/observations/public-observation']);
+    expect(fixtureUrls).not.toContain('/observations/pending-observation');
+    expect(fixtureUrls).not.toContain('/observations/draft-observation');
+    expect(fixtureUrls).not.toContain('/observations/unlisted-observation');
+  });
+});

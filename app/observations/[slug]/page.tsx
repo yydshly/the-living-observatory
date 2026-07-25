@@ -5,13 +5,11 @@ import { EvidenceBoundary } from '../../../src/features/observation-prototype/Ev
 import { ObservationHeader } from '../../../src/features/observation-prototype/ObservationHeader';
 import { ObservationNarrative } from '../../../src/features/observation-prototype/ObservationNarrative';
 import { PendingResearchStatus } from '../../../src/features/observation-prototype/PendingResearchStatus';
-import { pendingObservations } from '../../../src/content/examples';
+import { getInternalObservationBySlug, isPendingObservation } from '../../../src/content/access';
 
 import styles from '../../../src/features/observation-prototype/ObservationPrototype.module.css';
 
-const companionHabitat = pendingObservations.find(
-  (observation) => observation.missionId === 'OH-01' && observation.slug === 'companion-habitat',
-);
+const companionHabitat = getInternalObservationBySlug('companion-habitat');
 
 export const metadata: Metadata = {
   title: 'OH-01 internal observation prototype',
@@ -31,7 +29,13 @@ export default async function ObservationPrototypePage({
 }: Readonly<{ params: Promise<{ slug: string }> }>) {
   const { slug } = await params;
 
-  if (slug !== 'companion-habitat' || !companionHabitat) {
+  if (
+    slug !== 'companion-habitat' ||
+    !companionHabitat ||
+    companionHabitat.state !== 'pending' ||
+    !isPendingObservation(companionHabitat.record) ||
+    companionHabitat.record.missionId !== 'OH-01'
+  ) {
     notFound();
   }
 
@@ -41,8 +45,8 @@ export default async function ObservationPrototypePage({
       data-route-shell="internal-observation-prototype"
       className={styles.surface}
     >
-      <ObservationHeader title={companionHabitat.projectName} />
-      <PendingResearchStatus missingMaterials={companionHabitat.missingMaterials} />
+      <ObservationHeader title={companionHabitat.record.projectName} />
+      <PendingResearchStatus missingMaterials={companionHabitat.record.missingMaterials} />
       <ObservationNarrative />
       <EvidenceBoundary />
     </main>

@@ -10,8 +10,8 @@ export function ObservationStatusSummary({
       <h2 id="observation-status-heading">Registry status</h2>
       <p>These are current Registry counts, not future claims.</p>
       <ul aria-label="Registry status legend">
-        {statusCounts.map(({ readiness, label, count }) => (
-          <li key={readiness}>
+        {statusCounts.map(({ accessState, label, count }) => (
+          <li key={accessState}>
             {label} {count}
           </li>
         ))}
