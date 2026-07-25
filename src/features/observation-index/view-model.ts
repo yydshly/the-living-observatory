@@ -64,7 +64,8 @@ export function resolveObservationDetailAccess({
     return { kind: 'future-observation', href: `/observations/${slug}` };
   }
 
-  const internalPrototype = internalPrototypeRoutes[missionId as keyof typeof internalPrototypeRoutes];
+  const internalPrototype =
+    internalPrototypeRoutes[missionId as keyof typeof internalPrototypeRoutes];
   if (readiness === 'pending' && internalPrototype?.slug === slug) {
     return { kind: 'internal-prototype', href: internalPrototype.href };
   }

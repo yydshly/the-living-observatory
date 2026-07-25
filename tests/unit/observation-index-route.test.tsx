@@ -38,8 +38,16 @@ describe('internal observation index route', () => {
     expect(markup).toContain('<ol');
 
     const entries = buildObservationIndexEntries();
-    expect(entries.map((entry) => entry.missionId)).toEqual(['OH-01', 'OH-02', 'OH-03', 'OH-04', 'OH-05']);
-    expect(entries.map((entry) => entry.slug)).toEqual(pendingObservations.map((entry) => entry.slug));
+    expect(entries.map((entry) => entry.missionId)).toEqual([
+      'OH-01',
+      'OH-02',
+      'OH-03',
+      'OH-04',
+      'OH-05',
+    ]);
+    expect(entries.map((entry) => entry.slug)).toEqual(
+      pendingObservations.map((entry) => entry.slug),
+    );
     expect(entries.map((entry) => entry.readiness)).toEqual([
       'pending',
       'pending',
@@ -55,9 +63,11 @@ describe('internal observation index route', () => {
     const entryPositions = ['OH-01', 'OH-02', 'OH-03', 'OH-04', 'OH-05'].map((missionId) =>
       markup.indexOf(`>${missionId} —`),
     );
-    expect(entryPositions.every((position, index) => index === 0 || position > entryPositions[index - 1])).toBe(
-      true,
-    );
+    expect(
+      entryPositions.every(
+        (position, index) => index === 0 || position > entryPositions[index - 1],
+      ),
+    ).toBe(true);
 
     for (const [missionId, question, direction] of questionsByMissionId) {
       expect(markup).toContain(missionId);
@@ -67,7 +77,9 @@ describe('internal observation index route', () => {
 
     expect(markup.match(/Design research framing — not verified capability/g)).toHaveLength(5);
     expect(markup.match(/Design Specification research framing only/g)).toHaveLength(5);
-    expect(markup.match(/Pending — source material and publication approval required/g)).toHaveLength(5);
+    expect(
+      markup.match(/Pending — source material and publication approval required/g),
+    ).toHaveLength(5);
     expect(markup).toContain('Open internal prototype');
     expect(markup).toContain('remains pending and is not a public project page');
     expect(markup.match(/Detail unavailable while pending/g)).toHaveLength(4);
@@ -112,7 +124,9 @@ describe('internal observation index route', () => {
 
   it('keeps the underlying registry pending and the public index isolated', () => {
     expect(contentRegistry.observations).toHaveLength(5);
-    expect(contentRegistry.observations.every((observation) => observation.readiness === 'pending')).toBe(true);
+    expect(
+      contentRegistry.observations.every((observation) => observation.readiness === 'pending'),
+    ).toBe(true);
     expect(contentRegistry.assets).toEqual([]);
 
     const publicMarkup = renderToStaticMarkup(createElement(IndexPage));

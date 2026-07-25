@@ -1,8 +1,6 @@
 import type { ObservationIndexEntry } from './view-model';
 
-export function ObservationRegistryEntry({
-  entry,
-}: Readonly<{ entry: ObservationIndexEntry }>) {
+export function ObservationRegistryEntry({ entry }: Readonly<{ entry: ObservationIndexEntry }>) {
   return (
     <article aria-labelledby={`observation-${entry.missionId}`}>
       <h2 id={`observation-${entry.missionId}`}>

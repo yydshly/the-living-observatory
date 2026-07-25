@@ -9,7 +9,9 @@ export function ObservationIndexPage() {
     <main data-route-shell="internal-observation-index" id="observation-index-content">
       <header>
         <h1>Internal Observation Registry</h1>
-        <p>Internal status review for pending research records. This is not a public project index.</p>
+        <p>
+          Internal status review for pending research records. This is not a public project index.
+        </p>
       </header>
       <ObservationStatusSummary entries={entries} />
       <section aria-labelledby="observation-registry-heading">
