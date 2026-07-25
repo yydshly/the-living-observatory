@@ -165,7 +165,13 @@ test.describe('Signal Lens visual lab', () => {
 
     await expect(readMethod).toHaveAttribute('href', '#signal-lens-method');
     await expect(page.locator('[data-signal-lens-hero-transition]')).toHaveCount(1);
-    expect(await hero.evaluate((element) => getComputedStyle(element).position)).toBe('sticky');
+    expect(await hero.evaluate((element) => getComputedStyle(element).position)).not.toBe('sticky');
+
+    const heroInitialBox = requiredBox(await hero.boundingBox());
+    await page.evaluate(() => window.scrollTo(0, 160));
+    const heroAfterNativeScroll = requiredBox(await hero.boundingBox());
+
+    expect(heroAfterNativeScroll.y).toBeLessThan(heroInitialBox.y);
 
     await readMethod.click();
 

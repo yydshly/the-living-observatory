@@ -3,15 +3,11 @@
 
   position: relative;
   z-index: 1;
-  height: calc(100vh + var(--signal-lens-compression-travel));
-  margin-bottom: -100vh;
+  margin-bottom: -36vh;
 }
 
 .heroTransition :global([data-signal-lens-hero]) {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  transform-origin: top center;
+  transform-origin: center;
 }
 
 @supports (animation-timeline: scroll()) {
