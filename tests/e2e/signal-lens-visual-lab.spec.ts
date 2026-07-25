@@ -17,6 +17,8 @@ test.describe('Signal Lens visual lab', () => {
     await page.clock.install({ time: new Date('2026-07-25T00:00:00Z') });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/visual-lab/signal-lens');
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_000);
+    await page.reload();
 
     const hero = page.locator('[data-signal-lens-hero]');
     const primaryAction = page.getByRole('button', { name: 'Enter the Observatory' });
@@ -26,13 +28,11 @@ test.describe('Signal Lens visual lab', () => {
     ).toBeVisible();
     await expect(primaryAction).toBeVisible();
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('capture');
+    const captureTime = await page.evaluate(() => Date.now());
 
     await page.evaluate(() => window.scrollTo(0, 1));
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-    );
+    expect(await page.evaluate(() => Date.now())).toBe(captureTime);
 
     await page.clock.fastForward(1_000);
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('filament');
@@ -74,10 +74,6 @@ test.describe('Signal Lens visual lab', () => {
       .locator('[data-instrument-part="asymmetric-yoke"]')
       .boundingBox();
     await hero.hover({ position: { x: 1400, y: 800 } });
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-    );
     const pointerOffsets = await hero.evaluate((element) => ({
       plateX: Number.parseFloat(element.style.getPropertyValue('--signal-lens-plate-x')),
       plateY: Number.parseFloat(element.style.getPropertyValue('--signal-lens-plate-y')),
