@@ -81,10 +81,26 @@ describe('foundation components', () => {
     expect(focusMarkup).not.toContain('<span');
   });
 
+  it('applies the focus treatment to an enabled native button', () => {
+    const focusMarkup = renderToStaticMarkup(
+      createElement(FocusRing, null, createElement('button', { type: 'button' }, 'Continue')),
+    );
+
+    expect(focusMarkup).toMatch(/<button type="button" class="focus-ring">Continue<\/button>/);
+  });
+
   it('rejects a non-focusable intrinsic child', () => {
     expect(() =>
       renderToStaticMarkup(
         createElement(FocusRing, null, createElement('div', null, 'Not focusable')),
+      ),
+    ).toThrow('FocusRing requires a native focusable child.');
+  });
+
+  it('rejects a hidden input child', () => {
+    expect(() =>
+      renderToStaticMarkup(
+        createElement(FocusRing, null, createElement('input', { type: 'hidden' })),
       ),
     ).toThrow('FocusRing requires a native focusable child.');
   });

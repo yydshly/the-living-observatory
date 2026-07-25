@@ -6,6 +6,7 @@ type FocusableNativeElement = ReactElement<{
   className?: string;
   disabled?: boolean;
   href?: string;
+  type?: string;
 }>;
 
 type FocusRingProps = {
@@ -21,7 +22,11 @@ const isFocusableNativeElement = (child: FocusableNativeElement): boolean => {
     return typeof child.props.href === 'string' && child.props.href.length > 0;
   }
 
-  return ['button', 'input', 'select', 'textarea'].includes(child.type) && !child.props.disabled;
+  if (child.type === 'input') {
+    return child.props.type !== 'hidden' && !child.props.disabled;
+  }
+
+  return ['button', 'select', 'textarea'].includes(child.type) && !child.props.disabled;
 };
 
 export function FocusRing({ children }: FocusRingProps) {
