@@ -14,7 +14,7 @@ const coordinatePaths = [
   { id: 'agency', label: 'Agency', d: 'M 394 470 L 652 151' },
 ] as const;
 
-export function SignalLensInstrument() {
+export function SignalLensInstrument({ composition }: { composition?: 'hero' } = {}) {
   return (
     <figure
       className={styles.instrument}
@@ -25,6 +25,7 @@ export function SignalLensInstrument() {
     >
       <svg
         className={styles.diagram}
+        preserveAspectRatio={composition === 'hero' ? 'none' : undefined}
         viewBox="0 0 860 620"
         role="img"
         aria-label="Signal Lens optical instrument"

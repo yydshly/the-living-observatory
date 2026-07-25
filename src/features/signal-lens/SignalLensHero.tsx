@@ -51,32 +51,44 @@ export function SignalLensHero() {
   return (
     <section className={styles.hero} data-signal-lens-hero>
       <header className={styles.header}>
-        <span className={styles.wordmark}>THE LIVING OBSERVATORY</span>
-        <div className={styles.languagePreview} data-signal-lens-language-preview>
-          <button
-            aria-controls="signal-lens-copy"
-            aria-label="EN"
-            aria-pressed={locale === 'en'}
-            className={styles.languageButton}
-            onClick={() => setLocale('en')}
-            type="button"
-          >
-            EN
-          </button>
-          <button
-            aria-controls="signal-lens-copy"
-            aria-label="中文"
-            aria-pressed={locale === 'zh'}
-            className={styles.languageButton}
-            onClick={() => setLocale('zh')}
-            type="button"
-          >
-            中文
+        <a
+          aria-label="THE LIVING OBSERVATORY"
+          className={styles.wordmark}
+          data-signal-lens-wordmark
+          href="/visual-lab/signal-lens"
+        >
+          <span aria-hidden="true">THE LIVING OBSERVATORY</span>
+        </a>
+        <div className={styles.headerControls}>
+          <div className={styles.languagePreview} data-signal-lens-language-preview>
+            <button
+              aria-controls="signal-lens-copy"
+              aria-label="EN"
+              aria-pressed={locale === 'en'}
+              className={styles.languageButton}
+              onClick={() => setLocale('en')}
+              type="button"
+            >
+              EN
+            </button>
+            <button
+              aria-controls="signal-lens-copy"
+              aria-label="中文"
+              aria-pressed={locale === 'zh'}
+              className={styles.languageButton}
+              onClick={() => setLocale('zh')}
+              type="button"
+            >
+              中文
+            </button>
+          </div>
+          <button aria-label="Menu" className={styles.menuButton} type="button">
+            <span aria-hidden="true" />
           </button>
         </div>
       </header>
       <div className={styles.instrumentStage}>
-        <SignalLensInstrument />
+        <SignalLensInstrument composition="hero" />
       </div>
       <div id="signal-lens-copy">
         <SignalLensHeroCopy locale={locale} />

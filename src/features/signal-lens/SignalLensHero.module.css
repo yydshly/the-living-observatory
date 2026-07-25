@@ -58,11 +58,21 @@
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   color: var(--color-text-primary);
+  text-decoration: none;
 }
 
+.headerControls,
 .languagePreview {
   display: flex;
+  align-items: center;
+}
+
+.headerControls {
   gap: 4px;
 }
 
@@ -76,12 +86,49 @@
   cursor: pointer;
 }
 
+.menuButton {
+  position: relative;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.menuButton::before,
+.menuButton::after,
+.menuButton span {
+  position: absolute;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: currentColor;
+  content: '';
+}
+
+.menuButton::before {
+  top: 16px;
+}
+
+.menuButton span {
+  top: 21px;
+}
+
+.menuButton::after {
+  top: 26px;
+}
+
 .languageButton[aria-pressed='true'] {
   border-color: var(--border-strong);
   color: var(--color-text-primary);
 }
 
 .languageButton:focus-visible,
+.menuButton:focus-visible,
+.wordmark:focus-visible,
 .primaryAction:focus-visible,
 .secondaryAction:focus-visible {
   outline: var(--focus-outline);
@@ -150,7 +197,7 @@
   position: absolute;
   z-index: 1;
   top: 96px;
-  left: 760px;
+  left: 732px;
   width: 500px;
 }
 
@@ -159,7 +206,14 @@
 }
 
 .instrumentStage :global(svg) {
+  display: block;
+  width: 100%;
+  height: 694px;
   filter: drop-shadow(0 28px 42px rgb(0 0 0 / 0.3));
+}
+
+.instrumentStage :global([data-instrument-part='rectangular-slit']) {
+  transform: translateX(35px);
 }
 
 @media (max-width: 1199px) {
@@ -193,8 +247,12 @@
 
   .instrumentStage {
     top: 36px;
-    left: max(470px, calc(50% - 42px));
+    left: calc(50% - 84px);
     width: min(54vw, 554px);
+  }
+
+  .instrumentStage :global(svg) {
+    height: 620px;
   }
 }
 
@@ -225,6 +283,14 @@
     top: 68px;
     left: 122px;
     width: 260px;
+  }
+
+  .instrumentStage :global(svg) {
+    height: 314px;
+  }
+
+  .instrumentStage :global([data-instrument-part='rectangular-slit']) {
+    transform: translate(64px, 36px);
   }
 
   .copy {
