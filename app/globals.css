@@ -1,6 +1,6 @@
-:root {
-  color-scheme: light;
-}
+@import '../src/styles/tokens.css';
+@import '../src/styles/motion.css';
+@import '../src/styles/utilities.css';
 
 * {
   box-sizing: border-box;
@@ -8,4 +8,9 @@
 
 body {
   margin: 0;
+  background: var(--surface-base);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }

@@ -1,0 +1,56 @@
+@layer observatory.tokens {
+  :root {
+    color-scheme: dark;
+
+    --color-void: #050608;
+    --color-deep-field: #091019;
+    --color-text-primary: #f2f4f1;
+    --color-text-secondary: #bcc5c9;
+    --color-instrument-line: #7d919c;
+    --color-focus: #f7d86a;
+
+    --surface-base: var(--color-void);
+    --surface-elevated: #101821;
+    --surface-glass: rgb(16 24 33 / 0.88);
+    --surface-reading: #111820;
+    --border-subtle: rgb(188 197 201 / 0.22);
+    --border-strong: rgb(242 244 241 / 0.56);
+    --focus-ring: 0 0 0 3px var(--color-focus);
+    --focus-outline: 2px solid var(--color-focus);
+
+    --accent-companion-habitat: #f28b79;
+    --accent-signal-scanner: #56d7e8;
+    --accent-voice-chamber: #b18cff;
+    --accent-emotion-cinema: #f6a94a;
+    --accent-emotion-cinema-secondary: #e277bd;
+    --accent-autonomous-core: #c5ee50;
+
+    --font-display: Iowan Old Style, Baskerville, Palatino Linotype, Book Antiqua, Georgia, serif;
+    --font-body: Inter, Aptos, Segoe UI, Helvetica Neue, Arial, sans-serif;
+    --font-telemetry: IBM Plex Mono, Cascadia Mono, SFMono-Regular, Consolas, monospace;
+    --font-size-body: 1rem;
+    --line-height-body: 1.6;
+    --line-height-display: 1.12;
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-8: 3rem;
+    --space-10: 4rem;
+
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.875rem;
+    --border-width-hairline: 1px;
+    --border-width-strong: 2px;
+    --touch-target-min: 44px;
+    --layer-base: 0;
+    --layer-raised: 1;
+    --layer-overlay: 10;
+    --shadow-soft: 0 18px 48px rgb(0 0 0 / 0.24);
+    --surface-opacity-glass: 0.88;
+  }
+}
