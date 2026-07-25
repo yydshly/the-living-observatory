@@ -1,4 +1,9 @@
 import styles from './SignalLensInstrument.module.css';
+import {
+  SignalLensRectangularSlit,
+  SignalLensRefractedPaths,
+  signalLensResearchCoordinates,
+} from './SignalLensCoordinateGeometry';
 import { hasSignalLensReachedPhase, type SignalLensEntrancePhase } from './signalLensEntrance';
 
 const opticalPlates = [
@@ -6,13 +11,6 @@ const opticalPlates = [
   { id: 'b', label: 'Optical plate B', points: '367,181 483,158 531,315 411,340' },
   { id: 'c', label: 'Optical plate C', points: '436,212 550,190 597,334 480,358' },
   { id: 'd', label: 'Optical plate D', points: '500,247 607,228 645,361 535,382' },
-] as const;
-
-const coordinatePaths = [
-  { id: 'presence', label: 'Presence', d: 'M 116 454 L 336 294' },
-  { id: 'perception', label: 'Perception', d: 'M 173 506 L 568 427' },
-  { id: 'expression', label: 'Expression', d: 'M 262 118 L 500 293 L 721 239' },
-  { id: 'agency', label: 'Agency', d: 'M 394 470 L 652 151' },
 ] as const;
 
 export function SignalLensInstrument({
@@ -61,15 +59,8 @@ export function SignalLensInstrument({
           </text>
         </g>
 
-        <g className={styles.coordinatePaths} fill="none">
-          {coordinatePaths.map((coordinate) => (
-            <path
-              key={coordinate.id}
-              data-coordinate-path
-              aria-label={coordinate.label}
-              d={coordinate.d}
-            />
-          ))}
+        <g className={styles.coordinatePaths} fill="none" transform="translate(-108 276)">
+          {SignalLensRefractedPaths({ location: 'hero' })}
         </g>
 
         {hasFilament ? (
@@ -90,16 +81,18 @@ export function SignalLensInstrument({
           ))}
         </g>
 
-        <g
-          className={styles.signalSlit}
-          data-instrument-part="rectangular-slit"
-          aria-label="Rectangular signal slit"
-        >
-          <rect x="401" y="276" width="102" height="32" />
-          <path d="M 374 292 H 401 M 503 292 H 531" />
-          <text x="405" y="328">
-            SIGNAL SLIT
-          </text>
+        <g transform="translate(-108 276)">
+          <g
+            className={styles.signalSlit}
+            data-instrument-part="rectangular-slit"
+            aria-label="Rectangular signal slit"
+          >
+            <SignalLensRectangularSlit />
+            <path d="M 482 16 H 509 M 611 16 H 639" />
+            <text x="513" y="52">
+              SIGNAL SLIT
+            </text>
+          </g>
         </g>
 
         <g className={styles.readouts} data-instrument-part="near-ticks" aria-hidden="true">
@@ -168,7 +161,7 @@ export function SignalLensInstrument({
         className={styles.coordinateReadings}
         aria-label="Coordinate readings"
       >
-        {coordinatePaths.map((coordinate) => (
+        {signalLensResearchCoordinates.map((coordinate) => (
           <li key={coordinate.id} data-coordinate-reading>
             {coordinate.label}
           </li>

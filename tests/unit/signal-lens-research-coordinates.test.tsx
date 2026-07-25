@@ -21,13 +21,31 @@ describe('Signal Lens research coordinates', () => {
     expect(methodMarkup.match(/data-signal-lens-research-coordinate="true"/g) ?? []).toHaveLength(
       4,
     );
+    expect(methodMarkup).toContain('data-signal-lens-transition-slit');
+    expect(methodMarkup).toContain('data-signal-lens-coordinate-axis');
+    expect(methodMarkup.match(/data-signal-lens-transition-path="true"/g) ?? []).toHaveLength(4);
   });
 
-  it('states the four research coordinates and the exact zero-public-observation status', () => {
+  it('states the approved method, exact coordinates, and exact zero-public-observation status', () => {
     const markup = renderToStaticMarkup(<SignalLensVisualLabPage />);
 
     expect(markup).toContain(
+      'Notice a signal → frame a human question → build an experiment → publish only supported observations.',
+    );
+    expect(markup).toContain('>Presence<');
+    expect(markup).toContain('>Perception<');
+    expect(markup).toContain('>Expression<');
+    expect(markup).toContain('>Agency<');
+    expect(markup).toContain(
       'Public observations: 0 · Research remains internal until evidence and publication review are complete.',
     );
+  });
+
+  it('keeps the method reading free from project, pending, and card content', () => {
+    const markup = renderToStaticMarkup(<SignalLensVisualLabPage />);
+    const methodMarkup = markup.slice(markup.indexOf('data-signal-lens-research-coordinates'));
+
+    expect(methodMarkup).not.toContain('<article');
+    expect(methodMarkup).not.toMatch(/project|pending|card/iu);
   });
 });

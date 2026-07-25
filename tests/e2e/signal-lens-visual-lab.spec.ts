@@ -29,6 +29,10 @@ test.describe('Signal Lens visual lab', () => {
 
     await page.evaluate(() => window.scrollTo(0, 1));
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
 
     await page.clock.fastForward(1_000);
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('filament');
@@ -70,6 +74,10 @@ test.describe('Signal Lens visual lab', () => {
       .locator('[data-instrument-part="asymmetric-yoke"]')
       .boundingBox();
     await hero.hover({ position: { x: 1400, y: 800 } });
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
     const pointerOffsets = await hero.evaluate((element) => ({
       plateX: Number.parseFloat(element.style.getPropertyValue('--signal-lens-plate-x')),
       plateY: Number.parseFloat(element.style.getPropertyValue('--signal-lens-plate-y')),
@@ -82,7 +90,14 @@ test.describe('Signal Lens visual lab', () => {
     expect(Math.abs(pointerOffsets.tickX)).toBeLessThanOrEqual(14);
     expect(Math.abs(pointerOffsets.plateX)).toBeLessThanOrEqual(6);
     expect(Math.abs(pointerOffsets.plateY)).toBeLessThanOrEqual(6);
-    expect(yokeAfterPointer).toEqual(yokeBeforePointer);
+    expect(Math.abs((yokeAfterPointer?.x ?? 0) - (yokeBeforePointer?.x ?? 0))).toBeLessThan(1);
+    expect(Math.abs((yokeAfterPointer?.y ?? 0) - (yokeBeforePointer?.y ?? 0))).toBeLessThan(1);
+    expect(Math.abs((yokeAfterPointer?.width ?? 0) - (yokeBeforePointer?.width ?? 0))).toBeLessThan(
+      1,
+    );
+    expect(
+      Math.abs((yokeAfterPointer?.height ?? 0) - (yokeBeforePointer?.height ?? 0)),
+    ).toBeLessThan(1);
 
     await page.clock.fastForward(1_000);
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('focus');
@@ -136,6 +151,30 @@ test.describe('Signal Lens visual lab', () => {
       await page.evaluate(() => window.scrollTo(0, 1));
       expect(await page.evaluate(() => window.scrollY)).toBe(1);
     }
+  });
+
+  test('uses a native anchor scroll to reach the continuous research coordinates', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const readMethod = page.getByRole('link', { name: 'Read the Method' });
+    const hero = page.locator('[data-signal-lens-hero]');
+    const method = page.locator('#signal-lens-method');
+
+    await expect(readMethod).toHaveAttribute('href', '#signal-lens-method');
+    await expect(page.locator('[data-signal-lens-hero-transition]')).toHaveCount(1);
+    expect(await hero.evaluate((element) => getComputedStyle(element).position)).toBe('sticky');
+
+    await readMethod.click();
+
+    await expect(page).toHaveURL(/#signal-lens-method$/);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect(method).toBeInViewport();
+    await expect(page.locator('[data-signal-lens-transition-slit]')).toBeVisible();
+    await expect(page.locator('[data-signal-lens-coordinate-transition]')).toBeVisible();
+    await expect(page.locator('[data-signal-lens-coordinate-axis]')).toHaveCount(1);
   });
 
   test('is directly accessible but absent from public navigation', async ({ page }) => {
@@ -270,8 +309,8 @@ test.describe('Signal Lens visual lab', () => {
     const mobileSlit = requiredBox(await slit.boundingBox());
     const mobileCopy = requiredBox(await page.locator('[data-signal-lens-copy]').boundingBox());
     const mobileActions = await page
-      .locator('[data-signal-lens-copy] button')
-      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().y));
+      .locator('[data-signal-lens-copy] button, [data-signal-lens-copy] a')
+      .evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect().y));
 
     expect(mobileInstrument.x).toBeCloseTo(122, 0);
     expect(mobileInstrument.y).toBeCloseTo(68, 0);

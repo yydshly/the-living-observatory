@@ -1,6 +1,9 @@
 import styles from './ResearchCoordinates.module.css';
-
-const researchCoordinates = ['Presence', 'Perception', 'Expression', 'Agency'] as const;
+import {
+  SignalLensRectangularSlit,
+  SignalLensRefractedPaths,
+  signalLensResearchCoordinates,
+} from './SignalLensCoordinateGeometry';
 
 export function ResearchCoordinates() {
   return (
@@ -11,11 +14,16 @@ export function ResearchCoordinates() {
       id="signal-lens-method"
     >
       <div aria-hidden="true" className={styles.transition}>
-        <span className={styles.slit} />
-        <span className={styles.axis} />
-        {researchCoordinates.map((coordinate) => (
-          <span className={styles.trace} key={coordinate} />
-        ))}
+        <svg
+          className={styles.transitionDiagram}
+          data-signal-lens-coordinate-transition
+          preserveAspectRatio="none"
+          viewBox="0 0 1120 320"
+        >
+          <SignalLensRectangularSlit location="method" />
+          <SignalLensRefractedPaths location="method" />
+          <path d="M 72 300 H 1048" data-signal-lens-coordinate-axis />
+        </svg>
       </div>
 
       <div className={styles.content}>
@@ -28,10 +36,10 @@ export function ResearchCoordinates() {
         </p>
 
         <ul aria-label="Research coordinates" className={styles.coordinates}>
-          {researchCoordinates.map((coordinate, index) => (
-            <li data-signal-lens-research-coordinate key={coordinate}>
+          {signalLensResearchCoordinates.map((coordinate, index) => (
+            <li data-signal-lens-research-coordinate key={coordinate.id}>
               <span aria-hidden="true">0{index + 1}</span>
-              {coordinate}
+              {coordinate.label}
             </li>
           ))}
         </ul>

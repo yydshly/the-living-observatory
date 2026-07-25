@@ -19,11 +19,13 @@ const compilerOptions: ts.CompilerOptions = {
 };
 const protectedRoots = [
   path.join(projectRoot, 'src/content'),
+  path.join(projectRoot, 'src/assets'),
   path.join(projectRoot, 'src/features/observation-index'),
   path.join(projectRoot, 'src/features/observation-prototype'),
 ].map((root) => path.normalize(root));
 const contentAccessModule = path.normalize(path.join(projectRoot, 'src/content/access.ts'));
 const contentExamplesModule = path.normalize(path.join(projectRoot, 'src/content/examples.ts'));
+const assetRegistryModule = path.normalize(path.join(projectRoot, 'src/assets/registry.ts'));
 const nodeModulesRoot = path.normalize(path.join(projectRoot, 'node_modules'));
 
 type DependencyKind =
@@ -232,6 +234,12 @@ describe('Signal Lens visual lab route boundary', () => {
       "import '../src/content/examples';",
       'side-effect',
       contentExamplesModule,
+    ],
+    [
+      'a draft asset import',
+      "import { assetRegistry } from '../src/assets/registry';",
+      'named',
+      assetRegistryModule,
     ],
     [
       'a literal dynamic import',

@@ -18,60 +18,37 @@
 .transition {
   position: relative;
   width: min(100%, 1120px);
-  height: 220px;
+  height: 36vh;
+  min-height: 220px;
   margin: 0 auto;
   opacity: 0.88;
 }
 
-.slit,
-.axis,
-.trace {
-  position: absolute;
+.transitionDiagram {
   display: block;
-  background: var(--color-instrument-line);
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.slit {
-  top: 0;
-  left: calc(50% - 50px);
-  width: 100px;
-  height: 14px;
-  border: 1px solid var(--color-text-primary);
-  background: rgb(242 244 241 / 0.16);
-  box-shadow: 0 0 32px rgb(242 244 241 / 0.15);
+.transitionDiagram rect {
+  fill: #050608;
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 12px rgb(242 244 241 / 0.25));
 }
 
-.axis {
-  top: 14px;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  opacity: 0.7;
+.transitionDiagram path {
+  fill: none;
+  stroke: var(--color-focus);
+  stroke-dasharray: 7 11;
+  stroke-width: 2;
 }
 
-.trace {
-  bottom: 0;
-  left: 50%;
-  width: clamp(120px, 18vw, 238px);
-  height: 1px;
-  transform-origin: left center;
-  opacity: 0.75;
-}
-
-.trace:nth-of-type(3) {
-  transform: rotate(18deg);
-}
-
-.trace:nth-of-type(4) {
-  transform: rotate(6deg);
-}
-
-.trace:nth-of-type(5) {
-  transform: rotate(-6deg);
-}
-
-.trace:nth-of-type(6) {
-  transform: rotate(-18deg);
+.transitionDiagram [data-signal-lens-coordinate-axis] {
+  stroke: var(--color-instrument-line);
+  stroke-dasharray: none;
+  stroke-width: 1;
 }
 
 .content {
@@ -159,7 +136,7 @@
   }
 
   .transition {
-    height: 156px;
+    min-height: 156px;
   }
 
   .coordinates {
