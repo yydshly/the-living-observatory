@@ -8,10 +8,10 @@ const opticalPlates = [
 ] as const;
 
 const coordinatePaths = [
-  { id: 'origin', label: 'Origin vector', d: 'M 116 454 L 336 294' },
-  { id: 'parallax', label: 'Parallax baseline', d: 'M 173 506 L 568 427' },
-  { id: 'refraction', label: 'Refraction trace', d: 'M 262 118 L 500 293 L 721 239' },
-  { id: 'tangent', label: 'Readout tangent', d: 'M 394 470 L 652 151' },
+  { id: 'presence', label: 'Presence', d: 'M 116 454 L 336 294' },
+  { id: 'perception', label: 'Perception', d: 'M 173 506 L 568 427' },
+  { id: 'expression', label: 'Expression', d: 'M 262 118 L 500 293 L 721 239' },
+  { id: 'agency', label: 'Agency', d: 'M 394 470 L 652 151' },
 ] as const;
 
 export function SignalLensInstrument() {
@@ -20,6 +20,7 @@ export function SignalLensInstrument() {
       className={styles.instrument}
       data-instrument-state="calibrated"
       data-signal-lens-instrument
+      aria-describedby="signal-lens-coordinate-readings"
       aria-labelledby="signal-lens-instrument-caption"
     >
       <svg
@@ -105,6 +106,17 @@ export function SignalLensInstrument() {
       <figcaption id="signal-lens-instrument-caption" className={styles.caption}>
         Signal Lens / calibrated optical assembly
       </figcaption>
+      <ul
+        id="signal-lens-coordinate-readings"
+        className={styles.coordinateReadings}
+        aria-label="Coordinate readings"
+      >
+        {coordinatePaths.map((coordinate) => (
+          <li key={coordinate.id} data-coordinate-reading>
+            {coordinate.label}
+          </li>
+        ))}
+      </ul>
     </figure>
   );
 }
