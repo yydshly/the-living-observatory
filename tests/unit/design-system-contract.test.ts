@@ -53,8 +53,9 @@ describe('design system contracts', () => {
     expect(motion).toMatch(/\.(?:motion-)?(?:entrance|reveal|transition|ambient)/);
     expect(motion).toMatch(/(?:breathe|scan|resonate|sequence|converge)/i);
     expect(motion).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
-    expect(motion).toMatch(/animation-duration:\s*1ms/);
-    expect(motion).toMatch(/transition-duration:\s*1ms/);
+    expect(motion).toMatch(/animation:\s*none\s*!important/);
+    expect(motion).toMatch(/transition:\s*none\s*!important/);
+    expect(motion).not.toMatch(/transform:\s*none\s*!important/);
   });
 
   it('loads only foundation layers globally and has no page or 3D implementation dependency', () => {

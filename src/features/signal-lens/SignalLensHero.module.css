@@ -242,7 +242,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hero {
     animation: none !important;
-    transform: none !important;
   }
 
   .instrumentStage :global([data-optical-plate]),

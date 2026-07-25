@@ -11,6 +11,83 @@ const requiredBox = (
 };
 
 test.describe('Signal Lens visual lab', () => {
+  test('preserves approved desktop and mobile instrument anchors when motion is reduced', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const instrument = page.locator('[data-signal-lens-instrument] svg');
+    const slit = page.locator('[data-instrument-part="rectangular-slit"] rect');
+
+    const desktopInstrument = requiredBox(await instrument.boundingBox());
+    const desktopSlit = requiredBox(await slit.boundingBox());
+
+    expect(desktopInstrument.x).toBeCloseTo(732, 0);
+    expect(desktopInstrument.y).toBeCloseTo(96, 0);
+    expect(Math.abs(desktopSlit.x + desktopSlit.width / 2 - 1015)).toBeLessThan(3);
+    expect(Math.abs(desktopSlit.y - 405)).toBeLessThan(3);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    const mobileInstrument = requiredBox(await instrument.boundingBox());
+    const mobileSlit = requiredBox(await slit.boundingBox());
+    const mobileCopy = requiredBox(await page.locator('[data-signal-lens-copy]').boundingBox());
+    const mobileActions = await page
+      .locator('[data-signal-lens-copy] button, [data-signal-lens-copy] a')
+      .evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect().y));
+
+    expect(mobileInstrument.x).toBeCloseTo(122, 0);
+    expect(mobileInstrument.y).toBeCloseTo(68, 0);
+    expect(Math.abs(mobileSlit.x + mobileSlit.width / 2 - 278)).toBeLessThan(3);
+    expect(Math.abs(mobileSlit.y - 226)).toBeLessThan(3);
+    expect(mobileCopy.x).toBeCloseTo(20, 0);
+    expect(mobileCopy.y).toBeCloseTo(346, 0);
+    expect(mobileActions).toEqual([expect.closeTo(664, 0), expect.closeTo(720, 0)]);
+  });
+
+  test('keeps reduced-motion instrument state static when the pointer moves', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const hero = page.locator('[data-signal-lens-hero]');
+    const plate = page.locator('[data-optical-plate]').first();
+
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
+    const staticState = await Promise.all([
+      hero.evaluate((element) => ({
+        plateX: element.style.getPropertyValue('--signal-lens-plate-x'),
+        plateY: element.style.getPropertyValue('--signal-lens-plate-y'),
+        tickX: element.style.getPropertyValue('--signal-lens-tick-x'),
+      })),
+      plate.evaluate((element) => ({
+        opacity: getComputedStyle(element).opacity,
+        transitionDuration: getComputedStyle(element).transitionDuration,
+      })),
+    ]);
+
+    await hero.hover({ position: { x: 1400, y: 800 } });
+    await page.waitForTimeout(100);
+
+    await expect(page.locator('[data-instrument-part="signal-scan"]')).toHaveCount(0);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
+    expect(
+      await hero.evaluate((element) => ({
+        plateX: element.style.getPropertyValue('--signal-lens-plate-x'),
+        plateY: element.style.getPropertyValue('--signal-lens-plate-y'),
+        tickX: element.style.getPropertyValue('--signal-lens-tick-x'),
+      })),
+    ).toEqual(staticState[0]);
+    expect(
+      await plate.evaluate((element) => ({
+        opacity: getComputedStyle(element).opacity,
+        transitionDuration: getComputedStyle(element).transitionDuration,
+      })),
+    ).toEqual({ ...staticState[1], transitionDuration: '0s' });
+  });
+
   test('uses a static final state with visible, keyboard-reachable controls when motion is reduced', async ({
     page,
   }) => {
