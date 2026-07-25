@@ -187,6 +187,50 @@ describe('content readiness validation', () => {
     expect(errors).toContain(`${missionId} assets.asset-evidence.publicationStatus`);
   });
 
+  it('rejects an associated non-evidence asset that is not ready for public use', () => {
+    const assets = validAssets();
+    assets.push({
+      id: 'asset-extra-video',
+      name: 'Additional associated video',
+      assetType: 'video',
+      sourceType: 'first-party',
+      licenseStatus: 'unverified',
+      associatedObservationIds: [missionId],
+      publicationStatus: 'draft',
+      truthType: 'video',
+      altText: localized('Additional video'),
+      containsSpokenContent: true,
+      captionTranscriptState: 'missing',
+      path: '/assets/test-extra-video.mp4',
+    });
+
+    const errors = validate(validObservation(), assets).errors.join('\n');
+    expect(errors).toContain(`${missionId} assets.asset-extra-video.licenseStatus`);
+    expect(errors).toContain(`${missionId} assets.asset-extra-video.publicationStatus`);
+    expect(errors).toContain(`${missionId} assets.asset-extra-video.captionTranscriptState`);
+  });
+
+  it('rejects an asset associated with an unknown observation ID', () => {
+    const assets = validAssets();
+    assets.push({
+      id: 'asset-unresolved',
+      name: 'Asset with unresolved relation',
+      assetType: 'image',
+      sourceType: 'first-party',
+      licenseStatus: 'cleared',
+      associatedObservationIds: ['OBS-MISSING'],
+      publicationStatus: 'published',
+      truthType: 'real',
+      altText: localized('Unresolved asset'),
+      captionTranscriptState: 'not-required',
+      path: '/assets/test-unresolved.jpg',
+    });
+
+    expect(validate(validObservation(), assets).errors.join('\n')).toContain(
+      'OBS-MISSING assets.asset-unresolved.associatedObservationIds',
+    );
+  });
+
   it('requires a transcript or caption reference for spoken video', () => {
     const assets = validAssets();
     assets[1] = {

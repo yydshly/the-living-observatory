@@ -107,6 +107,26 @@ export function validateContentRegistry(registry: ContentRegistry): ContentValid
   );
   const slugOwners = new Map<string, string>();
 
+  const validateAssetForPublicUse = (asset: AssetReference, missionId: string) => {
+    if (!['cleared', 'creative-commons', 'public-domain'].includes(asset.licenseStatus)) {
+      errors.push(`${missionId} assets.${asset.id}.licenseStatus is not cleared for public use`);
+    }
+    if (asset.publicationStatus !== 'published') {
+      errors.push(
+        `${missionId} assets.${asset.id}.publicationStatus is not published for public use`,
+      );
+    }
+    if (
+      asset.assetType === 'video' &&
+      asset.containsSpokenContent &&
+      (asset.captionTranscriptState !== 'available' || !asset.captionTranscriptReference)
+    ) {
+      errors.push(
+        `${missionId} assets.${asset.id}.captionTranscriptState requires a caption or transcript reference`,
+      );
+    }
+  };
+
   parsed.observations.forEach((observation) => {
     const owner = slugOwners.get(observation.slug);
     if (owner) {
@@ -120,6 +140,20 @@ export function validateContentRegistry(registry: ContentRegistry): ContentValid
     note.relatedObservationIds.forEach((missionId) => {
       if (!observationIds.has(missionId)) {
         errors.push(`${note.id} relatedObservationIds references unknown mission ${missionId}`);
+      }
+    });
+  });
+
+  parsed.assets.forEach((asset) => {
+    asset.associatedObservationIds.forEach((missionId) => {
+      if (!observationIds.has(missionId)) {
+        errors.push(
+          `${missionId} assets.${asset.id}.associatedObservationIds references unknown mission ${missionId}`,
+        );
+        return;
+      }
+      if (publishedObservationIds.has(missionId)) {
+        validateAssetForPublicUse(asset, missionId);
       }
     });
   });
@@ -164,23 +198,6 @@ export function validateContentRegistry(registry: ContentRegistry): ContentValid
         }
         if (asset.truthType !== 'real') {
           errors.push(`${observation.missionId} ${field} asset ${assetId} must be real`);
-        }
-        if (!['cleared', 'creative-commons', 'public-domain'].includes(asset.licenseStatus)) {
-          errors.push(
-            `${observation.missionId} assets.${asset.id}.licenseStatus is not cleared for public use`,
-          );
-        }
-        if (asset.publicationStatus !== 'published') {
-          errors.push(
-            `${observation.missionId} assets.${asset.id}.publicationStatus is not published for public use`,
-          );
-        }
-        if (asset.assetType === 'video' && asset.containsSpokenContent) {
-          if (asset.captionTranscriptState !== 'available' || !asset.captionTranscriptReference) {
-            errors.push(
-              `${observation.missionId} assets.${asset.id}.captionTranscriptState requires a caption or transcript reference`,
-            );
-          }
         }
       };
 
