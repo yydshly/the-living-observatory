@@ -123,6 +123,21 @@ test.describe('Signal Lens visual lab', () => {
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('complete');
   });
 
+  test('preserves the immediate native scroll remainder at medium and mobile viewports', async ({
+    page,
+  }) => {
+    for (const viewport of [
+      { width: 1024, height: 768 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/visual-lab/signal-lens');
+
+      await page.evaluate(() => window.scrollTo(0, 1));
+      expect(await page.evaluate(() => window.scrollY)).toBe(1);
+    }
+  });
+
   test('is directly accessible but absent from public navigation', async ({ page }) => {
     const response = await page.goto('/visual-lab/signal-lens');
 

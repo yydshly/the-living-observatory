@@ -240,7 +240,7 @@
 
 @media (max-width: 1199px) {
   .hero {
-    min-height: 768px;
+    min-height: max(768px, calc(100vh + 1px));
   }
 
   .header {
@@ -280,7 +280,7 @@
 
 @media (max-width: 640px) {
   .hero {
-    min-height: 844px;
+    min-height: max(844px, calc(100vh + 1px));
   }
 
   .header {
