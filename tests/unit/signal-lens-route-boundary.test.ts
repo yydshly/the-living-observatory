@@ -139,11 +139,11 @@ const collectDependencies = (entryFile: string) => {
       if (
         ts.isCallExpression(node) &&
         node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-        node.arguments.length === 1
+        node.arguments.length >= 1
       ) {
         recordRuntimeSpecifier(node.arguments[0], 'dynamic');
       }
-      if (ts.isCallExpression(node) && node.arguments.length === 1) {
+      if (ts.isCallExpression(node) && node.arguments.length >= 1) {
         const kind = commonJsKind(node.expression);
         if (kind) {
           recordRuntimeSpecifier(node.arguments[0], kind);
@@ -240,6 +240,12 @@ describe('Signal Lens visual lab route boundary', () => {
       contentAccessModule,
     ],
     [
+      'a literal dynamic import with options',
+      "await import('../src/content/access', { with: { type: 'json' } });",
+      'dynamic',
+      contentAccessModule,
+    ],
+    [
       'a nonliteral dynamic import',
       "const moduleSpecifier = '../src/content/access'; await import(moduleSpecifier);",
       'unresolved-dynamic',
@@ -269,6 +275,12 @@ describe('Signal Lens visual lab route boundary', () => {
       "require.resolve('../src/content/access');",
       'require-resolve',
       contentAccessModule,
+    ],
+    [
+      'a nonliteral require.resolve lookup with options',
+      "const moduleSpecifier = '../src/content/access'; require.resolve(moduleSpecifier, { paths: [] });",
+      'unresolved-require-resolve',
+      undefined,
     ],
     [
       'an import assignment',
