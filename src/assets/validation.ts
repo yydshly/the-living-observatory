@@ -1,0 +1,347 @@
+import { pendingObservations } from '../content/examples';
+
+import { localAssetPathError } from './paths';
+import {
+  assetReferenceSchema,
+  assetRegistryEntrySchema,
+  pendingAssetIntakeSchema,
+  type AssetReference,
+  type AssetRegistry,
+  type AssetRegistryEntry,
+  type PendingAssetIntake,
+} from './schema';
+
+type ParsedRegistry = {
+  assets: AssetRegistryEntry[];
+  pendingIntakes: PendingAssetIntake[];
+  assetReferences: AssetReference[];
+};
+
+export type AssetValidationResult = { errors: string[]; registry: ParsedRegistry };
+
+const publicUseLicenses = new Set(['public-use-cleared', 'creative-commons', 'public-domain']);
+const evidenceSourceTypes = new Set(['original', 'licensed', 'commissioned', 'public-domain']);
+const fabricatedIntakeFields = new Set([
+  'filePath',
+  'externalUrl',
+  'source',
+  'licenseStatus',
+  'name',
+  'title',
+  'description',
+]);
+
+const issuePath = (path: PropertyKey[]) => path.map(String).join('.') || 'record';
+const assetIdFor = (asset: unknown, fallback: string) =>
+  typeof asset === 'object' && asset !== null && typeof (asset as { id?: unknown }).id === 'string'
+    ? (asset as { id: string }).id
+    : fallback;
+const assetScopesFor = (asset: unknown, fallback: string) =>
+  typeof asset === 'object' &&
+  asset !== null &&
+  Array.isArray((asset as { associatedObservationIds?: unknown }).associatedObservationIds)
+    ? (asset as { associatedObservationIds: unknown[] }).associatedObservationIds.filter(
+        (id): id is string => typeof id === 'string',
+      )
+    : [fallback];
+const intakeIdFor = (intake: unknown, fallback: string) =>
+  typeof intake === 'object' &&
+  intake !== null &&
+  typeof (intake as { observationId?: unknown }).observationId === 'string'
+    ? (intake as { observationId: string }).observationId
+    : fallback;
+
+function scopeError(
+  errors: string[],
+  observationId: string,
+  subject: string,
+  field: string,
+  message: string,
+) {
+  errors.push(`${observationId} ${subject}.${field} ${message}`);
+}
+
+function validateAccessibility(asset: AssetRegistryEntry, observationId: string, errors: string[]) {
+  const subject = `assets.${asset.id}`;
+  if (asset.assetType === 'image' && !asset.accessibility.altText) {
+    scopeError(errors, observationId, subject, 'accessibility.altText', 'is required for images');
+  }
+  if (asset.assetType === 'video' && !asset.accessibility.visualDescription) {
+    scopeError(
+      errors,
+      observationId,
+      subject,
+      'accessibility.visualDescription',
+      'is required for video',
+    );
+  }
+  if (asset.assetType === 'audio' && !asset.accessibility.transcriptReference) {
+    scopeError(
+      errors,
+      observationId,
+      subject,
+      'accessibility.transcriptReference',
+      'is required for audio',
+    );
+  }
+  if (asset.assetType === 'model' && !asset.accessibility.visualDescription) {
+    scopeError(
+      errors,
+      observationId,
+      subject,
+      'accessibility.visualDescription',
+      'is required for 3D models',
+    );
+  }
+  if (asset.assetType === 'document' && !asset.accessibility.documentSummary) {
+    scopeError(
+      errors,
+      observationId,
+      subject,
+      'accessibility.documentSummary',
+      'is required for documents',
+    );
+  }
+  if (
+    asset.assetType === 'video' &&
+    asset.technical?.containsSpokenContent &&
+    !asset.accessibility.transcriptReference &&
+    !asset.technical.captionReference &&
+    !asset.technical.transcriptReference
+  ) {
+    scopeError(
+      errors,
+      observationId,
+      subject,
+      'accessibility.transcriptReference',
+      'is required for spoken video',
+    );
+  }
+}
+
+export function validateAssetRegistry(registry: AssetRegistry): AssetValidationResult {
+  const errors: string[] = [];
+  const parsed: ParsedRegistry = { assets: [], pendingIntakes: [], assetReferences: [] };
+  const knownObservationIds = new Set(
+    pendingObservations.map((observation) => observation.missionId),
+  );
+
+  registry.assets.forEach((candidate, index) => {
+    const assetId = assetIdFor(candidate, `asset[${index}]`);
+    const scopes = assetScopesFor(candidate, `asset[${index}]`);
+    const result = assetRegistryEntrySchema.safeParse(candidate);
+    if (!result.success) {
+      result.error.issues.forEach((issue) =>
+        scopes.forEach((observationId) =>
+          scopeError(
+            errors,
+            observationId,
+            `assets.${assetId}`,
+            issuePath(issue.path),
+            issue.message,
+          ),
+        ),
+      );
+      return;
+    }
+    parsed.assets.push(result.data);
+  });
+
+  registry.pendingIntakes.forEach((candidate, index) => {
+    const observationId = intakeIdFor(candidate, `pendingIntake[${index}]`);
+    if (typeof candidate === 'object' && candidate !== null) {
+      Object.keys(candidate).forEach((field) => {
+        if (fabricatedIntakeFields.has(field)) {
+          scopeError(
+            errors,
+            observationId,
+            `pendingIntakes.${observationId}`,
+            field,
+            'must not claim or describe a material that has not been supplied',
+          );
+        }
+      });
+    }
+    const result = pendingAssetIntakeSchema.safeParse(candidate);
+    if (!result.success) {
+      result.error.issues.forEach((issue) =>
+        scopeError(
+          errors,
+          observationId,
+          `pendingIntakes.${observationId}`,
+          issuePath(issue.path),
+          issue.message,
+        ),
+      );
+      return;
+    }
+    if (!knownObservationIds.has(result.data.observationId)) {
+      scopeError(
+        errors,
+        result.data.observationId,
+        `pendingIntakes.${result.data.observationId}`,
+        'observationId',
+        'references an unknown Observation',
+      );
+    }
+    parsed.pendingIntakes.push(result.data);
+  });
+
+  registry.assetReferences.forEach((candidate, index) => {
+    const fallback = `assetReference[${index}]`;
+    const observationId = intakeIdFor(candidate, fallback);
+    const result = assetReferenceSchema.safeParse(candidate);
+    if (!result.success) {
+      result.error.issues.forEach((issue) =>
+        scopeError(
+          errors,
+          observationId,
+          `assetReferences.${fallback}`,
+          issuePath(issue.path),
+          issue.message,
+        ),
+      );
+      return;
+    }
+    parsed.assetReferences.push(result.data);
+  });
+
+  const assetIds = new Set<string>();
+  parsed.assets.forEach((asset) => {
+    asset.associatedObservationIds.forEach((observationId) => {
+      if (!knownObservationIds.has(observationId)) {
+        scopeError(
+          errors,
+          observationId,
+          `assets.${asset.id}`,
+          'associatedObservationIds',
+          'references an unknown Observation',
+        );
+      }
+    });
+    if (assetIds.has(asset.id)) {
+      asset.associatedObservationIds.forEach((observationId) =>
+        scopeError(
+          errors,
+          observationId,
+          `assets.${asset.id}`,
+          'id',
+          'duplicates an Asset Registry ID',
+        ),
+      );
+    }
+    assetIds.add(asset.id);
+
+    asset.associatedObservationIds.forEach((observationId) => {
+      const subject = `assets.${asset.id}`;
+      const pathError = localAssetPathError(asset);
+      if (pathError) scopeError(errors, observationId, subject, 'filePath', pathError);
+      if (asset.publicationStatus === 'published') {
+        if (asset.source.sourceType === 'unknown') {
+          scopeError(
+            errors,
+            observationId,
+            subject,
+            'source.sourceType',
+            'must be known for published assets',
+          );
+        }
+        if (!publicUseLicenses.has(asset.licenseStatus)) {
+          scopeError(errors, observationId, subject, 'licenseStatus', 'must permit public use');
+        }
+      }
+      if (asset.authenticityClassification === 'generated' && asset.declaredUse === 'evidence') {
+        scopeError(
+          errors,
+          observationId,
+          subject,
+          'authenticityClassification',
+          'generated assets cannot be declared as evidence',
+        );
+      }
+      if (
+        asset.authenticityClassification === 'evidence' &&
+        !evidenceSourceTypes.has(asset.source.sourceType)
+      ) {
+        scopeError(
+          errors,
+          observationId,
+          subject,
+          'source.sourceType',
+          'must represent real, original, commissioned, licensed, or public-domain material for evidence',
+        );
+      }
+      validateAccessibility(asset, observationId, errors);
+    });
+  });
+
+  const assetsById = new Map(parsed.assets.map((asset) => [asset.id, asset]));
+  parsed.assetReferences.forEach((reference) => {
+    const subject = `assetReferences.${reference.id}`;
+    const asset = assetsById.get(reference.id);
+    if (!asset) {
+      scopeError(
+        errors,
+        reference.observationId,
+        subject,
+        'id',
+        'references an unknown registered asset',
+      );
+      return;
+    }
+    if (!asset.associatedObservationIds.includes(reference.observationId)) {
+      scopeError(
+        errors,
+        reference.observationId,
+        subject,
+        'observationId',
+        'does not match the registered asset association',
+      );
+    }
+    if (asset.publicationStatus !== 'published') {
+      scopeError(
+        errors,
+        reference.observationId,
+        subject,
+        'publicationStatus',
+        'must be published',
+      );
+    }
+    if (!publicUseLicenses.has(asset.licenseStatus)) {
+      scopeError(
+        errors,
+        reference.observationId,
+        subject,
+        'licenseStatus',
+        'must permit public use',
+      );
+    }
+    if (asset.authenticityClassification === 'pending') {
+      scopeError(
+        errors,
+        reference.observationId,
+        subject,
+        'id',
+        'must not resolve to a pending asset',
+      );
+    }
+    if (reference.usage === 'evidence' && asset.authenticityClassification === 'generated') {
+      scopeError(
+        errors,
+        reference.observationId,
+        subject,
+        'usage',
+        'cannot use a generated asset as evidence',
+      );
+    }
+  });
+
+  return { errors, registry: parsed };
+}
+
+export function assertAssetGovernance(registry: AssetRegistry): void {
+  const { errors } = validateAssetRegistry(registry);
+  if (errors.length > 0) {
+    throw new Error(`Asset governance validation failed:\n${errors.join('\n')}`);
+  }
+}
