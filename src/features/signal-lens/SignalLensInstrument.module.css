@@ -39,9 +39,24 @@
 }
 
 .coordinatePaths path {
+  opacity: 0;
   stroke: var(--color-focus);
   stroke-dasharray: 7 11;
   stroke-width: 2;
+  transition: opacity var(--duration-ui) var(--ease-observe);
+}
+
+:global([data-signal-lens-entrance='refract']) .coordinatePaths path,
+:global([data-signal-lens-entrance='copy']) .coordinatePaths path,
+:global([data-signal-lens-entrance='method']) .coordinatePaths path,
+:global([data-signal-lens-entrance='actions']) .coordinatePaths path,
+:global([data-signal-lens-entrance='coordinates']) .coordinatePaths path,
+:global([data-signal-lens-entrance='scan']) .coordinatePaths path,
+:global([data-signal-lens-entrance='pointer']) .coordinatePaths path,
+:global([data-signal-lens-entrance='focus']) .coordinatePaths path,
+:global([data-signal-lens-entrance='idle']) .coordinatePaths path,
+:global([data-signal-lens-entrance='complete']) .coordinatePaths path {
+  opacity: 1;
 }
 
 .plates polygon {
@@ -49,6 +64,21 @@
   stroke: #56d7e8;
   stroke-linejoin: bevel;
   stroke-width: 2;
+}
+
+:global([data-signal-lens-entrance='capture']) .plates,
+:global([data-signal-lens-entrance='filament']) .plates {
+  opacity: 0.18;
+}
+
+:global([data-signal-lens-entrance='capture']) .yoke,
+:global([data-signal-lens-entrance='filament']) .yoke {
+  opacity: 0.56;
+}
+
+.plates,
+.yoke {
+  transition: opacity var(--duration-ui) var(--ease-observe);
 }
 
 .plates g:nth-child(2) polygon {
@@ -77,6 +107,44 @@
   fill: none;
   stroke: var(--color-text-secondary);
   stroke-width: 1.5;
+}
+
+:global([data-instrument-part='signal-filament']) path {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-linecap: square;
+  stroke-width: 2;
+}
+
+.coordinateLabels text,
+.publicStatus text {
+  fill: var(--color-text-primary);
+  font-family: var(--font-telemetry);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+:global([data-instrument-part='signal-scan']) path {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+  animation: signal-lens-scan 800ms var(--ease-instrument) both;
+}
+
+@keyframes signal-lens-scan {
+  from {
+    opacity: 0;
+    stroke-dasharray: 0 157;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    stroke-dasharray: 157 0;
+  }
 }
 
 .caption {

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 import { SignalLensInstrument } from './SignalLensInstrument';
 import styles from './SignalLensHero.module.css';
+import { startSignalLensEntrance, type SignalLensEntrancePhase } from './signalLensEntrance';
 
 const signalLensHeroCopy = {
   en: {
@@ -25,7 +26,13 @@ const signalLensHeroCopy = {
 
 type SignalLensLocale = keyof typeof signalLensHeroCopy;
 
-export function SignalLensHeroCopy({ locale }: { locale: SignalLensLocale }) {
+export function SignalLensHeroCopy({
+  locale,
+  onPrimaryProximityChange,
+}: {
+  locale: SignalLensLocale;
+  onPrimaryProximityChange?: (isNear: boolean) => void;
+}) {
   const copy = signalLensHeroCopy[locale];
 
   return (
@@ -34,7 +41,14 @@ export function SignalLensHeroCopy({ locale }: { locale: SignalLensLocale }) {
       <h1>{copy.headline}</h1>
       <p className={styles.subtitle}>{copy.subtitle}</p>
       <div className={styles.actions} aria-label={copy.eyebrow}>
-        <button className={styles.primaryAction} type="button">
+        <button
+          className={styles.primaryAction}
+          onBlur={() => onPrimaryProximityChange?.(false)}
+          onFocus={() => onPrimaryProximityChange?.(true)}
+          onPointerEnter={() => onPrimaryProximityChange?.(true)}
+          onPointerLeave={() => onPrimaryProximityChange?.(false)}
+          type="button"
+        >
           {copy.primaryAction}
         </button>
         <button className={styles.secondaryAction} type="button">
@@ -47,9 +61,69 @@ export function SignalLensHeroCopy({ locale }: { locale: SignalLensLocale }) {
 
 export function SignalLensHero() {
   const [locale, setLocale] = useState<SignalLensLocale>('en');
+  const [entrancePhase, setEntrancePhase] = useState<SignalLensEntrancePhase>('capture');
+  const [isPrimaryNear, setIsPrimaryNear] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const hasPointerFeedback = entrancePhase === 'pointer' || entrancePhase === 'focus';
+
+  useEffect(() => {
+    const entrance = startSignalLensEntrance({ onPhaseChange: setEntrancePhase });
+    const refreshOnVisibilityChange = () => entrance.refresh();
+
+    document.addEventListener('visibilitychange', refreshOnVisibilityChange);
+
+    return () => {
+      document.removeEventListener('visibilitychange', refreshOnVisibilityChange);
+      entrance.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasPointerFeedback && heroRef.current) {
+      heroRef.current.style.setProperty('--signal-lens-tick-x', '0px');
+      heroRef.current.style.setProperty('--signal-lens-plate-x', '0px');
+      heroRef.current.style.setProperty('--signal-lens-plate-y', '0px');
+    }
+  }, [hasPointerFeedback]);
+
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (!hasPointerFeedback || !window.matchMedia('(min-width: 641px)').matches) {
+      return;
+    }
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const normalizedX = Math.max(
+      -1,
+      Math.min(1, ((event.clientX - bounds.left) / bounds.width) * 2 - 1),
+    );
+    const normalizedY = Math.max(
+      -1,
+      Math.min(1, ((event.clientY - bounds.top) / bounds.height) * 2 - 1),
+    );
+
+    event.currentTarget.style.setProperty(
+      '--signal-lens-tick-x',
+      `${Math.round(normalizedX * 14)}px`,
+    );
+    event.currentTarget.style.setProperty(
+      '--signal-lens-plate-x',
+      `${Math.round(normalizedX * 6)}px`,
+    );
+    event.currentTarget.style.setProperty(
+      '--signal-lens-plate-y',
+      `${Math.round(normalizedY * 6)}px`,
+    );
+  };
 
   return (
-    <section className={styles.hero} data-signal-lens-hero>
+    <section
+      ref={heroRef}
+      className={styles.hero}
+      data-signal-lens-entrance={entrancePhase}
+      data-signal-lens-hero
+      data-signal-lens-primary-proximity={isPrimaryNear}
+      onPointerMove={handlePointerMove}
+    >
       <header className={styles.header}>
         <a
           aria-label="THE LIVING OBSERVATORY"
@@ -88,10 +162,10 @@ export function SignalLensHero() {
         </div>
       </header>
       <div className={styles.instrumentStage}>
-        <SignalLensInstrument composition="hero" />
+        <SignalLensInstrument composition="hero" phase={entrancePhase} />
       </div>
       <div id="signal-lens-copy">
-        <SignalLensHeroCopy locale={locale} />
+        <SignalLensHeroCopy locale={locale} onPrimaryProximityChange={setIsPrimaryNear} />
       </div>
     </section>
   );

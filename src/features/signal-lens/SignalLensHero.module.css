@@ -201,6 +201,12 @@
   width: 500px;
 }
 
+.hero {
+  --signal-lens-tick-x: 0px;
+  --signal-lens-plate-x: 0px;
+  --signal-lens-plate-y: 0px;
+}
+
 .instrumentStage :global([data-signal-lens-instrument]) {
   width: 100%;
 }
@@ -214,6 +220,23 @@
 
 .instrumentStage :global([data-instrument-part='rectangular-slit']) {
   transform: translateX(35px);
+  transition: filter var(--duration-micro) var(--ease-observe);
+}
+
+.instrumentStage :global([data-optical-plate]) {
+  transform: translate(var(--signal-lens-plate-x), var(--signal-lens-plate-y));
+  transition: transform var(--duration-micro) var(--ease-observe);
+}
+
+.instrumentStage :global([data-instrument-part='near-ticks']) {
+  transform: translateX(var(--signal-lens-tick-x));
+  transition: transform var(--duration-micro) var(--ease-observe);
+}
+
+.hero[data-signal-lens-entrance='focus'][data-signal-lens-primary-proximity='true']
+  .instrumentStage
+  :global([data-instrument-part='rectangular-slit']) {
+  filter: brightness(1.12) contrast(1.12);
 }
 
 @media (max-width: 1199px) {

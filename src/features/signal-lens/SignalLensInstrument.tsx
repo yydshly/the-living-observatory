@@ -1,4 +1,5 @@
 import styles from './SignalLensInstrument.module.css';
+import { hasSignalLensReachedPhase, type SignalLensEntrancePhase } from './signalLensEntrance';
 
 const opticalPlates = [
   { id: 'a', label: 'Optical plate A', points: '306,216 414,188 466,338 354,366' },
@@ -14,11 +15,20 @@ const coordinatePaths = [
   { id: 'agency', label: 'Agency', d: 'M 394 470 L 652 151' },
 ] as const;
 
-export function SignalLensInstrument({ composition }: { composition?: 'hero' } = {}) {
+export function SignalLensInstrument({
+  composition,
+  phase = 'complete',
+}: {
+  composition?: 'hero';
+  phase?: SignalLensEntrancePhase;
+} = {}) {
+  const hasFilament = hasSignalLensReachedPhase(phase, 'filament');
+  const hasCoordinates = hasSignalLensReachedPhase(phase, 'coordinates');
+
   return (
     <figure
       className={styles.instrument}
-      data-instrument-state="calibrated"
+      data-instrument-state={phase === 'complete' ? 'calibrated' : 'capturing'}
       data-signal-lens-instrument
       aria-describedby="signal-lens-coordinate-readings"
       aria-labelledby="signal-lens-instrument-caption"
@@ -62,6 +72,13 @@ export function SignalLensInstrument({ composition }: { composition?: 'hero' } =
           ))}
         </g>
 
+        {hasFilament ? (
+          <g data-instrument-part="signal-filament" aria-hidden="true">
+            <path d="M 836 80 L 538 292" />
+            <path d="M 503 292 L 568 427" />
+          </g>
+        ) : null}
+
         <g className={styles.plates}>
           {opticalPlates.map((plate, index) => (
             <g key={plate.id} data-optical-plate aria-label={plate.label}>
@@ -85,7 +102,7 @@ export function SignalLensInstrument({ composition }: { composition?: 'hero' } =
           </text>
         </g>
 
-        <g className={styles.readouts} aria-hidden="true">
+        <g className={styles.readouts} data-instrument-part="near-ticks" aria-hidden="true">
           <path d="M 98 454 H 116 V 436" />
           <text x="89" y="478">
             0 / 0
@@ -103,6 +120,45 @@ export function SignalLensInstrument({ composition }: { composition?: 'hero' } =
             R.04
           </text>
         </g>
+
+        {hasCoordinates ? (
+          <g
+            className={styles.coordinateLabels}
+            data-instrument-part="coordinate-labels"
+            aria-hidden="true"
+          >
+            <text x="70" y="438">
+              PRESENCE
+            </text>
+            <text x="592" y="444">
+              PERCEPTION
+            </text>
+            <text x="506" y="225">
+              EXPRESSION
+            </text>
+            <text x="675" y="146">
+              AGENCY
+            </text>
+          </g>
+        ) : null}
+
+        {phase === 'scan' ? (
+          <g data-instrument-part="signal-scan" aria-hidden="true">
+            <path d="M 374 292 H 531" />
+          </g>
+        ) : null}
+
+        {phase === 'complete' ? (
+          <g
+            className={styles.publicStatus}
+            data-signal-lens-public-status="true"
+            aria-live="polite"
+          >
+            <text x="394" y="555">
+              PUBLIC OBSERVATIONS 路 0
+            </text>
+          </g>
+        ) : null}
       </svg>
       <figcaption id="signal-lens-instrument-caption" className={styles.caption}>
         Signal Lens / calibrated optical assembly

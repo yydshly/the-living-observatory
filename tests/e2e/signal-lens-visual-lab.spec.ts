@@ -11,6 +11,59 @@ const requiredBox = (
 };
 
 test.describe('Signal Lens visual lab', () => {
+  test('keeps the first frame readable while the signal lens settles into a static public record', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date('2026-07-25T00:00:00Z') });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const hero = page.locator('[data-signal-lens-hero]');
+    const primaryAction = page.getByRole('button', { name: 'Enter the Observatory' });
+
+    await expect(
+      page.getByRole('heading', { name: 'Observe where intelligence meets everyday life.' }),
+    ).toBeVisible();
+    await expect(primaryAction).toBeVisible();
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'capture');
+
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflowY))
+      .not.toBe('hidden');
+
+    await page.clock.fastForward(2_000);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'refract');
+
+    await page.clock.fastForward(5_000);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'scan');
+    await expect(page.locator('[data-instrument-part="signal-scan"]')).toHaveCount(1);
+
+    await page.clock.fastForward(1_000);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'pointer');
+    await hero.hover({ position: { x: 900, y: 300 } });
+    await expect
+      .poll(() =>
+        hero.evaluate((element) => element.style.getPropertyValue('--signal-lens-tick-x')),
+      )
+      .not.toBe('0px');
+
+    await page.clock.fastForward(1_000);
+    await primaryAction.focus();
+    await expect(hero).toHaveAttribute('data-signal-lens-primary-proximity', 'true');
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-instrument-part="rectangular-slit"]')
+          .evaluate((element) => getComputedStyle(element).filter),
+      )
+      .toContain('brightness');
+
+    await page.clock.fastForward(2_000);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
+    await expect(page.getByText('PUBLIC OBSERVATIONS 路 0', { exact: true })).toBeVisible();
+    await expect(page.locator('[data-instrument-part="signal-scan"]')).toHaveCount(0);
+  });
+
   test('is directly accessible but absent from public navigation', async ({ page }) => {
     const response = await page.goto('/visual-lab/signal-lens');
 
