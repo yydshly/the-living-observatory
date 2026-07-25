@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { assetRegistry } from '../../src/assets/registry';
+import { assetRegistry, pendingAssetIntakes } from '../../src/assets/registry';
 import { contentRegistry, pendingObservations } from '../../src/content/examples';
 import type { AssetReference, FieldNote, Observation } from '../../src/content/schema';
 import { createContentRepository } from '../../src/content/repository';
@@ -296,7 +296,26 @@ describe('content readiness validation', () => {
     expect(companionHabitat).not.toHaveProperty('sections');
     expect(companionHabitat).not.toHaveProperty('assets');
     expect(contentRegistry.assets).toEqual([]);
-    expect(assetRegistry).toEqual([]);
+    expect(assetRegistry).toEqual([
+      expect.objectContaining({
+        id: 'signal-lens-calibration-paths',
+        associatedObservationIds: [],
+        authenticityClassification: 'presentation',
+        publicationStatus: 'draft',
+        declaredUse: 'presentation',
+      }),
+    ]);
+    expect(pendingAssetIntakes).toHaveLength(5);
+    expect(
+      pendingAssetIntakes.every(
+        (intake) =>
+          intake.intakeStatus === 'pending' &&
+          intake.requestedClassification === 'pending' &&
+          !('filePath' in intake) &&
+          !('externalUrl' in intake) &&
+          !('source' in intake),
+      ),
+    ).toBe(true);
     expect(repository.getPublishableObservations()).not.toContainEqual(companionHabitat);
     expect(companionHabitat?.missingMaterials).toEqual(
       expect.arrayContaining([
