@@ -147,6 +147,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  :global([data-instrument-part='signal-scan']) path {
+    animation: none !important;
+  }
+}
+
 .caption {
   margin: 0;
   color: var(--color-text-secondary);

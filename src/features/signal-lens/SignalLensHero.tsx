@@ -67,14 +67,29 @@ export function SignalLensHero() {
   const hasPointerFeedback = entrancePhase === 'pointer' || entrancePhase === 'focus';
 
   useEffect(() => {
-    const entrance = startSignalLensEntrance({ onPhaseChange: setEntrancePhase });
-    const refreshOnVisibilityChange = () => entrance.refresh();
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let entrance: ReturnType<typeof startSignalLensEntrance> | undefined;
 
+    const syncMotionPreference = () => {
+      entrance?.dispose();
+
+      if (motionPreference.matches) {
+        setEntrancePhase('complete');
+        return;
+      }
+
+      entrance = startSignalLensEntrance({ onPhaseChange: setEntrancePhase });
+    };
+    const refreshOnVisibilityChange = () => entrance?.refresh();
+
+    syncMotionPreference();
     document.addEventListener('visibilitychange', refreshOnVisibilityChange);
+    motionPreference.addEventListener('change', syncMotionPreference);
 
     return () => {
       document.removeEventListener('visibilitychange', refreshOnVisibilityChange);
-      entrance.dispose();
+      motionPreference.removeEventListener('change', syncMotionPreference);
+      entrance?.dispose();
     };
   }, []);
 
@@ -87,7 +102,11 @@ export function SignalLensHero() {
   }, [hasPointerFeedback]);
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (!hasPointerFeedback || !window.matchMedia('(min-width: 641px)').matches) {
+    if (
+      !hasPointerFeedback ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(min-width: 641px)').matches
+    ) {
       return;
     }
 

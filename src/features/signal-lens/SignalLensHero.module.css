@@ -239,6 +239,18 @@
   filter: brightness(1.12) contrast(1.12);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .instrumentStage :global([data-optical-plate]),
+  .instrumentStage :global([data-instrument-part='near-ticks']) {
+    transition: none !important;
+  }
+}
+
 @media (max-width: 1199px) {
   .hero {
     min-height: max(768px, calc(100vh + 1px));

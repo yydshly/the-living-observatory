@@ -11,6 +11,35 @@ const requiredBox = (
 };
 
 test.describe('Signal Lens visual lab', () => {
+  test('uses a static final state with visible, keyboard-reachable controls when motion is reduced', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/visual-lab/signal-lens');
+
+    const hero = page.locator('[data-signal-lens-hero]');
+    const wordmark = page.locator('[data-signal-lens-wordmark]');
+    const english = page.getByRole('button', { name: 'EN', exact: true });
+    const chinese = page.locator('[data-signal-lens-language-preview] button').nth(1);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    const primaryAction = page.getByRole('button', { name: 'Enter the Observatory' });
+    const secondaryAction = page.getByRole('link', { name: 'Read the Method' });
+
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
+    await expect(primaryAction).toBeVisible();
+    await expect(secondaryAction).toBeVisible();
+    await expect(page.locator('[data-instrument-part="signal-scan"]')).toHaveCount(0);
+    expect(await hero.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+
+    for (const control of [wordmark, english, chinese, menu, primaryAction, secondaryAction]) {
+      await page.keyboard.press('Tab');
+      await expect(control).toBeFocused();
+      expect(await control.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe(
+        'none',
+      );
+    }
+  });
+
   test('keeps the first frame readable while the signal lens settles into a static public record', async ({
     page,
   }) => {
