@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { ResearchCoordinates } from '../../../src/features/signal-lens/ResearchCoordinates';
 import { SignalLensHero } from '../../../src/features/signal-lens/SignalLensHero';
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function SignalLensVisualLabPage() {
       >
         <SignalLensHero />
       </section>
+      <ResearchCoordinates />
     </main>
   );
 }

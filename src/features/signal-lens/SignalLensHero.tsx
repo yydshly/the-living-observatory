@@ -51,9 +51,9 @@ export function SignalLensHeroCopy({
         >
           {copy.primaryAction}
         </button>
-        <button className={styles.secondaryAction} type="button">
+        <a className={styles.secondaryAction} href="#signal-lens-method">
           {copy.secondaryAction}
-        </button>
+        </a>
       </div>
     </div>
   );
