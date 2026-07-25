@@ -81,6 +81,14 @@ describe('foundation components', () => {
     expect(focusMarkup).not.toContain('<span');
   });
 
+  it('rejects a non-focusable intrinsic child', () => {
+    expect(() =>
+      renderToStaticMarkup(
+        createElement(FocusRing, null, createElement('div', null, 'Not focusable')),
+      ),
+    ).toThrow('FocusRing requires a native focusable child.');
+  });
+
   it('exposes skip-navigation with usable accessible labels', () => {
     const skipMarkup = renderToStaticMarkup(
       createElement(SkipLinks, { links: [{ href: '#content', label: 'Skip to content' }] }),

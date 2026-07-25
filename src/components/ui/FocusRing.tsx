@@ -2,11 +2,33 @@ import { cloneElement, type ReactElement } from 'react';
 
 import { FOCUS_RING_CLASS_NAME } from '../../lib/accessibility';
 
+type FocusableNativeElement = ReactElement<{
+  className?: string;
+  disabled?: boolean;
+  href?: string;
+}>;
+
 type FocusRingProps = {
-  children: ReactElement<{ className?: string }>;
+  children: FocusableNativeElement;
+};
+
+const isFocusableNativeElement = (child: FocusableNativeElement): boolean => {
+  if (typeof child.type !== 'string') {
+    return false;
+  }
+
+  if (child.type === 'a') {
+    return typeof child.props.href === 'string' && child.props.href.length > 0;
+  }
+
+  return ['button', 'input', 'select', 'textarea'].includes(child.type) && !child.props.disabled;
 };
 
 export function FocusRing({ children }: FocusRingProps) {
+  if (!isFocusableNativeElement(children)) {
+    throw new Error('FocusRing requires a native focusable child.');
+  }
+
   const className = [children.props.className, FOCUS_RING_CLASS_NAME].filter(Boolean).join(' ');
 
   return cloneElement(children, { className });
