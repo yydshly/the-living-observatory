@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { SignalLensInstrument } from '../../src/features/signal-lens/SignalLensInstrument';
@@ -50,6 +51,15 @@ describe('Signal Lens instrument', () => {
     expect(elementsWithTag(elements, 'circle')).toHaveLength(0);
     expect(elementsWithTag(elements, 'animate')).toHaveLength(0);
     expect(elementsWithTag(elements, 'animateTransform')).toHaveLength(0);
+  });
+
+  it('keeps rendered markup free of nested orb and primitive fallbacks', () => {
+    const markup = renderToStaticMarkup(<SignalLensInstrument />);
+
+    expect(markup).not.toContain('data-visual-fallback="orb"');
+    expect(markup).not.toMatch(/<canvas\b/i);
+    expect(markup).not.toMatch(/<image\b/i);
+    expect(markup).not.toMatch(/<circle\b/i);
   });
 
   it('renders four offset optical plates with stable labels', () => {
