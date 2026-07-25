@@ -5,10 +5,7 @@ import { ObservationIndexPage } from '../../src/features/observation-index/Obser
 export const metadata: Metadata = {
   title: 'Internal Observation Registry',
   description: 'Internal status-first registry for pending Observation research records.',
-  robots: {
-    index: false,
-    follow: false,
-  },
+  robots: 'noindex,nofollow',
 };
 
 export default function ObservationsPage() {

@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('internal observation index', () => {
+  test('renders noindex,nofollow robots metadata', async ({ page }) => {
+    const response = await page.goto('/observations');
+
+    expect(response?.ok()).toBe(true);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex,nofollow',
+    );
+  });
+
   test('renders the five pending records with only the configured prototype route', async ({
     page,
   }) => {

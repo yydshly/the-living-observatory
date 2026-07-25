@@ -26,7 +26,7 @@ describe('internal observation index route', () => {
   it('renders the complete pending registry with its bounded research framing', () => {
     const markup = renderToStaticMarkup(createElement(ObservationIndexPage));
 
-    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.robots).toBe('noindex,nofollow');
     expect(metadata.title).toBe('Internal Observation Registry');
     expect(metadata.description).toContain('Internal status-first registry');
     expect(markup).toContain('data-route-shell="internal-observation-index"');
