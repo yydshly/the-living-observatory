@@ -9,11 +9,7 @@ import { buildSitemapEntries } from '../../app/sitemap';
 const projectRoot = path.resolve(__dirname, '../..');
 const routeRelativePath = 'app/visual-lab/signal-lens/page.tsx';
 const routePath = path.join(projectRoot, routeRelativePath);
-const publicRouteEntries = [
-  'app/page.tsx',
-  'app/[locale]/page.tsx',
-  'app/[locale]/index/page.tsx',
-];
+const publicRouteEntries = ['app/page.tsx', 'app/[locale]/page.tsx', 'app/[locale]/index/page.tsx'];
 const compilerOptions: ts.CompilerOptions = {
   allowJs: false,
   jsx: ts.JsxEmit.ReactJSX,
@@ -28,16 +24,30 @@ const protectedRoots = [
 ].map((root) => path.normalize(root));
 const contentAccessModule = path.normalize(path.join(projectRoot, 'src/content/access.ts'));
 const contentExamplesModule = path.normalize(path.join(projectRoot, 'src/content/examples.ts'));
+const nodeModulesRoot = path.normalize(path.join(projectRoot, 'node_modules'));
 
-type DependencyKind = 'default' | 'dynamic' | 'named' | 'namespace' | 're-export' | 'side-effect';
+type DependencyKind =
+  | 'default'
+  | 'dynamic'
+  | 'import-equals'
+  | 'named'
+  | 'namespace'
+  | 're-export'
+  | 'require'
+  | 'require-resolve'
+  | 'side-effect'
+  | 'unresolved-dynamic'
+  | 'unresolved-require'
+  | 'unresolved-require-resolve';
 type Dependency = {
   kind: DependencyKind;
-  resolvedPath: string;
+  resolvedPath?: string;
 };
 
 const normalize = (filePath: string) => path.normalize(filePath);
 const resolveDependency = (specifier: string, fromFile: string) =>
-  ts.resolveModuleName(specifier, fromFile, compilerOptions, ts.sys).resolvedModule?.resolvedFileName;
+  ts.resolveModuleName(specifier, fromFile, compilerOptions, ts.sys).resolvedModule
+    ?.resolvedFileName;
 
 const staticImportKind = (importClause: ts.ImportClause | undefined): DependencyKind => {
   if (!importClause) {
@@ -50,6 +60,24 @@ const staticImportKind = (importClause: ts.ImportClause | undefined): Dependency
     return 'namespace';
   }
   return 'named';
+};
+
+const moduleSpecifierText = (node: ts.Expression) =>
+  ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : undefined;
+
+const commonJsKind = (expression: ts.Expression): 'require' | 'require-resolve' | undefined => {
+  if (ts.isIdentifier(expression) && expression.text === 'require') {
+    return 'require';
+  }
+  if (
+    ts.isPropertyAccessExpression(expression) &&
+    ts.isIdentifier(expression.expression) &&
+    expression.expression.text === 'require' &&
+    expression.name.text === 'resolve'
+  ) {
+    return 'require-resolve';
+  }
+  return undefined;
 };
 
 const collectDependencies = (entryFile: string) => {
@@ -78,9 +106,24 @@ const collectDependencies = (entryFile: string) => {
       const normalizedDependency = normalize(resolvedPath);
       dependencies.push({ kind, resolvedPath: normalizedDependency });
 
-      if (normalizedDependency.startsWith(`${projectRoot}${path.sep}`)) {
+      if (
+        normalizedDependency.startsWith(`${projectRoot}${path.sep}`) &&
+        !normalizedDependency.startsWith(`${nodeModulesRoot}${path.sep}`)
+      ) {
         visit(normalizedDependency);
       }
+    };
+    const recordRuntimeSpecifier = (
+      argument: ts.Expression,
+      kind: 'dynamic' | 'require' | 'require-resolve',
+    ) => {
+      const specifier = moduleSpecifierText(argument);
+      if (specifier) {
+        recordDependency(specifier, kind);
+        return;
+      }
+
+      dependencies.push({ kind: `unresolved-${kind}` as DependencyKind });
     };
     const visitNode = (node: ts.Node): void => {
       if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
@@ -96,10 +139,27 @@ const collectDependencies = (entryFile: string) => {
       if (
         ts.isCallExpression(node) &&
         node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-        node.arguments.length === 1 &&
-        ts.isStringLiteral(node.arguments[0])
+        node.arguments.length === 1
       ) {
-        recordDependency(node.arguments[0].text, 'dynamic');
+        recordRuntimeSpecifier(node.arguments[0], 'dynamic');
+      }
+      if (ts.isCallExpression(node) && node.arguments.length === 1) {
+        const kind = commonJsKind(node.expression);
+        if (kind) {
+          recordRuntimeSpecifier(node.arguments[0], kind);
+        }
+      }
+      if (
+        ts.isImportEqualsDeclaration(node) &&
+        ts.isExternalModuleReference(node.moduleReference) &&
+        node.moduleReference.expression
+      ) {
+        const specifier = moduleSpecifierText(node.moduleReference.expression);
+        if (specifier) {
+          recordDependency(specifier, 'import-equals');
+        } else {
+          dependencies.push({ kind: 'unresolved-require' });
+        }
       }
 
       ts.forEachChild(node, visitNode);
@@ -113,8 +173,12 @@ const collectDependencies = (entryFile: string) => {
 };
 
 const findForbiddenDependencies = (dependencies: Dependency[]) =>
-  dependencies.filter(({ resolvedPath }) =>
-    protectedRoots.some((root) => resolvedPath === root || resolvedPath.startsWith(`${root}${path.sep}`)),
+  dependencies.filter(
+    ({ resolvedPath }) =>
+      !resolvedPath ||
+      protectedRoots.some(
+        (root) => resolvedPath === root || resolvedPath.startsWith(`${root}${path.sep}`),
+      ),
   );
 
 describe('Signal Lens visual lab route boundary', () => {
@@ -138,36 +202,103 @@ describe('Signal Lens visual lab route boundary', () => {
     }
   });
 
-  it('has no resolved dependency on Observation content or features', () => {
+  it('has no protected or unresolvable module dependency', () => {
     expect(fs.existsSync(routePath)).toBe(true);
 
     expect(findForbiddenDependencies(collectDependencies(routePath))).toEqual([]);
   });
 
   it.each([
-    ['a named import', "import { getInternalObservations } from '../src/content/access';", 'named'],
-    ['a default import', "import contentAccess from '../src/content/access';", 'default'],
-    ['a namespace import', "import * as contentAccess from '../src/content/access';", 'namespace'],
-    ['a side-effect import', "import '../src/content/examples';", 'side-effect'],
-    ['a dynamic import', "await import('../src/content/access');", 'dynamic'],
-  ] as const)('rejects Observation content reached through %s', (_description, source, kind) => {
-    const fixtureDirectory = fs.mkdtempSync(path.join(projectRoot, '.signal-lens-route-boundary-'));
-    const fixtureEntry = path.join(fixtureDirectory, 'page.tsx');
+    [
+      'a named import',
+      "import { getInternalObservations } from '../src/content/access';",
+      'named',
+      contentAccessModule,
+    ],
+    [
+      'a default import',
+      "import contentAccess from '../src/content/access';",
+      'default',
+      contentAccessModule,
+    ],
+    [
+      'a namespace import',
+      "import * as contentAccess from '../src/content/access';",
+      'namespace',
+      contentAccessModule,
+    ],
+    [
+      'a side-effect import',
+      "import '../src/content/examples';",
+      'side-effect',
+      contentExamplesModule,
+    ],
+    [
+      'a literal dynamic import',
+      "await import('../src/content/access');",
+      'dynamic',
+      contentAccessModule,
+    ],
+    [
+      'a nonliteral dynamic import',
+      "const moduleSpecifier = '../src/content/access'; await import(moduleSpecifier);",
+      'unresolved-dynamic',
+      undefined,
+    ],
+    [
+      'a constructed dynamic import',
+      "await import(['..', 'src/content/access'].join('/'));",
+      'unresolved-dynamic',
+      undefined,
+    ],
+    ['a CommonJS require', "require('../src/content/access');", 'require', contentAccessModule],
+    [
+      'a nonliteral CommonJS require',
+      "const moduleSpecifier = '../src/content/access'; require(moduleSpecifier);",
+      'unresolved-require',
+      undefined,
+    ],
+    [
+      'a constructed CommonJS require',
+      "require(['..', 'src/content/access'].join('/'));",
+      'unresolved-require',
+      undefined,
+    ],
+    [
+      'a require.resolve lookup',
+      "require.resolve('../src/content/access');",
+      'require-resolve',
+      contentAccessModule,
+    ],
+    [
+      'an import assignment',
+      "import contentAccess = require('../src/content/access');",
+      'import-equals',
+      contentAccessModule,
+    ],
+  ] as const)(
+    'rejects Observation content reached through %s',
+    (_description, source, kind, expectedResolvedPath) => {
+      const fixtureDirectory = fs.mkdtempSync(
+        path.join(projectRoot, '.signal-lens-route-boundary-'),
+      );
+      const fixtureEntry = path.join(fixtureDirectory, 'page.tsx');
 
-    try {
-      fs.writeFileSync(fixtureEntry, source);
+      try {
+        fs.writeFileSync(fixtureEntry, source);
 
-      const violations = findForbiddenDependencies(collectDependencies(fixtureEntry));
+        const violations = findForbiddenDependencies(collectDependencies(fixtureEntry));
 
-      expect(violations.length).toBeGreaterThan(0);
-      expect(violations).toContainEqual({
-        kind,
-        resolvedPath: kind === 'side-effect' ? contentExamplesModule : contentAccessModule,
-      });
-    } finally {
-      fs.rmSync(fixtureDirectory, { force: true, recursive: true });
-    }
-  });
+        expect(violations.length).toBeGreaterThan(0);
+        expect(violations).toContainEqual({
+          kind,
+          resolvedPath: expectedResolvedPath,
+        });
+      } finally {
+        fs.rmSync(fixtureDirectory, { force: true, recursive: true });
+      }
+    },
+  );
 
   it('rejects Observation content reached through a re-exported dependency', () => {
     const fixtureDirectory = fs.mkdtempSync(path.join(projectRoot, '.signal-lens-route-boundary-'));
