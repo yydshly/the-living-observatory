@@ -22,6 +22,14 @@ remain unverified and must not be written into the Observation. The candidate
 repository is source material for further review, not a portfolio Asset
 Registry entry.
 
+## Internal narrative draft
+
+The internal [Companion Habitat narrative draft](../research/companion-habitat-narrative-draft.md)
+translates the evidence map into bilingual, source-bounded editorial language.
+It is **not** public Observation content, does not replace any pending source
+material below, and cannot change this Observation's readiness or publication
+state. Every draft section requires owner review before any public-use decision.
+
 ## Required bilingual research narrative
 
 Supply separate, authored English and Simplified Chinese text for each field. Do not translate or infer one locale from the other without editorial approval.
