@@ -165,3 +165,31 @@ Result: exit 0 with no output.
 ## Commits
 
 Implementation commit: `89fcdfa903cb0517bb2c8e32718036cc21320a05`
+
+## Review follow-up — E2E public-index isolation
+
+Reviewer round 1 identified that the original E2E test did not explicitly open
+`/en/index` and assert the absence of a link to
+`/observations/companion-habitat`. The existing focused E2E test now opens the
+public index, confirms its documented shell responds successfully, and asserts
+`a[href="/observations/companion-habitat"]` has a count of zero.
+
+Verification command (with the same temporary, local-only Playwright config
+and static-server pattern described above):
+
+```powershell
+node .\node_modules\next\dist\bin\next build
+node .\node_modules\@playwright\test\cli.js test tests/e2e/observation-prototype.spec.ts --config playwright.local-verification.config.ts --project chromium
+```
+
+Result: exit 0; the static build generated
+`/observations/companion-habitat`, and the focused Chromium test passed (1 test
+passed). The temporary verification config was removed after the run.
+
+## Review follow-up — deferred TDD evidence gap
+
+The reviewer confirms the historical TDD evidence gap: the isolation test had
+no feature-missing RED state, and the pre-production E2E RED attempt was
+environment-blocked. No retrospective RED run was fabricated. This remains a
+deferred non-code process-evidence gap; the implementation and current
+verification results are unchanged.

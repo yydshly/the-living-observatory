@@ -12,6 +12,12 @@ test.describe('internal observation prototype', () => {
     ).toBeAttached();
     await expect(page.getByLabel('Pending research status')).toBeAttached();
 
+    const indexResponse = await page.goto('/en/index');
+
+    expect(indexResponse?.ok()).toBe(true);
+    await expect(page.locator('main[data-route-shell="locale-index"]')).toBeAttached();
+    await expect(page.locator('a[href="/observations/companion-habitat"]')).toHaveCount(0);
+
     const unknownResponse = await page.goto('/observations/signal-scanner');
 
     expect(unknownResponse?.status()).toBe(404);
