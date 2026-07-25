@@ -29,7 +29,7 @@ npm run test:e2e
 npm run build
 ```
 
-`npm run test:e2e` starts the development server automatically and uses installed Google Chrome.
+`npm run test:e2e` builds and serves the static `out/` artifact automatically on a local port, then uses installed Google Chrome.
 
 ## Static deployment
 

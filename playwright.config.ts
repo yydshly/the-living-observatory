@@ -7,8 +7,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run dev -- --port 3101',
-    url: 'http://localhost:3101/en',
+    command: 'npm run build && node scripts/serve-static.mjs',
+    url: 'http://localhost:3101',
     reuseExistingServer: false,
   },
   projects: [

@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import RootPage from '../../app/page';
 import LocaleHomePage, {
   generateStaticParams as generateHomeStaticParams,
 } from '../../app/[locale]/page';
@@ -11,6 +12,17 @@ import IndexPage, {
 import NotFound from '../../app/not-found';
 
 describe('baseline route shells', () => {
+  it('redirects the root route to the English document shell', () => {
+    try {
+      RootPage();
+    } catch (error) {
+      expect(error).toMatchObject({ digest: 'NEXT_REDIRECT;replace;/en;307;' });
+      return;
+    }
+
+    throw new Error('Expected the root route to redirect.');
+  });
+
   it('declares both locale variants for every statically exported locale route', () => {
     expect(generateHomeStaticParams()).toEqual([{ locale: 'en' }, { locale: 'zh' }]);
     expect(generateIndexStaticParams()).toEqual([{ locale: 'en' }, { locale: 'zh' }]);
