@@ -6,6 +6,8 @@ export default defineConfig({
     baseURL: 'http://localhost:3101',
     trace: 'retain-on-failure',
   },
+  snapshotPathTemplate:
+    '{testDir}/../../.superpowers/sdd/2026-07-25-signal-lens-visual-lab-plan/review-artifacts/{arg}{ext}',
   webServer: {
     command: 'npm run build && node scripts/serve-static.mjs',
     url: 'http://localhost:3101',

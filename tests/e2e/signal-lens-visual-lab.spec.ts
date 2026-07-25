@@ -1,5 +1,18 @@
 import { expect, test } from '@playwright/test';
 
+async function captureReviewArtifact(page: import('@playwright/test').Page, filename: string) {
+  await expect(page).toHaveScreenshot(filename, { animations: 'disabled' });
+}
+
+async function startAtStableEntranceFrame(page: import('@playwright/test').Page) {
+  await page.clock.install({ time: new Date('2026-07-25T00:00:00Z') });
+  await page.goto('/visual-lab/signal-lens');
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_000);
+  await page.reload();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+}
+
 const requiredBox = (
   box: Awaited<ReturnType<import('@playwright/test').Locator['boundingBox']>>,
 ) => {
@@ -11,6 +24,80 @@ const requiredBox = (
 };
 
 test.describe('Signal Lens visual lab', () => {
+  test('captures approved visual acceptance states without exposing the lab publicly', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await startAtStableEntranceFrame(page);
+
+    const hero = page.locator('[data-signal-lens-hero]');
+    await expect(
+      page.locator('main[data-route-shell="internal-signal-lens-visual-lab"]'),
+    ).toBeAttached();
+    await expect(page.locator('[data-feature-mount="signal-lens-visual-lab"]')).toBeAttached();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      /noindex.*nofollow/,
+    );
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'capture');
+    await captureReviewArtifact(page, 'signal-lens-desktop-initial.png');
+
+    await page.clock.fastForward(4_000);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'method');
+    await captureReviewArtifact(page, 'signal-lens-desktop-4s.png');
+
+    await page.clock.fastForward(8_000);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
+    await captureReviewArtifact(page, 'signal-lens-desktop-12s.png');
+
+    await page.evaluate(() => window.scrollTo(0, 640));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await captureReviewArtifact(page, 'signal-lens-desktop-scrolled.png');
+
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.reload();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'capture');
+    await captureReviewArtifact(page, 'signal-lens-medium-hero.png');
+    await page.evaluate(() => window.scrollTo(0, 480));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await captureReviewArtifact(page, 'signal-lens-medium-scrolled.png');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'capture');
+    await captureReviewArtifact(page, 'signal-lens-mobile-hero.png');
+    await page.evaluate(() => window.scrollTo(0, 480));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await captureReviewArtifact(page, 'signal-lens-mobile-scrolled.png');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.reload();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
+    await captureReviewArtifact(page, 'signal-lens-desktop-reduced-motion.png');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
+    await captureReviewArtifact(page, 'signal-lens-mobile-reduced-motion.png');
+
+    for (const publicRoute of ['/en', '/zh', '/en/index']) {
+      const response = await page.goto(publicRoute);
+      expect(response?.ok()).toBe(true);
+      await expect(page.locator('a[href="/visual-lab/signal-lens"]')).toHaveCount(0);
+    }
+  });
+
   test('preserves approved desktop and mobile instrument anchors when motion is reduced', async ({
     page,
   }) => {
