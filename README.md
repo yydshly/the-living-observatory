@@ -31,11 +31,10 @@ npm run build
 
 `npm run test:e2e` starts the development server automatically and uses installed Google Chrome.
 
-## Production preview
+## Static deployment
 
 ```sh
 npm run build
-npm run start
 ```
 
-The application is configured for static export. The build output is written to `out/`.
+The application is configured for static export. Deploy the contents of `out/` to a static hosting provider; `next start` does not serve static export output.
