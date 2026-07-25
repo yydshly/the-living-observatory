@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { assetRegistry, pendingAssetIntakes } from '../../src/assets/registry';
-import type { AssetRegistryEntry } from '../../src/assets/schema';
+import { assetRegistryEntrySchema, type AssetRegistryEntry } from '../../src/assets/schema';
 import { validateAssetRegistry } from '../../src/assets/validation';
 import { pendingObservations } from '../../src/content/examples';
 
@@ -189,6 +189,64 @@ describe('asset registry governance', () => {
 
     expect(result.errors).toEqual([]);
     expect(result.registry.assets).toEqual([validSignalLensPresentationAsset()]);
+  });
+
+  it.each([
+    [
+      'evidence material',
+      (asset: AssetRegistryEntry) => {
+        asset.authenticityClassification = 'evidence';
+        asset.declaredUse = 'evidence';
+      },
+    ],
+    [
+      'identity material',
+      (asset: AssetRegistryEntry) => {
+        asset.authenticityClassification = 'identity';
+        asset.declaredUse = 'identity';
+      },
+    ],
+    [
+      'generated material',
+      (asset: AssetRegistryEntry) => {
+        asset.authenticityClassification = 'generated';
+      },
+    ],
+    [
+      'pending material',
+      (asset: AssetRegistryEntry) => {
+        asset.authenticityClassification = 'pending';
+      },
+    ],
+    [
+      'published presentation material',
+      (asset: AssetRegistryEntry) => {
+        asset.publicationStatus = 'published';
+      },
+    ],
+    [
+      'an absent declared use',
+      (asset: AssetRegistryEntry) => {
+        delete asset.declaredUse;
+      },
+    ],
+    [
+      'an evidence declared use',
+      (asset: AssetRegistryEntry) => {
+        asset.declaredUse = 'evidence';
+      },
+    ],
+    [
+      'an identity declared use',
+      (asset: AssetRegistryEntry) => {
+        asset.declaredUse = 'identity';
+      },
+    ],
+  ])('rejects unassociated %s directly in the schema', (_label, change) => {
+    const asset = validSignalLensPresentationAsset();
+    change(asset);
+
+    expect(assetRegistryEntrySchema.safeParse(asset).success).toBe(false);
   });
 
   it('rejects an unassociated draft presentation asset declared for evidence', () => {

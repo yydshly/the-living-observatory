@@ -98,6 +98,25 @@ export const assetRegistryEntrySchema = z
         message: 'must use HTTPS',
       });
     }
+    if (asset.associatedObservationIds.length === 0) {
+      if (
+        asset.publicationStatus !== 'draft' ||
+        asset.authenticityClassification !== 'presentation'
+      ) {
+        context.addIssue({
+          code: 'custom',
+          path: ['associatedObservationIds'],
+          message: 'may be empty only for draft presentation material',
+        });
+      }
+      if (asset.declaredUse !== 'presentation') {
+        context.addIssue({
+          code: 'custom',
+          path: ['declaredUse'],
+          message: 'must be presentation material when no Observation is associated',
+        });
+      }
+    }
   });
 
 export const pendingAssetIntakeSchema = z
