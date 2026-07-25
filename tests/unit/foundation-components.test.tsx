@@ -9,7 +9,6 @@ import { ResearchSection } from '../../src/components/ui/ResearchSection';
 import { SignalLabel } from '../../src/components/ui/SignalLabel';
 import { SkipLinks } from '../../src/components/ui/SkipLinks';
 import {
-  FOCUS_RING_CLASS_NAME,
   MINIMUM_INTERACTIVE_TARGET_SIZE,
   REDUCED_MOTION_MEDIA_QUERY,
   respectsReducedMotion,
@@ -73,15 +72,20 @@ describe('foundation components', () => {
     expect(markup).toContain('A concise description.');
   });
 
-  it('exposes focus and skip-navigation primitives with usable accessible labels', () => {
+  it('applies the focus treatment to its single focusable child without adding a wrapper', () => {
     const focusMarkup = renderToStaticMarkup(
       createElement(FocusRing, null, createElement('a', { href: '#content' }, 'Continue')),
     );
+
+    expect(focusMarkup).toMatch(/<a href="#content" class="focus-ring">Continue<\/a>/);
+    expect(focusMarkup).not.toContain('<span');
+  });
+
+  it('exposes skip-navigation with usable accessible labels', () => {
     const skipMarkup = renderToStaticMarkup(
       createElement(SkipLinks, { links: [{ href: '#content', label: 'Skip to content' }] }),
     );
 
-    expect(focusMarkup).toContain(FOCUS_RING_CLASS_NAME);
     expect(skipMarkup).toContain('<nav');
     expect(skipMarkup).toContain('aria-label="Skip links"');
     expect(skipMarkup).toContain('href="#content"');

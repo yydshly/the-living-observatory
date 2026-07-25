@@ -17,4 +17,4 @@ Under `prefers-reduced-motion: reduce`, transitions become effectively immediate
 
 ## Accessibility
 
-The focus token gives keyboard focus both an outline and a high-contrast ring. Never remove focus outlines without this replacement. Interactive targets use the `44px` minimum token. `SkipLinks` is a generic navigation primitive, while `ContentFrame` and `ResearchSection` establish labelled semantic sections. `ObservationMetadata` presents status as readable text, never color alone.
+The focus token gives keyboard focus both an outline and a high-contrast ring. Never remove focus outlines without this replacement. `FocusRing` is an as-child primitive: pass exactly one natively focusable element and it applies the focus class directly to that element without inserting a wrapper. Interactive targets use the `44px` minimum token. `SkipLinks` is a generic navigation primitive, while `ContentFrame` and `ResearchSection` establish labelled semantic sections. `ObservationMetadata` presents status as readable text, never color alone.

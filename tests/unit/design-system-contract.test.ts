@@ -69,6 +69,13 @@ describe('design system contracts', () => {
     expect(globals).toContain("@import '../src/styles/tokens.css';");
     expect(globals).toContain("@import '../src/styles/motion.css';");
     expect(globals).toContain("@import '../src/styles/utilities.css';");
+    expect(globals.trim()).toBe(
+      [
+        "@import '../src/styles/tokens.css';",
+        "@import '../src/styles/motion.css';",
+        "@import '../src/styles/utilities.css';",
+      ].join('\n'),
+    );
     expect(source).not.toMatch(/(?:three|webgl|canvas|@react-three)/i);
     expect(source).not.toMatch(/(?:ProjectCard|ObservationMap)/);
   });
