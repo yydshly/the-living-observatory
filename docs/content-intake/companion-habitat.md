@@ -1,7 +1,7 @@
 # Companion Habitat / Desktop Girlfriend content intake
 
-**Observation:** `OH-01`  
-**Readiness:** `pending`  
+**Observation:** `OH-01`
+**Readiness:** `pending`
 **Public status:** not publishable
 
 This intake does not describe the project. No verified project material has been supplied for public use. It is an editorial checklist for turning real, approved source material into a bilingual Observation later.
