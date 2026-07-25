@@ -65,6 +65,47 @@ test.describe('Signal Lens visual lab', () => {
     await expect(menu).toBeVisible();
   });
 
+  test('keeps mobile header controls in reading order and switches preview from the keyboard', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const wordmark = page.locator('[data-signal-lens-wordmark]');
+    const english = page.getByRole('button', { name: 'EN', exact: true });
+    const chinese = page.getByRole('button', { name: '中文', exact: true });
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    const copy = page.locator('[data-signal-lens-copy]');
+
+    await page.keyboard.press('Tab');
+    await expect(wordmark).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(english).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(chinese).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(menu).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(chinese).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(copy).toHaveAttribute('lang', 'zh-CN');
+    await expect(chinese).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.getByRole('heading', { name: '观察智能与日常生活相遇的地方。' }),
+    ).toBeVisible();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(english).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(copy).toHaveAttribute('lang', 'en');
+    await expect(english).toHaveAttribute('aria-pressed', 'true');
+    await expect(chinese).toHaveAttribute('aria-pressed', 'false');
+    await expect(
+      page.getByRole('heading', { name: 'Observe where intelligence meets everyday life.' }),
+    ).toBeVisible();
+  });
+
   test('renders the calibrated instrument at the approved desktop, medium, and mobile anchors', async ({
     page,
   }) => {
