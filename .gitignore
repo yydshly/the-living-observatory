@@ -5,6 +5,7 @@
 # Node.js dependencies and generated output
 node_modules/
 .next/
+out/
 coverage/
 playwright-report/
 test-results/
