@@ -1,6 +1,6 @@
 # The Living Observatory — Homepage Adaptation Design Specification
 
-- **Status:** Owner review candidate
+- **Status:** Owner approved
 - **Date:** 2026-07-26
 - **Scope:** Productize the approved Signal Lens visual language as the public `/en` and `/zh` Homepage.
 - **Current public truth:** `0` ready, published Observations; `0` published Field Notes.
@@ -81,10 +81,10 @@ Mobile:
 | Secondary action | About the Observer | 认识观察者 |
 
 Action behavior:
-- Primary action targets `#method`.
-- Secondary action targets `#observer`.
+- Primary action targets the existing Build to Understand section at `#method`; it does not create a route.
+- Secondary action targets the existing About Observer section at `#observer`; V1 does not add an About route.
 - Both work before animation finishes and without client-side JavaScript.
-- The Visual Lab label `ENTRY SIGNAL`, internal review wording, and `Enter the Observatory` action are not used on the current public Homepage because no public Observation destination exists.
+- `View Projects`, `Explore Observations`, pending Observation links, `ENTRY SIGNAL`, internal-review wording, and `Enter the Observatory` are prohibited while no public Observation destination exists.
 
 ### 3.3 Living with Intelligence
 
@@ -133,13 +133,11 @@ The four steps are one linear method. They do not display dates, completion perc
 
 **English**
 
-> PUBLIC OBSERVATIONS · 0<br>
-> No observations are public yet. Each one will appear only after its evidence and publication review are complete.
+> PUBLIC OBSERVATIONS · 0<br>**No public observations yet**<br>The Observatory is preparing its first public record. Current experiments remain private or under evidence review. When an observation is ready, it will appear here with its sources, limits, and next questions.
 
 **中文**
 
-> 公开观察 · 0<br>
-> 当前尚无公开观察。每项观察只会在证据完备并通过发布审核后出现。
+> 公开观察 · 0<br>**暂时没有公开观测记录**<br>观测站正在整理第一份可公开档案。当前实验仍处于私有阶段或证据审核中；当一项观测准备完成后，它将连同来源、能力边界与下一步问题一起出现在这里。
 
 Use one quiet ruled block after the method. Do not render empty slots, progress bars, expected dates, or the names of pending Observations.
 
@@ -151,8 +149,8 @@ Section heading:
 - ZH: `现场笔记`
 
 Current zero state:
-- EN: `No Field Notes are public yet. Reviewed notes will appear here when they are ready.`
-- ZH: `当前尚无公开的现场笔记。通过审核的记录会在准备完成后出现在这里。`
+- EN: **No field notes published yet** — Notes will appear here when an observation, design decision, or failed experiment can be shared accurately and responsibly.
+- ZH: **暂时没有公开边界笔记** — 只有当某项观测、设计决策或失败实验能够被准确、负责任地说明时，它才会被记录并发布在这里。
 
 The header navigation can enter this section. With zero published notes, the section contains no note card and no inactive “Read more” control. A later note may enter only through the existing public-content gate; adding a note is outside this Homepage adaptation.
 
@@ -183,7 +181,7 @@ Use a typographic composition until an authentic, registered identity asset is p
 
 > 如果你也在探索相似的问题，欢迎与我建立联系。
 
-Render only owner-confirmed public contact links. Link labels describe the destination, use normal anchors, and receive visible keyboard focus. If no channel is confirmed, show `Contact details are not published.` / `联系方式尚未公开。` without a disabled or fabricated control.
+V1 must render at least one real public contact: an Owner-confirmed GitHub profile. Its exact URL is a release input and must never be guessed or represented by a placeholder; without that approved URL, the Homepage is not release-ready. Email may appear only after the Owner separately supplies and approves it. Contact uses normal external anchors with visible keyboard focus and adds no form, backend service, or fabricated control.
 
 ## 4. Hero productization
 
@@ -321,7 +319,7 @@ Boundary rules:
 
 The Homepage adaptation is approved when:
 
-1. At `3 seconds`, the wordmark, thesis, creator method, and an actionable CTA are readable at every specified viewport.
+1. At `3 seconds`, the wordmark, thesis, and both actions are readable at every specified viewport; `Read the Method` targets `#method`, and `About the Observer` targets `#observer`.
 2. The asymmetric yoke, eccentric slit, four plates, and one-to-four optical path remain recognizable with glow and animation disabled.
 3. The page contains no project card, project name, pending claim, private media, fabricated metric, product capability, or implied public Observation.
 4. `/en` and `/zh` contain complete, reviewed language-specific copy and valid canonical/language-alternate metadata.
@@ -330,21 +328,21 @@ The Homepage adaptation is approved when:
 7. At `320 px`, no content, focus ring, Lens crop, menu, or path creates horizontal overflow.
 8. The first-scroll path is visibly continuous from the Hero slit to all four research coordinates without a black buffer.
 9. Reduced Motion renders all information immediately, with no automatic motion or continuous parallax.
-10. Header, CTAs, menu, language links, anchors, and confirmed contact links are keyboard accessible with `44 px` minimum targets.
+10. An exact Owner-confirmed public GitHub URL is present before release; it and all header, CTA, menu, locale, and contact links are keyboard accessible with `44 px` minimum targets.
 11. Public content tests prove pending/draft content is absent from HTML, navigation, sitemap, and metadata.
 12. The route remains statically exportable; semantic copy and navigation work without Canvas.
 13. The implementation adds no Three.js, WebGL, AI SDK, AI Guide, CMS, real-time data, login, or new governance system.
 14. `/visual-lab/signal-lens` remains unchanged, internal, unlinked, and `noindex, nofollow`.
 
-## 11. Release decisions requiring owner confirmation
+## 11. Owner decisions — approved
 
-- Approve the formal zero-ready-state Hero actions: `Read the Method` and `About the Observer`, replacing `Enter the Observatory`.
-- Confirm at least one public contact channel before release; otherwise the truthful non-interactive contact status defined above is used.
-- Approve the English and Chinese zero-state wording for Observations and Field Notes.
+- Hero actions are `Read the Method` → `#method` and `About the Observer` → `#observer`; no new route or public-work implication is permitted.
+- Release requires an exact Owner-confirmed public GitHub profile URL. Email requires separate later approval; no contact form or backend is in scope.
+- The bilingual Observation and Field Notes zero-state copy in sections 3.6 and 3.7 is final.
 
 ## 12. Self-review
 
 - All zero states describe current public truth without teaser cards or delivery promises.
 - Responsive positions, CTA/axis separation, path continuity, animation timing, and Reduced Motion behavior are numerically testable.
 - No required information depends on animation, hover, Canvas, WebGL, sound, AI, or real-time data; the scope adds no route, surface, governance system, or unpublished reference.
-- The specification is bounded for Terra to convert directly into an Implementation Plan after owner approval.
+- The approved specification is bounded for Terra to convert into an Implementation Plan only in a separate Owner-authorized task.
