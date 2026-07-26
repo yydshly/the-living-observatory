@@ -1,0 +1,200 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 680px;
+  padding: 0 72px 120px;
+  background:
+    linear-gradient(rgb(125 145 156 / 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(125 145 156 / 0.1) 1px, transparent 1px), var(--color-deep-field);
+  background-position: center;
+  background-size:
+    104px 104px,
+    104px 104px,
+    100% 100%;
+  color: var(--color-text-primary);
+}
+
+.transition {
+  position: relative;
+  width: min(100%, 1120px);
+  height: 144px;
+  min-height: 0;
+  margin: 0 auto;
+  opacity: 0.88;
+}
+
+.transitionDiagram {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.transitionDiagram:not([data-signal-lens-coordinate-layout='desktop']) {
+  display: none;
+}
+
+.transitionDiagram rect {
+  fill: #050608;
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 12px rgb(242 244 241 / 0.25));
+}
+
+.transitionDiagram path {
+  fill: none;
+  opacity: 0.86;
+  stroke: var(--color-instrument-line);
+  stroke-dasharray: none;
+  stroke-width: 1;
+}
+
+.transitionDiagram [data-signal-lens-coordinate-axis] {
+  stroke: var(--color-instrument-line);
+  stroke-dasharray: none;
+  stroke-width: 1;
+}
+
+.transitionDiagram [data-signal-lens-mobile-convergence-path],
+.transitionDiagram [data-signal-lens-mobile-observation-axis],
+.transitionDiagram [data-signal-lens-mobile-coordinate-connection] {
+  display: none;
+}
+
+.content {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+}
+
+.eyebrow,
+.coordinates span {
+  font-family: var(--font-telemetry);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+}
+
+.eyebrow {
+  margin: 0 0 20px;
+  color: var(--color-text-secondary);
+}
+
+.content h2 {
+  max-width: 720px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5vw, 5.5rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: var(--line-height-display);
+}
+
+.method {
+  margin: 24px 0 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  line-height: var(--line-height-body);
+}
+
+.description {
+  max-width: 650px;
+  margin: 14px 0 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  line-height: var(--line-height-body);
+}
+
+.coordinates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 72px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coordinates li {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-strong);
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.coordinates span {
+  color: var(--color-text-secondary);
+}
+
+.publicStatus {
+  max-width: 650px;
+  margin: 72px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--color-text-secondary);
+  font-family: var(--font-telemetry);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  line-height: var(--line-height-body);
+}
+
+@media (max-width: 640px) {
+  .section {
+    min-height: 0;
+    padding: 0 20px 72px;
+  }
+
+  .transition {
+    width: 100vw;
+    height: 280px;
+    margin-left: -20px;
+  }
+
+  .transitionDiagram[data-signal-lens-coordinate-layout='desktop'],
+  .transitionDiagram[data-signal-lens-coordinate-layout='medium'] {
+    display: none;
+  }
+
+  .transitionDiagram[data-signal-lens-coordinate-layout='mobile'] {
+    display: block;
+  }
+
+  .transitionDiagram [data-signal-lens-transition-path],
+  .transitionDiagram [data-signal-lens-coordinate-axis] {
+    display: none;
+  }
+
+  .transitionDiagram [data-signal-lens-mobile-convergence-path],
+  .transitionDiagram [data-signal-lens-mobile-observation-axis],
+  .transitionDiagram [data-signal-lens-mobile-coordinate-connection] {
+    display: block;
+  }
+
+  .transitionDiagram [data-signal-lens-mobile-observation-axis] {
+    stroke: var(--color-text-primary);
+    stroke-dasharray: none;
+    stroke-width: 1;
+  }
+
+  .coordinates {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 48px;
+  }
+
+  .publicStatus {
+    margin-top: 48px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1199px) {
+  .transitionDiagram[data-signal-lens-coordinate-layout='desktop'] {
+    display: none;
+  }
+
+  .transitionDiagram[data-signal-lens-coordinate-layout='medium'] {
+    display: block;
+  }
+}

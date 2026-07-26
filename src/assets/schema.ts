@@ -71,7 +71,7 @@ export const assetRegistryEntrySchema = z
     name: z.string().trim().min(1),
     assetType: assetTypeSchema,
     source: assetSourceSchema,
-    associatedObservationIds: z.array(z.string().trim().min(1)).min(1),
+    associatedObservationIds: z.array(z.string().trim().min(1)),
     authenticityClassification: authenticityClassificationSchema,
     licenseStatus: licenseStatusSchema,
     publicationStatus: assetPublicationStatusSchema,
@@ -97,6 +97,25 @@ export const assetRegistryEntrySchema = z
         path: ['externalUrl'],
         message: 'must use HTTPS',
       });
+    }
+    if (asset.associatedObservationIds.length === 0) {
+      if (
+        asset.publicationStatus !== 'draft' ||
+        asset.authenticityClassification !== 'presentation'
+      ) {
+        context.addIssue({
+          code: 'custom',
+          path: ['associatedObservationIds'],
+          message: 'may be empty only for draft presentation material',
+        });
+      }
+      if (asset.declaredUse !== 'presentation') {
+        context.addIssue({
+          code: 'custom',
+          path: ['declaredUse'],
+          message: 'must be presentation material when no Observation is associated',
+        });
+      }
     }
   });
 
