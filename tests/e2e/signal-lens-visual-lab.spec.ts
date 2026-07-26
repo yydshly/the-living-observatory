@@ -655,8 +655,16 @@ test.describe('Signal Lens visual lab', () => {
     await expect(page).toHaveURL(/#signal-lens-method$/);
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await expect(method).toBeInViewport();
-    await expect(page.locator('[data-signal-lens-transition-slit]')).toBeVisible();
-    await expect(page.locator('[data-signal-lens-coordinate-transition]')).toBeVisible();
+    await expect(
+      page.locator(
+        '[data-signal-lens-coordinate-layout="desktop"] [data-signal-lens-transition-slit]',
+      ),
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        '[data-signal-lens-coordinate-transition][data-signal-lens-coordinate-layout="desktop"]',
+      ),
+    ).toBeVisible();
     await expect(
       page.locator(
         '[data-signal-lens-coordinate-layout="desktop"] [data-signal-lens-coordinate-axis]',
@@ -676,7 +684,9 @@ test.describe('Signal Lens visual lab', () => {
     await page.goto('/visual-lab/signal-lens');
 
     const handoff = page.locator('[data-signal-lens-optical-handoff]');
-    const slitEdge = handoff.locator('[data-signal-lens-transition-slit-edge]');
+    const slitEdge = handoff.locator(
+      '[data-signal-lens-coordinate-layout="desktop"] [data-signal-lens-transition-slit-edge]',
+    );
     const handoffBox = requiredBox(await handoff.boundingBox());
     const slitEdgeBox = requiredBox(await slitEdge.boundingBox());
 
@@ -693,16 +703,11 @@ test.describe('Signal Lens visual lab', () => {
       handoffBox.y + handoffBox.height,
     );
 
-    for (const coordinateId of ['presence', 'perception', 'expression', 'agency']) {
-      await expect(
-        page.locator(`[data-coordinate-path][data-signal-lens-coordinate-id="${coordinateId}"]`),
-      ).toHaveCount(1);
-      await expect(
-        page.locator(
-          `[data-signal-lens-transition-path][data-signal-lens-coordinate-id="${coordinateId}"]`,
-        ),
-      ).toHaveCount(1);
-    }
+    await expect(
+      handoff.locator(
+        '[data-signal-lens-coordinate-layout="desktop"] [data-signal-lens-handoff-path]',
+      ),
+    ).toHaveCount(4);
   });
 
   test('converges the shared lens outputs into one mobile observation axis before connecting coordinates', async ({
@@ -712,12 +717,15 @@ test.describe('Signal Lens visual lab', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/visual-lab/signal-lens');
 
-    await expect(page.locator('[data-signal-lens-mobile-observation-axis]')).toBeVisible();
-    await expect(page.locator('[data-signal-lens-mobile-coordinate-connection]')).toHaveCount(4);
-    await expect(page.locator('[data-signal-lens-coordinate-transition]')).toHaveAttribute(
-      'data-signal-lens-layout',
-      'columns mobile-axis',
+    const transition = page.locator(
+      '[data-signal-lens-coordinate-transition][data-signal-lens-coordinate-layout="mobile"]',
     );
+
+    await expect(transition.locator('[data-signal-lens-mobile-observation-axis]')).toBeVisible();
+    await expect(transition.locator('[data-signal-lens-mobile-coordinate-connection]')).toHaveCount(
+      4,
+    );
+    await expect(transition).toHaveAttribute('data-signal-lens-layout', 'columns mobile-axis');
   });
 
   test('joins desktop and medium handoff endpoints to the method axes and column origins', async ({
