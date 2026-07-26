@@ -763,7 +763,7 @@ test.describe('Signal Lens visual lab', () => {
       await page.locator('[data-instrument-part="asymmetric-yoke"]').boundingBox(),
     );
 
-    expect(mediumInstrument.x + mediumInstrument.width / 2).toBeCloseTo(725, 0);
+    expect(mediumInstrument.x + mediumInstrument.width / 2).toBeCloseTo(704, 0);
     expect(mediumInstrument.y + mediumInstrument.height / 2).toBeCloseTo(346, 0);
     expect(mediumYoke.x).toBeGreaterThanOrEqual(470);
 
