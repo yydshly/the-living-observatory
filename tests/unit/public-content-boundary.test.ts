@@ -166,13 +166,18 @@ describe('public and internal content boundary', () => {
 
   it('builds the sitemap from public roots and publishable observations only', async () => {
     const { buildSitemapEntries } = await import('../../app/sitemap');
-    const currentUrls = buildSitemapEntries(contentRegistry).map(({ url }: { url: string }) => url);
-    const fixtureUrls = buildSitemapEntries(fixtureRegistry()).map(
-      ({ url }: { url: string }) => url,
-    );
+    const { createContentAccess } = await import('../../src/content/access');
+    const currentUrls = buildSitemapEntries().map(({ url }: { url: string }) => url);
+    const fixtureUrls = buildSitemapEntries(
+      createContentAccess(fixtureRegistry()).getPublicObservations(),
+    ).map(({ url }: { url: string }) => url);
 
     expect(currentUrls).toEqual(['/', '/en', '/zh']);
     expect(fixtureUrls).toEqual(['/', '/en', '/zh', '/observations/public-observation']);
+    expect(fixtureUrls).not.toContain('/en/index');
+    expect(fixtureUrls).not.toContain('/zh/index');
+    expect(fixtureUrls).not.toContain('/observations');
+    expect(fixtureUrls).not.toContain('/visual-lab/signal-lens');
     expect(fixtureUrls).not.toContain('/observations/pending-observation');
     expect(fixtureUrls).not.toContain('/observations/draft-observation');
     expect(fixtureUrls).not.toContain('/observations/unlisted-observation');

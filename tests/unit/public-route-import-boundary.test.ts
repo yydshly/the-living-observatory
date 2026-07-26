@@ -21,11 +21,7 @@ const protectedContentModules = new Set([
   path.join(projectRoot, 'src/content/examples.ts'),
   path.join(projectRoot, 'src/content/pending-observations.ts'),
 ]);
-const publicAccessExports = new Set([
-  'getPublicObservationBySlug',
-  'getPublicObservations',
-  'getPublicFieldNotes',
-]);
+const publicAccessExports = new Set(['getPublicObservations', 'getPublicFieldNotes']);
 const contentAccessModule = path.join(projectRoot, 'src/content/access.ts');
 
 type Dependency = {
@@ -86,7 +82,9 @@ const collectDependencies = (entryFile: string) => {
       };
 
       dependencies.push(dependency);
-      visit(dependency.resolvedPath);
+      if (dependency.resolvedPath !== contentAccessModule) {
+        visit(dependency.resolvedPath);
+      }
     });
   };
 
@@ -115,6 +113,7 @@ const publicRouteEntries = [
   ['/en', 'app/[locale]/page.tsx'],
   ['/zh', 'app/[locale]/page.tsx'],
   ['/en/index', 'app/[locale]/index/page.tsx'],
+  ['/zh/index', 'app/[locale]/index/page.tsx'],
 ] as const;
 
 describe('public route import boundary', () => {
