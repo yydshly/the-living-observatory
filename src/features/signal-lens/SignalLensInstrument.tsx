@@ -160,59 +160,39 @@ export function SignalLensInstrument({
           </text>
         </g>
 
-        {hasCoordinates ? (
-          <g
-            className={styles.coordinateLabels}
-            data-instrument-part="coordinate-labels"
-            aria-hidden="true"
-          >
-            <text x="70" y="438">
-              PRESENCE
-            </text>
-            <text x="592" y="444">
-              PERCEPTION
-            </text>
-            <text x="506" y="225">
-              EXPRESSION
-            </text>
-            <text x="675" y="146">
-              AGENCY
-            </text>
-          </g>
-        ) : null}
-
         {phase === 'scan' ? (
           <g data-instrument-part="signal-scan" aria-hidden="true">
             <path d="M 374 292 H 531" />
-          </g>
-        ) : null}
-
-        {phase === 'complete' ? (
-          <g
-            className={styles.publicStatus}
-            data-signal-lens-public-status="true"
-            aria-live="polite"
-          >
-            <text x="394" y="555">
-              PUBLIC OBSERVATIONS 路 0
-            </text>
           </g>
         ) : null}
       </svg>
       <figcaption id="signal-lens-instrument-caption" className={styles.caption}>
         Signal Lens / calibrated optical assembly
       </figcaption>
-      <ul
-        id="signal-lens-coordinate-readings"
-        className={styles.coordinateReadings}
-        aria-label="Coordinate readings"
-      >
-        {signalLensResearchCoordinates.map((coordinate) => (
-          <li key={coordinate.id} data-coordinate-reading>
-            {coordinate.label}
-          </li>
-        ))}
-      </ul>
+      {hasCoordinates ? (
+        <ul
+          id="signal-lens-coordinate-readings"
+          className={styles.coordinateReadings}
+          data-instrument-part="coordinate-labels"
+          aria-label="Coordinate readings"
+        >
+          {signalLensResearchCoordinates.map((coordinate) => (
+            <li key={coordinate.id} data-coordinate-reading>
+              {coordinate.label}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {phase === 'complete' ? (
+        <p
+          className={styles.publicStatus}
+          data-instrument-part="public-telemetry"
+          data-signal-lens-public-status="true"
+          aria-live="polite"
+        >
+          PUBLIC OBSERVATIONS 路 0
+        </p>
+      ) : null}
     </figure>
   );
 }

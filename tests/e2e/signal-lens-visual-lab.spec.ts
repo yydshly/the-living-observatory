@@ -444,7 +444,7 @@ test.describe('Signal Lens visual lab', () => {
     }
   });
 
-  test('keeps the first frame readable while the signal lens settles into a static public record', async ({
+  test('resolves discovery by six seconds, then holds a quiet calibrated observation state', async ({
     page,
   }) => {
     await page.clock.install({ time: new Date('2026-07-25T00:00:00Z') });
@@ -478,58 +478,51 @@ test.describe('Signal Lens visual lab', () => {
 
     await page.clock.fastForward(1_000);
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('method');
-
-    await page.clock.fastForward(1_000);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('actions');
-
-    await page.clock.fastForward(1_000);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('coordinates');
-
-    await page.clock.fastForward(1_000);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('scan');
-    expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(1);
-
-    await page.clock.fastForward(799);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('scan');
-    expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(1);
-    expect(
+    const processPathOpacity = Number.parseFloat(
       await page
-        .locator('[data-instrument-part="signal-scan"] path')
-        .evaluate((element) => getComputedStyle(element).animationDuration),
-    ).toBe('0.8s');
+        .locator('[data-coordinate-path]')
+        .first()
+        .evaluate((element) => getComputedStyle(element).opacity),
+    );
 
-    await page.clock.fastForward(1);
+    await page.clock.fastForward(1_000);
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('scan');
+    expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(1);
+    const scanPathStyle = await page
+      .locator('[data-instrument-part="signal-scan"] path')
+      .evaluate((element) => ({
+        dasharray: getComputedStyle(element).strokeDasharray,
+        stroke: getComputedStyle(element).stroke,
+      }));
+
+    expect(scanPathStyle.stroke).toBe('rgb(247, 216, 106)');
+    expect(scanPathStyle.dasharray).not.toBe('none');
+
+    await page.clock.fastForward(800);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('coordinates');
+    await expect(page.locator('[data-instrument-part="coordinate-labels"]')).toBeVisible();
 
     await page.clock.fastForward(200);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('pointer');
-    const yokeBeforePointer = await page
-      .locator('[data-instrument-part="asymmetric-yoke"]')
-      .boundingBox();
-    await hero.hover({ position: { x: 1400, y: 800 } });
-    const pointerOffsets = await hero.evaluate((element) => ({
-      plateX: Number.parseFloat(element.style.getPropertyValue('--signal-lens-plate-x')),
-      plateY: Number.parseFloat(element.style.getPropertyValue('--signal-lens-plate-y')),
-      tickX: Number.parseFloat(element.style.getPropertyValue('--signal-lens-tick-x')),
-    }));
-    const yokeAfterPointer = await page
-      .locator('[data-instrument-part="asymmetric-yoke"]')
-      .boundingBox();
-
-    expect(Math.abs(pointerOffsets.tickX)).toBeLessThanOrEqual(14);
-    expect(Math.abs(pointerOffsets.plateX)).toBeLessThanOrEqual(6);
-    expect(Math.abs(pointerOffsets.plateY)).toBeLessThanOrEqual(6);
-    expect(Math.abs((yokeAfterPointer?.x ?? 0) - (yokeBeforePointer?.x ?? 0))).toBeLessThan(1);
-    expect(Math.abs((yokeAfterPointer?.y ?? 0) - (yokeBeforePointer?.y ?? 0))).toBeLessThan(1);
-    expect(Math.abs((yokeAfterPointer?.width ?? 0) - (yokeBeforePointer?.width ?? 0))).toBeLessThan(
-      1,
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('complete');
+    expect(await page.getByText('PUBLIC OBSERVATIONS 路 0', { exact: true }).isVisible()).toBe(
+      true,
     );
+    expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(0);
     expect(
-      Math.abs((yokeAfterPointer?.height ?? 0) - (yokeBeforePointer?.height ?? 0)),
-    ).toBeLessThan(1);
+      await page
+        .locator('[data-coordinate-path]')
+        .first()
+        .evaluate((element) => ({
+          dasharray: getComputedStyle(element).strokeDasharray,
+          opacity: Number.parseFloat(getComputedStyle(element).opacity),
+          stroke: getComputedStyle(element).stroke,
+        })),
+    ).toEqual({
+      dasharray: 'none',
+      opacity: processPathOpacity * 0.75,
+      stroke: 'rgb(125, 145, 156)',
+    });
 
-    await page.clock.fastForward(1_000);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('focus');
     await primaryAction.focus();
     expect(await hero.getAttribute('data-signal-lens-primary-proximity')).toBe('true');
     expect(
@@ -538,17 +531,8 @@ test.describe('Signal Lens visual lab', () => {
         .evaluate((element) => getComputedStyle(element).filter),
     ).toBe('brightness(1.12) contrast(1.12)');
 
-    await page.clock.fastForward(1_000);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('idle');
-
-    await page.clock.fastForward(1_000);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('idle');
-
-    await page.clock.fastForward(1_000);
+    await page.clock.fastForward(6_000);
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('complete');
-    expect(await page.getByText('PUBLIC OBSERVATIONS 路 0', { exact: true }).isVisible()).toBe(
-      true,
-    );
     expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(0);
   });
 

@@ -124,7 +124,21 @@ describe('Signal Lens instrument', () => {
       coordinateNames,
     );
     expect(coordinateList?.props['aria-label']).toBe('Coordinate readings');
+    expect(
+      elements.find((element) => element.props['data-instrument-part'] === 'coordinate-labels')
+        ?.type,
+    ).toBe('ul');
     expect(coordinateReadings.map((reading) => reading.props.children)).toEqual(coordinateNames);
+  });
+
+  it('puts the public observation count on an independent telemetry row', () => {
+    const elements = collectElements(SignalLensInstrument());
+    const telemetry = elements.find(
+      (element) => element.props['data-instrument-part'] === 'public-telemetry',
+    );
+
+    expect(telemetry?.type).toBe('p');
+    expect(telemetry?.props.children).toBe('PUBLIC OBSERVATIONS 路 0');
   });
 
   it('does not use a radial-gradient fallback in the instrument CSS', () => {

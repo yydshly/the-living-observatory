@@ -64,7 +64,7 @@ export function SignalLensHero() {
   const [entrancePhase, setEntrancePhase] = useState<SignalLensEntrancePhase>('capture');
   const [isPrimaryNear, setIsPrimaryNear] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
-  const hasPointerFeedback = entrancePhase === 'pointer' || entrancePhase === 'focus';
+  const hasPointerFeedback = entrancePhase === 'complete';
 
   useEffect(() => {
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');

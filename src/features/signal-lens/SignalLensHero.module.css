@@ -237,7 +237,7 @@
   transition: transform var(--duration-micro) var(--ease-observe);
 }
 
-.hero[data-signal-lens-entrance='focus'][data-signal-lens-primary-proximity='true']
+.hero[data-signal-lens-entrance='complete'][data-signal-lens-primary-proximity='true']
   .instrumentStage
   :global([data-instrument-part='rectangular-slit']) {
   filter: brightness(1.12) contrast(1.12);

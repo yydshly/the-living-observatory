@@ -14,16 +14,13 @@ describe('Signal Lens entrance timeline', () => {
     expect(getSignalLensEntrancePhase(0)).toBe('capture');
   });
 
-  it('moves through the approved layered milestones and settles on a public record', () => {
+  it('resolves the discovery by six seconds and keeps the public record stable afterwards', () => {
     expect(getSignalLensEntrancePhase(1_000)).toBe('filament');
     expect(getSignalLensEntrancePhase(2_000)).toBe('refract');
-    expect(getSignalLensEntrancePhase(5_000)).toBe('actions');
-    expect(getSignalLensEntrancePhase(6_000)).toBe('coordinates');
-    expect(getSignalLensEntrancePhase(7_000)).toBe('scan');
-    expect(getSignalLensEntrancePhase(8_000)).toBe('pointer');
-    expect(getSignalLensEntrancePhase(9_000)).toBe('focus');
-    expect(getSignalLensEntrancePhase(10_000)).toBe('idle');
-    expect(getSignalLensEntrancePhase(11_000)).toBe('idle');
+    expect(getSignalLensEntrancePhase(4_000)).toBe('method');
+    expect(getSignalLensEntrancePhase(5_000)).toBe('scan');
+    expect(getSignalLensEntrancePhase(5_800)).toBe('coordinates');
+    expect(getSignalLensEntrancePhase(6_000)).toBe('complete');
     expect(getSignalLensEntrancePhase(12_000)).toBe('complete');
     expect(getSignalLensEntrancePhase(50_000)).toBe('complete');
   });
@@ -36,17 +33,18 @@ describe('Signal Lens entrance timeline', () => {
       onPhaseChange: (phase) => phases.push(phase),
     });
 
-    vi.advanceTimersByTime(7_000);
+    vi.advanceTimersByTime(6_000);
     expect(phases).toEqual([
       'capture',
       'filament',
       'refract',
       'copy',
       'method',
-      'actions',
-      'coordinates',
       'scan',
+      'coordinates',
+      'complete',
     ]);
+    expect(vi.getTimerCount()).toBe(0);
 
     vi.setSystemTime(new Date('2026-07-25T00:00:12Z'));
     entrance.refresh();
