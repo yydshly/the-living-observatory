@@ -16,6 +16,8 @@ type HomepageHeroProps = {
   content: HomepageContent['hero'];
 };
 
+export const HOMEPAGE_POINTER_MEDIA_QUERY = '(min-width: 901px)';
+
 const assemblyStateByPhase = {
   capture: {
     calibrated: false,
@@ -117,7 +119,7 @@ export function HomepageHero({ locale, content }: HomepageHeroProps): ReactEleme
     if (
       !pointerFeedbackEnabled ||
       window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches ||
-      !window.matchMedia('(min-width: 641px)').matches
+      !window.matchMedia(HOMEPAGE_POINTER_MEDIA_QUERY).matches
     ) {
       return;
     }

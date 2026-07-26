@@ -2,9 +2,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { getHomepageContent } from '../../src/features/homepage/content';
-import { HomepageHero } from '../../src/features/homepage/HomepageHero';
+import {
+  HomepageHero,
+  HOMEPAGE_POINTER_MEDIA_QUERY,
+} from '../../src/features/homepage/HomepageHero';
 
 describe('Homepage hero', () => {
+  it('reserves pointer-depth feedback for the desktop composition after the 900px breakpoint', () => {
+    expect(HOMEPAGE_POINTER_MEDIA_QUERY).toBe('(min-width: 901px)');
+  });
+
   it('renders approved copy, actions, and one figure description before client effects run', () => {
     const markup = renderToStaticMarkup(
       <HomepageHero locale="en" content={getHomepageContent('en').hero} />,
