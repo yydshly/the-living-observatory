@@ -77,7 +77,8 @@
 }
 
 .plateSurface {
-  fill: var(--plate-fill, rgb(86 215 232 / 0.1));
+  --plate-surface-alpha: 0.1;
+  fill: rgb(var(--plate-fill-rgb, 86 215 232) / var(--plate-surface-alpha));
   stroke: var(--plate-stroke, #56d7e8);
   stroke-linejoin: bevel;
   stroke-width: 1.5;
@@ -104,17 +105,17 @@
 }
 
 .plates > g:nth-child(2) {
-  --plate-fill: rgb(177 140 255 / 0.1);
+  --plate-fill-rgb: 177 140 255;
   --plate-stroke: var(--accent-voice-chamber);
 }
 
 .plates > g:nth-child(3) {
-  --plate-fill: rgb(242 139 121 / 0.1);
+  --plate-fill-rgb: 242 139 121;
   --plate-stroke: var(--accent-companion-habitat);
 }
 
 .plates > g:nth-child(4) {
-  --plate-fill: rgb(197 238 80 / 0.1);
+  --plate-fill-rgb: 197 238 80;
   --plate-stroke: var(--accent-autonomous-core);
 }
 

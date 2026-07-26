@@ -173,16 +173,105 @@ test.describe('Signal Lens visual lab', () => {
         slitStroke: style('[data-slit-part="recessed-chamber"] rect').strokeWidth,
         plateStroke: style('[data-plate-surface]').strokeWidth,
         telemetryStroke: style('[data-instrument-part="near-ticks"] path').strokeWidth,
-        rearPlateFilters: Array.from(
-          instrument.querySelectorAll(
-            '[data-optical-plate][data-focal-plane="rear"] [data-plate-surface]',
+        plateSurfaces: Array.from(
+          instrument.querySelectorAll('[data-plate-surface]'),
+          (surface) => {
+            const computed = getComputedStyle(surface);
+
+            return {
+              fill: computed.fill,
+              fillAlpha: computed.getPropertyValue('--plate-surface-alpha'),
+              stroke: computed.stroke,
+              strokeWidth: computed.strokeWidth,
+            };
+          },
+        ),
+        plateShadows: Array.from(
+          instrument.querySelectorAll('[data-plate-contact-shadow]'),
+          (shadow) => {
+            const computed = getComputedStyle(shadow);
+
+            return {
+              fill: computed.fill,
+              opacity: computed.opacity,
+              stroke: computed.stroke,
+              strokeWidth: computed.strokeWidth,
+              transform: shadow.getAttribute('transform'),
+            };
+          },
+        ),
+        focalFilters: {
+          rear: Array.from(
+            instrument.querySelectorAll(
+              '[data-optical-plate][data-focal-plane="rear"] [data-plate-surface]',
+            ),
+            (plate) => getComputedStyle(plate).filter,
           ),
-          (plate) => getComputedStyle(plate).filter,
-        ),
-        gridAlpha: style('[data-instrument-part="reference-grid"]').getPropertyValue(
-          '--reference-grid-alpha',
-        ),
-        attenuation: style('[data-instrument-part="lens-grid-attenuation"]').opacity,
+          front: Array.from(
+            instrument.querySelectorAll(
+              '[data-optical-plate][data-focal-plane="front"] [data-plate-surface]',
+            ),
+            (plate) => getComputedStyle(plate).filter,
+          ),
+        },
+        slit: (() => {
+          const frame = instrument.querySelector<SVGPathElement>('[data-slit-part="metal-frame"]');
+          const chamber = instrument.querySelector<SVGRectElement>(
+            '[data-slit-part="recessed-chamber"] rect',
+          );
+          const depthEdge = instrument.querySelector<SVGPathElement>(
+            '[data-slit-part="depth-edge"]',
+          );
+
+          if (!frame || !chamber || !depthEdge) {
+            throw new Error('Missing a rendered slit layer.');
+          }
+
+          const box = (element: SVGGraphicsElement) => {
+            const { x, y, width, height } = element.getBBox();
+
+            return { x, y, width, height };
+          };
+
+          return {
+            frame: {
+              fill: getComputedStyle(frame).fill,
+              stroke: getComputedStyle(frame).stroke,
+              strokeWidth: getComputedStyle(frame).strokeWidth,
+              box: box(frame),
+            },
+            chamber: {
+              fill: getComputedStyle(chamber).fill,
+              stroke: getComputedStyle(chamber).stroke,
+              strokeWidth: getComputedStyle(chamber).strokeWidth,
+              box: box(chamber),
+            },
+            depthEdge: {
+              stroke: getComputedStyle(depthEdge).stroke,
+              strokeWidth: getComputedStyle(depthEdge).strokeWidth,
+              box: box(depthEdge),
+            },
+          };
+        })(),
+        attenuation: (() => {
+          const grid = instrument.querySelector('[data-instrument-part="reference-grid"]');
+          const overlay = instrument.querySelector<SVGPathElement>(
+            '[data-instrument-part="lens-grid-attenuation"]',
+          );
+
+          if (!grid || !overlay) {
+            throw new Error('Missing the local grid attenuation layer.');
+          }
+
+          return {
+            fill: getComputedStyle(overlay).fill,
+            opacity: getComputedStyle(overlay).opacity,
+            paintsAfterGrid: Boolean(
+              grid.compareDocumentPosition(overlay) & Node.DOCUMENT_POSITION_FOLLOWING,
+            ),
+            coversLensGridIntersection: overlay.isPointInFill(new DOMPoint(320, 241)),
+          };
+        })(),
       };
     });
 
@@ -213,10 +302,40 @@ test.describe('Signal Lens visual lab', () => {
     expect(Number.parseFloat(material.plateStroke)).toBeGreaterThanOrEqual(
       Number.parseFloat(material.telemetryStroke),
     );
-    expect(material.rearPlateFilters).toEqual(['blur(3px)', 'blur(3px)']);
-    expect(
-      Number.parseFloat(material.gridAlpha) * (1 - Number.parseFloat(material.attenuation)),
-    ).toBeLessThanOrEqual(Number.parseFloat(material.gridAlpha) / 2);
+    for (const surface of material.plateSurfaces) {
+      expect(surface.fill).not.toBe('none');
+      expect(Number.parseFloat(surface.fillAlpha)).toBeGreaterThan(0);
+      expect(Number.parseFloat(surface.fillAlpha)).toBeLessThanOrEqual(0.2);
+      expect(surface.stroke).not.toBe('none');
+    }
+    for (const shadow of material.plateShadows) {
+      expect(shadow.fill).not.toBe('none');
+      expect(Number.parseFloat(shadow.opacity)).toBeGreaterThan(0);
+      expect(shadow.stroke).not.toBe('none');
+      expect(Number.parseFloat(shadow.strokeWidth)).toBeLessThan(
+        Number.parseFloat(material.plateStroke),
+      );
+      expect(shadow.transform).toBe('translate(2 3)');
+    }
+    expect(material.focalFilters.rear).toEqual(['blur(3px)', 'blur(3px)']);
+    expect(material.focalFilters.front).toEqual(['none', 'none']);
+    expect(material.slit.frame.fill).not.toBe('none');
+    expect(material.slit.frame.stroke).not.toBe('none');
+    expect(Number.parseFloat(material.slit.frame.strokeWidth)).toBeCloseTo(
+      Number.parseFloat(material.slitStroke),
+    );
+    expect(material.slit.chamber.fill).not.toBe('none');
+    expect(material.slit.chamber.stroke).not.toBe('none');
+    expect(material.slit.depthEdge.stroke).not.toBe('none');
+    expect(material.slit.frame.box.width).toBeGreaterThan(material.slit.chamber.box.width);
+    expect(material.slit.frame.box.height).toBeGreaterThan(material.slit.chamber.box.height);
+    expect(material.slit.depthEdge.box.y).toBeGreaterThanOrEqual(
+      material.slit.chamber.box.y + material.slit.chamber.box.height,
+    );
+    expect(material.attenuation.fill).not.toBe('none');
+    expect(Number.parseFloat(material.attenuation.opacity)).toBeGreaterThanOrEqual(0.5);
+    expect(material.attenuation.paintsAfterGrid).toBe(true);
+    expect(material.attenuation.coversLensGridIntersection).toBe(true);
   });
 
   test('keeps the mobile instrument caption accessible without crossing the hero copy', async ({
