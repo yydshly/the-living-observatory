@@ -100,7 +100,7 @@ export function SignalLensOpticalAssembly({
               transform="translate(2 3)"
             />
             <polygon className={styles.plateSurface} data-plate-surface points={plate.points} />
-            {showDiagnostics ? (
+            {showDiagnostics && !calibrated ? (
               <text x={337 + index * 64} y={176 + index * 18}>
                 PLATE {plate.id.toUpperCase()}
               </text>
@@ -129,16 +129,16 @@ export function SignalLensOpticalAssembly({
             data-slit-part="depth-edge"
             d="M 509 32 V 38 H 611 V 32"
           />
+          <path className={styles.slitCalibration} d="M 482 16 H 509 M 611 16 H 639" />
           {showDiagnostics ? (
             <>
-              <path className={styles.slitCalibration} d="M 482 16 H 509 M 611 16 H 639" />
               <text x="513" y="52">SIGNAL SLIT</text>
             </>
           ) : null}
         </g>
       </g>
 
-      {showDiagnostics ? (
+      {showDiagnostics && !calibrated ? (
         <g
           className={styles.readouts}
           data-instrument-part="near-ticks"

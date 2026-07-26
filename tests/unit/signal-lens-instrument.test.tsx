@@ -169,6 +169,8 @@ describe('Signal Lens instrument', () => {
     expect(completeMarkup.match(/data-plate-surface/g)).toHaveLength(4);
     expect(completeMarkup).toContain('data-instrument-part="asymmetric-yoke"');
     expect(completeMarkup).toContain('data-instrument-part="rectangular-slit"');
+    expect(completeMarkup).toContain('YOKE / 01');
+    expect(completeMarkup).toContain('SIGNAL SLIT');
     expect(completeMarkup.match(/data-coordinate-reading/g)).toHaveLength(4);
     expect(completeMarkup).toContain('PUBLIC OBSERVATIONS 路 0');
   });

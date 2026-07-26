@@ -20,6 +20,7 @@ describe('Signal Lens optical assembly', () => {
     expect(publicMarkup.match(/data-optical-plate/g)).toHaveLength(4);
     expect(publicMarkup).toContain('data-instrument-part="rectangular-slit"');
     expect(publicMarkup).toContain('data-signal-lens-entrance="complete"');
+    expect(publicMarkup).toMatch(/slitCalibration/);
     expect(publicMarkup).not.toMatch(/PLATE [A-D]|Y-18|X\+42|R\.04|0 \/ 0|SIGNAL SLIT|YOKE \/ 01/);
   });
 });

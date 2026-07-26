@@ -27,7 +27,7 @@ export function SignalLensInstrument({
       <SignalLensOpticalAssembly
         calibrated={phase === 'complete'}
         composition={composition}
-        showDiagnostics={phase !== 'complete'}
+        showDiagnostics
         showFilament={hasFilament}
         showOutputPaths={hasCoordinates || hasSignalLensReachedPhase(phase, 'refract')}
         showScan={phase === 'scan'}
