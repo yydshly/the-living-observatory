@@ -763,7 +763,7 @@ test.describe('Signal Lens visual lab', () => {
       await page.locator('[data-instrument-part="asymmetric-yoke"]').boundingBox(),
     );
 
-    expect(mediumInstrument.x + mediumInstrument.width / 2).toBeCloseTo(704, 0);
+    expect(mediumInstrument.x + mediumInstrument.width / 2).toBeCloseTo(725, 0);
     expect(mediumInstrument.y + mediumInstrument.height / 2).toBeCloseTo(346, 0);
     expect(mediumYoke.x).toBeGreaterThanOrEqual(470);
 
@@ -785,6 +785,50 @@ test.describe('Signal Lens visual lab', () => {
     expect(mobileCopy.x).toBeCloseTo(20, 0);
     expect(mobileCopy.y).toBeCloseTo(346, 0);
     expect(mobileActions).toEqual([expect.closeTo(664, 0), expect.closeTo(720, 0)]);
+  });
+
+  test('keeps a 56 px optical corridor beside the three-line medium headline', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const headline = page.getByRole('heading', {
+      name: 'Observe where intelligence meets everyday life.',
+    });
+    const subtitle = page.locator('[data-signal-lens-copy] > p').nth(1);
+    const actions = page.locator('[data-signal-lens-copy] [aria-label]');
+    const yoke = page.locator('[data-instrument-part="asymmetric-yoke"]');
+    const [headlineBox, subtitleBox, actionsBox, yokeBox, headlineMetrics] = await Promise.all([
+      headline.boundingBox(),
+      subtitle.boundingBox(),
+      actions.boundingBox(),
+      yoke.boundingBox(),
+      headline.evaluate((element) => {
+        const range = document.createRange();
+
+        range.selectNodeContents(element);
+
+        return {
+          fontSize: getComputedStyle(element).fontSize,
+          lineCount: Array.from(range.getClientRects()).filter((rect) => rect.width > 0).length,
+        };
+      }),
+    ]);
+
+    const visibleHeadline = requiredBox(headlineBox);
+    const visibleYoke = requiredBox(yokeBox);
+    const corridor = visibleYoke.x - (visibleHeadline.x + visibleHeadline.width);
+
+    expect(headlineMetrics).toEqual({ fontSize: '52px', lineCount: 3 });
+    expect(corridor, `Measured medium optical corridor: ${corridor}px`).toBeGreaterThanOrEqual(56);
+    expect(boxesOverlap(yokeBox, headlineBox)).toBe(false);
+    expect(boxesOverlap(yokeBox, subtitleBox)).toBe(false);
+    expect(boxesOverlap(yokeBox, actionsBox)).toBe(false);
+    expect(
+      await page.evaluate(
+        () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+      ),
+    ).toBeLessThanOrEqual(1024);
   });
 
   test('keeps each approved composition within its viewport and exposes mobile actions immediately', async ({
