@@ -37,6 +37,38 @@ const actionBoxes = async (page: import('@playwright/test').Page) =>
   );
 
 test.describe('Homepage responsive geometry', () => {
+  test('renders a complete reduced-motion Lens frame before JavaScript can hydrate', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+
+    try {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/en');
+
+      await expect(page.locator('[data-homepage-hero] h1')).toBeVisible();
+      await expect(page.locator('[data-homepage-hero] a[href^="#"]')).toHaveCount(2);
+      await expect(
+        page.locator('[data-homepage-hero] [data-instrument-part="signal-filament"]'),
+      ).toBeVisible();
+      await expect(page.locator('[data-homepage-hero] [data-coordinate-path]')).toHaveCount(4);
+
+      const outputOpacities = await page
+        .locator('[data-homepage-hero] [data-coordinate-path]')
+        .evaluateAll((paths) =>
+          paths.map((path) => Number.parseFloat(getComputedStyle(path).opacity)),
+        );
+
+      expect(outputOpacities).toEqual([0.64, 0.64, 0.64, 0.64]);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('preserves the approved desktop and medium headline-to-Lens corridors', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });

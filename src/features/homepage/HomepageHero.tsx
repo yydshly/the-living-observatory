@@ -172,8 +172,8 @@ export function HomepageHero({ locale, content }: HomepageHeroProps): ReactEleme
           calibrated={assemblyState.calibrated}
           composition="hero"
           showDiagnostics={false}
-          showFilament={assemblyState.showFilament}
-          showOutputPaths={assemblyState.showOutputPaths}
+          showFilament
+          showOutputPaths
           showScan={!reducedMotion && assemblyState.showScan}
         />
         <figcaption id="homepage-signal-lens-description">{content.figureDescription}</figcaption>

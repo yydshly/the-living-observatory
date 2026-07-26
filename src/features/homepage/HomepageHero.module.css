@@ -192,6 +192,12 @@
   transition: transform var(--duration-micro) var(--ease-observe);
 }
 
+.hero[data-homepage-entrance='capture']
+  .instrumentStage
+  :global([data-instrument-part='signal-filament']) {
+  opacity: 0;
+}
+
 .instrumentStage figcaption {
   max-width: 42rem;
   margin-top: var(--space-3);
@@ -205,6 +211,16 @@
   .instrumentStage :global([data-optical-plate]),
   .instrumentStage :global([data-instrument-part='rectangular-slit']) {
     transition: none !important;
+  }
+
+  .instrumentStage :global([data-instrument-part='signal-filament']),
+  .instrumentStage :global([data-instrument-part='asymmetric-yoke']),
+  .instrumentStage :global([data-material-weight='light']) {
+    opacity: 1 !important;
+  }
+
+  .instrumentStage :global([data-coordinate-path]) {
+    opacity: 0.64 !important;
   }
 }
 
