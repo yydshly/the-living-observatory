@@ -6,7 +6,8 @@ export const signalLensEntranceMilestones = [
   [4_000, 'method'],
   [5_000, 'scan'],
   [5_800, 'coordinates'],
-  [6_000, 'complete'],
+  [6_000, 'calibration'],
+  [12_000, 'complete'],
 ] as const;
 
 export type SignalLensEntrancePhase = (typeof signalLensEntranceMilestones)[number][1];

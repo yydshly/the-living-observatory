@@ -14,13 +14,14 @@ describe('Signal Lens entrance timeline', () => {
     expect(getSignalLensEntrancePhase(0)).toBe('capture');
   });
 
-  it('resolves the discovery by six seconds and keeps the public record stable afterwards', () => {
+  it('resolves discovery by six seconds, then settles without new information until completion', () => {
     expect(getSignalLensEntrancePhase(1_000)).toBe('filament');
     expect(getSignalLensEntrancePhase(2_000)).toBe('refract');
     expect(getSignalLensEntrancePhase(4_000)).toBe('method');
     expect(getSignalLensEntrancePhase(5_000)).toBe('scan');
     expect(getSignalLensEntrancePhase(5_800)).toBe('coordinates');
-    expect(getSignalLensEntrancePhase(6_000)).toBe('complete');
+    expect(getSignalLensEntrancePhase(6_000)).toBe('calibration');
+    expect(getSignalLensEntrancePhase(11_999)).toBe('calibration');
     expect(getSignalLensEntrancePhase(12_000)).toBe('complete');
     expect(getSignalLensEntrancePhase(50_000)).toBe('complete');
   });
@@ -42,8 +43,12 @@ describe('Signal Lens entrance timeline', () => {
       'method',
       'scan',
       'coordinates',
-      'complete',
+      'calibration',
     ]);
+    expect(vi.getTimerCount()).toBe(1);
+
+    vi.advanceTimersByTime(6_000);
+    expect(phases.at(-1)).toBe('complete');
     expect(vi.getTimerCount()).toBe(0);
 
     vi.setSystemTime(new Date('2026-07-25T00:00:12Z'));

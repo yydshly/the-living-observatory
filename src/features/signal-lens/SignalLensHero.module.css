@@ -237,6 +237,9 @@
   transition: transform var(--duration-micro) var(--ease-observe);
 }
 
+.hero[data-signal-lens-entrance='calibration'][data-signal-lens-primary-proximity='true']
+  .instrumentStage
+  :global([data-instrument-part='rectangular-slit']),
 .hero[data-signal-lens-entrance='complete'][data-signal-lens-primary-proximity='true']
   .instrumentStage
   :global([data-instrument-part='rectangular-slit']) {

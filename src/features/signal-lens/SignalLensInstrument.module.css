@@ -61,10 +61,12 @@
 :global([data-signal-lens-entrance='method']) .coordinatePaths path,
 :global([data-signal-lens-entrance='coordinates']) .coordinatePaths path,
 :global([data-signal-lens-entrance='scan']) .coordinatePaths path,
+:global([data-signal-lens-entrance='calibration']) .coordinatePaths path,
 :global([data-signal-lens-entrance='complete']) .coordinatePaths path {
   opacity: 1;
 }
 
+:global([data-signal-lens-entrance='calibration']) .coordinatePaths path,
 :global([data-signal-lens-entrance='complete']) .coordinatePaths path {
   opacity: 0.75;
 }
@@ -182,22 +184,22 @@
 
 .coordinateReadings li:nth-child(1) {
   top: 67%;
-  left: 8%;
+  left: 0;
 }
 
 .coordinateReadings li:nth-child(2) {
   top: 68%;
-  left: 69%;
+  left: 85%;
 }
 
 .coordinateReadings li:nth-child(3) {
-  top: 33%;
-  left: 59%;
+  top: 40%;
+  left: 85%;
 }
 
 .coordinateReadings li:nth-child(4) {
   top: 20%;
-  left: 78%;
+  left: 85%;
 }
 
 .publicStatus {
@@ -242,4 +244,26 @@
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .coordinateReadings li {
+    left: -10%;
+  }
+
+  .coordinateReadings li:nth-child(1) {
+    top: 8%;
+  }
+
+  .coordinateReadings li:nth-child(2) {
+    top: 28%;
+  }
+
+  .coordinateReadings li:nth-child(3) {
+    top: 48%;
+  }
+
+  .coordinateReadings li:nth-child(4) {
+    top: 68%;
+  }
 }

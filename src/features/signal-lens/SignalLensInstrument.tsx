@@ -22,11 +22,14 @@ export function SignalLensInstrument({
 } = {}) {
   const hasFilament = hasSignalLensReachedPhase(phase, 'filament');
   const hasCoordinates = hasSignalLensReachedPhase(phase, 'coordinates');
+  const hasPublicTelemetry = hasSignalLensReachedPhase(phase, 'calibration');
 
   return (
     <figure
       className={styles.instrument}
-      data-instrument-state={phase === 'complete' ? 'calibrated' : 'capturing'}
+      data-instrument-state={
+        phase === 'complete' ? 'calibrated' : phase === 'calibration' ? 'settling' : 'capturing'
+      }
       data-signal-lens-instrument
       aria-describedby="signal-lens-coordinate-readings"
       aria-labelledby="signal-lens-instrument-caption"
@@ -183,7 +186,7 @@ export function SignalLensInstrument({
           ))}
         </ul>
       ) : null}
-      {phase === 'complete' ? (
+      {hasPublicTelemetry ? (
         <p
           className={styles.publicStatus}
           data-instrument-part="public-telemetry"

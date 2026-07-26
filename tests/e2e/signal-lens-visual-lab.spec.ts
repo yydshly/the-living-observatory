@@ -501,9 +501,25 @@ test.describe('Signal Lens visual lab', () => {
     await page.clock.fastForward(800);
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('coordinates');
     await expect(page.locator('[data-instrument-part="coordinate-labels"]')).toBeVisible();
+    const coordinateLabels = page.locator('[data-coordinate-reading]');
+    const lensAndPlateLabelBoxes = await Promise.all([
+      page.locator('[data-instrument-part="asymmetric-yoke"]').boundingBox(),
+      ...Array.from(
+        { length: await page.locator('[data-optical-plate] text').count() },
+        (_, index) => page.locator('[data-optical-plate] text').nth(index).boundingBox(),
+      ),
+    ]);
+
+    for (let index = 0; index < (await coordinateLabels.count()); index += 1) {
+      const labelBox = await coordinateLabels.nth(index).boundingBox();
+
+      for (const obstacleBox of lensAndPlateLabelBoxes) {
+        expect(boxesOverlap(labelBox, obstacleBox)).toBe(false);
+      }
+    }
 
     await page.clock.fastForward(200);
-    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('complete');
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('calibration');
     expect(await page.getByText('PUBLIC OBSERVATIONS 路 0', { exact: true }).isVisible()).toBe(
       true,
     );
@@ -531,7 +547,27 @@ test.describe('Signal Lens visual lab', () => {
         .evaluate((element) => getComputedStyle(element).filter),
     ).toBe('brightness(1.12) contrast(1.12)');
 
-    await page.clock.fastForward(6_000);
+    const settledInformation = await page
+      .locator('[data-signal-lens-instrument]')
+      .evaluate((instrument) => ({
+        coordinateLabels: instrument.querySelectorAll('[data-coordinate-reading]').length,
+        coordinatePaths: instrument.querySelectorAll('[data-coordinate-path]').length,
+        telemetry: instrument.querySelector('[data-instrument-part="public-telemetry"]')
+          ?.textContent,
+      }));
+
+    await page.clock.fastForward(5_999);
+    expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('calibration');
+    expect(
+      await page.locator('[data-signal-lens-instrument]').evaluate((instrument) => ({
+        coordinateLabels: instrument.querySelectorAll('[data-coordinate-reading]').length,
+        coordinatePaths: instrument.querySelectorAll('[data-coordinate-path]').length,
+        telemetry: instrument.querySelector('[data-instrument-part="public-telemetry"]')
+          ?.textContent,
+      })),
+    ).toEqual(settledInformation);
+
+    await page.clock.fastForward(1);
     expect(await hero.getAttribute('data-signal-lens-entrance')).toBe('complete');
     expect(await page.locator('[data-instrument-part="signal-scan"]').count()).toBe(0);
   });
