@@ -40,12 +40,22 @@
   font-weight: 400;
   letter-spacing: -0.045em;
   line-height: var(--line-height-display);
+  overflow-wrap: anywhere;
 }
 
 .body {
   max-width: 42rem;
   margin: var(--space-5) 0 0;
   color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .about,
+  .contact,
+  .footer {
+    padding-inline: 20px;
+  }
 }
 
 .contactLink {

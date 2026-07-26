@@ -1,0 +1,160 @@
+import { expect, test } from '@playwright/test';
+
+const requiredBox = (
+  box: Awaited<ReturnType<import('@playwright/test').Locator['boundingBox']>>,
+) => {
+  if (!box) {
+    throw new Error('Expected an element with a rendered bounding box.');
+  }
+
+  return box;
+};
+
+const handoffAxisX = async (page: import('@playwright/test').Page) =>
+  page
+    .locator(
+      '[data-homepage-optical-handoff] [data-homepage-coordinate-layout="mobile"] [data-signal-lens-handoff-path]',
+    )
+    .first()
+    .evaluate((path) => {
+      const svgPath = path as SVGPathElement;
+      const matrix = svgPath.getScreenCTM();
+
+      if (!matrix) {
+        throw new Error('Expected the mobile handoff path to have a screen transform.');
+      }
+
+      const end = svgPath.getPointAtLength(svgPath.getTotalLength());
+
+      return end.x * matrix.a + end.y * matrix.c + matrix.e;
+    });
+
+const actionBoxes = async (page: import('@playwright/test').Page) =>
+  Promise.all(
+    (await page.locator('[data-homepage-hero] a[href^="#"]').all()).map(async (action) =>
+      requiredBox(await action.boundingBox()),
+    ),
+  );
+
+test.describe('Homepage responsive geometry', () => {
+  test('preserves the approved desktop and medium headline-to-Lens corridors', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/en');
+
+    const desktopCopy = requiredBox(
+      await page.locator('[data-homepage-hero] h1').locator('..').boundingBox(),
+    );
+    const desktopLens = requiredBox(
+      await page.locator('[data-homepage-hero] figure svg').boundingBox(),
+    );
+    const desktopHandoff = requiredBox(
+      await page.locator('[data-homepage-optical-handoff]').boundingBox(),
+    );
+
+    expect(desktopCopy.x).toBeCloseTo(72, 0);
+    expect(desktopCopy.width).toBeCloseTo(520, 0);
+    expect(desktopLens.x).toBeCloseTo(732, 0);
+    expect(desktopHandoff.height).toBeCloseTo(136, 0);
+
+    await page.setViewportSize({ width: 1024, height: 768 });
+
+    const mediumHeadline = requiredBox(await page.locator('[data-homepage-hero] h1').boundingBox());
+    const mediumLens = requiredBox(
+      await page.locator('[data-homepage-hero] figure svg').boundingBox(),
+    );
+    const mediumCopy = requiredBox(
+      await page.locator('[data-homepage-hero] h1').locator('..').boundingBox(),
+    );
+    const mediumHandoff = requiredBox(
+      await page.locator('[data-homepage-optical-handoff]').boundingBox(),
+    );
+
+    expect(mediumCopy.x).toBeCloseTo(48, 0);
+    expect(mediumCopy.width).toBeCloseTo(430, 0);
+    expect(mediumLens.x - (mediumHeadline.x + mediumHeadline.width)).toBeGreaterThanOrEqual(56);
+    expect(mediumHandoff.height).toBeCloseTo(136, 0);
+  });
+
+  test('uses the independent 390px Lens-first composition and keeps every CTA clear of the axis', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/en');
+
+    const lens = requiredBox(await page.locator('[data-homepage-hero] figure svg').boundingBox());
+    const copy = requiredBox(
+      await page.locator('[data-homepage-hero] h1').locator('..').boundingBox(),
+    );
+    const axisX = await handoffAxisX(page);
+    const actions = await actionBoxes(page);
+
+    expect(lens.x).toBeCloseTo(122, 0);
+    expect(copy.x).toBeCloseTo(20, 0);
+    expect(axisX).toBeGreaterThanOrEqual(376);
+    expect(axisX).toBeLessThanOrEqual(380);
+    for (const action of actions) {
+      expect(axisX - (action.x + action.width)).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test('keeps the dedicated 320px crop within bounds and preserves CTA targets', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto('/en');
+
+    const lens = requiredBox(await page.locator('[data-homepage-hero] figure svg').boundingBox());
+    const axisX = await handoffAxisX(page);
+    const actions = await actionBoxes(page);
+    const documentWidth = await page.evaluate(
+      () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+    );
+    expect(lens.x).toBeGreaterThanOrEqual(52);
+    expect(lens.x + lens.width).toBeLessThanOrEqual(312);
+    expect(documentWidth).toBeLessThanOrEqual(320);
+    for (const action of actions) {
+      expect(action.height).toBeGreaterThanOrEqual(44);
+      expect(axisX - (action.x + action.width)).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test('renders the complete static composition immediately when motion is reduced', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/en');
+
+    const hero = page.locator('[data-homepage-hero]');
+    const headline = page.locator('[data-homepage-hero] h1');
+    const axisX = await handoffAxisX(page);
+    const actions = await actionBoxes(page);
+    const before = await page
+      .locator('[data-homepage-hero] [data-optical-plate]')
+      .evaluateAll((plates) => plates.map((plate) => getComputedStyle(plate).transform));
+
+    await expect(hero).toHaveAttribute('data-homepage-entrance', 'complete');
+    await expect(page.locator('[data-homepage-hero] figure')).toHaveAttribute(
+      'data-signal-lens-entrance',
+      'complete',
+    );
+    await expect(headline).toBeVisible();
+    expect(
+      await headline.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize)),
+    ).toBeGreaterThanOrEqual(36);
+
+    await page.mouse.move(380, 240);
+
+    const after = await page
+      .locator('[data-homepage-hero] [data-optical-plate]')
+      .evaluateAll((plates) => plates.map((plate) => getComputedStyle(plate).transform));
+
+    expect(after).toEqual(before);
+    for (const action of actions) {
+      expect(axisX - (action.x + action.width)).toBeGreaterThanOrEqual(24);
+    }
+  });
+});

@@ -17,6 +17,7 @@
   font-weight: 400;
   letter-spacing: -0.045em;
   line-height: var(--line-height-display);
+  overflow-wrap: anywhere;
 }
 
 .steps {
@@ -48,6 +49,13 @@
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding-inline: 20px;
+  }
 }
 
 @media (min-width: 641px) {

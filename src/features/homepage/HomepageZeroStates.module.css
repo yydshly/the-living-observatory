@@ -44,6 +44,7 @@
   font-weight: 400;
   letter-spacing: -0.04em;
   line-height: var(--line-height-display);
+  overflow-wrap: anywhere;
 }
 
 .body {
@@ -53,4 +54,11 @@
   font-family: var(--font-body);
   line-height: var(--line-height-body);
   white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding-inline: 20px;
+  }
 }
