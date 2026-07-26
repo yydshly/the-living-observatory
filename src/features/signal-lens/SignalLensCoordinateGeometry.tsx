@@ -5,6 +5,34 @@ export const signalLensResearchCoordinates = [
   { id: 'agency', label: 'Agency', d: 'M 611 32 L 700 124 L 948 300' },
 ] as const;
 
+export type SignalLensCoordinateLayout = 'desktop' | 'medium' | 'mobile';
+
+const opticalContract = {
+  desktop: {
+    heroViewBox: '0 0 1440 144',
+    methodViewBox: '0 0 1120 320',
+    heroStarts: [769, 916, 1074, 1220],
+    heroEnds: [160, 446, 732, 1018],
+    methodStarts: [0, 286, 572, 858],
+  },
+  medium: {
+    heroViewBox: '0 0 1024 144',
+    methodViewBox: '0 0 880 320',
+    heroStarts: [499, 640, 793, 934],
+    heroEnds: [72, 298, 524, 750],
+    methodStarts: [0, 226, 452, 678],
+  },
+  mobile: {
+    heroViewBox: '0 0 390 128',
+    methodViewBox: '0 0 350 280',
+    heroStarts: [250, 282, 314, 346],
+    heroEnds: [195, 195, 195, 195],
+    methodStarts: [175, 175, 175, 175],
+  },
+} as const;
+
+export const signalLensOpticalContract = opticalContract;
+
 export function SignalLensRectangularSlit({ location = 'hero' }: { location?: 'hero' | 'method' }) {
   return location === 'method' ? (
     <rect data-signal-lens-transition-slit height="32" width="102" x="509" y="0" />
@@ -21,6 +49,38 @@ export function SignalLensRefractedPaths({ location }: { location: 'hero' | 'met
         : { 'data-signal-lens-transition-path': true })}
       data-signal-lens-coordinate-id={coordinate.id}
       d={coordinate.d}
+      key={coordinate.id}
+    />
+  ));
+}
+
+export function SignalLensHandoffPaths({ layout }: { layout: SignalLensCoordinateLayout }) {
+  const contract = opticalContract[layout];
+
+  return signalLensResearchCoordinates.map((coordinate, index) => (
+    <path
+      data-signal-lens-coordinate-id={coordinate.id}
+      data-signal-lens-handoff-path
+      d={`M ${contract.heroStarts[index]} 0 L ${contract.heroEnds[index]} ${layout === 'mobile' ? 128 : 144}`}
+      key={coordinate.id}
+    />
+  ));
+}
+
+export function SignalLensMethodPaths({ layout }: { layout: SignalLensCoordinateLayout }) {
+  const contract = opticalContract[layout];
+
+  return signalLensResearchCoordinates.map((coordinate, index) => (
+    <path
+      data-signal-lens-coordinate-id={coordinate.id}
+      {...(layout === 'mobile'
+        ? { 'data-signal-lens-mobile-convergence-path': true }
+        : { 'data-signal-lens-transition-path': true })}
+      d={
+        layout === 'mobile'
+          ? `M ${contract.methodStarts[index]} 0 H ${contract.methodStarts[index] + 1} H ${contract.methodStarts[index]}`
+          : `M ${contract.methodStarts[index]} 0 V 300`
+      }
       key={coordinate.id}
     />
   ));

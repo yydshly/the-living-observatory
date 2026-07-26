@@ -38,6 +38,32 @@ const boxesOverlap = (
   );
 };
 
+type PagePoint = { x: number; y: number };
+
+const svgPathEndpoints = async (locator: import('@playwright/test').Locator) =>
+  locator.evaluate((path) => {
+    const svgPath = path as SVGPathElement;
+    const matrix = svgPath.getScreenCTM();
+
+    if (!matrix) {
+      throw new Error('Expected an SVG path screen transform.');
+    }
+
+    const pointAt = (distance: number) => {
+      const point = svgPath.getPointAtLength(distance);
+
+      return {
+        x: point.x * matrix.a + point.y * matrix.c + matrix.e + window.scrollX,
+        y: point.x * matrix.b + point.y * matrix.d + matrix.f + window.scrollY,
+      };
+    };
+
+    return { start: pointAt(0), end: pointAt(svgPath.getTotalLength()) };
+  });
+
+const pointDistance = (first: PagePoint, second: PagePoint) =>
+  Math.hypot(first.x - second.x, first.y - second.y);
+
 test.describe('Signal Lens visual lab', () => {
   test('captures approved visual acceptance states without exposing the lab publicly', async ({
     page,
@@ -631,7 +657,11 @@ test.describe('Signal Lens visual lab', () => {
     await expect(method).toBeInViewport();
     await expect(page.locator('[data-signal-lens-transition-slit]')).toBeVisible();
     await expect(page.locator('[data-signal-lens-coordinate-transition]')).toBeVisible();
-    await expect(page.locator('[data-signal-lens-coordinate-axis]')).toHaveCount(1);
+    await expect(
+      page.locator(
+        '[data-signal-lens-coordinate-layout="desktop"] [data-signal-lens-coordinate-axis]',
+      ),
+    ).toHaveCount(1);
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await readMethod.click();
@@ -688,6 +718,95 @@ test.describe('Signal Lens visual lab', () => {
       'data-signal-lens-layout',
       'columns mobile-axis',
     );
+  });
+
+  test('joins desktop and medium handoff endpoints to the method axes and column origins', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 1024, height: 768 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/visual-lab/signal-lens');
+
+      const layout = viewport.width === 1440 ? 'desktop' : 'medium';
+
+      const axis = await svgPathEndpoints(
+        page.locator(
+          `[data-signal-lens-coordinate-layout="${layout}"] [data-signal-lens-coordinate-axis]`,
+        ),
+      );
+
+      for (const coordinateId of ['presence', 'perception', 'expression', 'agency']) {
+        const handoff = await svgPathEndpoints(
+          page.locator(
+            `[data-signal-lens-coordinate-layout="${layout}"] [data-signal-lens-handoff-path][data-signal-lens-coordinate-id="${coordinateId}"]`,
+          ),
+        );
+        const method = await svgPathEndpoints(
+          page.locator(
+            `[data-signal-lens-coordinate-layout="${layout}"] [data-signal-lens-transition-path][data-signal-lens-coordinate-id="${coordinateId}"]`,
+          ),
+        );
+        const column = requiredBox(
+          await page
+            .locator(`[data-signal-lens-research-coordinate-id="${coordinateId}"]`)
+            .boundingBox(),
+        );
+
+        expect(pointDistance(handoff.end, method.start)).toBeLessThanOrEqual(3);
+        expect(Math.abs(method.end.y - axis.start.y)).toBeLessThanOrEqual(3);
+        expect(Math.abs(method.end.x - column.x)).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  test('keeps visible mobile path identities joined through the observation axis to each row', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const axis = await svgPathEndpoints(
+      page.locator(
+        '[data-signal-lens-coordinate-layout="mobile"] [data-signal-lens-mobile-observation-axis]',
+      ),
+    );
+    let previousRowY = -Infinity;
+
+    for (const coordinateId of ['presence', 'perception', 'expression', 'agency']) {
+      const handoffPath = page.locator(
+        `[data-signal-lens-coordinate-layout="mobile"] [data-signal-lens-handoff-path][data-signal-lens-coordinate-id="${coordinateId}"]`,
+      );
+      const handoff = await svgPathEndpoints(handoffPath);
+      const convergence = await svgPathEndpoints(
+        page.locator(
+          `[data-signal-lens-coordinate-layout="mobile"] [data-signal-lens-mobile-convergence-path][data-signal-lens-coordinate-id="${coordinateId}"]`,
+        ),
+      );
+      const connection = await svgPathEndpoints(
+        page.locator(
+          `[data-signal-lens-coordinate-layout="mobile"] [data-signal-lens-mobile-coordinate-connection][data-signal-lens-coordinate-id="${coordinateId}"]`,
+        ),
+      );
+      const row = requiredBox(
+        await page
+          .locator(`[data-signal-lens-research-coordinate-id="${coordinateId}"]`)
+          .boundingBox(),
+      );
+
+      expect(await handoffPath.evaluate((path) => getComputedStyle(path).opacity)).not.toBe('0');
+      expect(pointDistance(handoff.end, convergence.start)).toBeLessThanOrEqual(3);
+      expect(pointDistance(convergence.end, axis.start)).toBeLessThanOrEqual(3);
+      expect(Math.abs(connection.start.x - axis.end.x)).toBeLessThanOrEqual(3);
+      expect(Math.abs(connection.end.x - row.x)).toBeLessThanOrEqual(3);
+      expect(connection.end.y).toBeGreaterThan(previousRowY);
+      previousRowY = connection.end.y;
+    }
   });
 
   test('is directly accessible but absent from public navigation', async ({ page }) => {

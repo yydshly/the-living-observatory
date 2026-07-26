@@ -1,7 +1,8 @@
 import styles from './ResearchCoordinates.module.css';
 import {
+  SignalLensMethodPaths,
   SignalLensRectangularSlit,
-  SignalLensRefractedPaths,
+  signalLensOpticalContract,
   signalLensResearchCoordinates,
 } from './SignalLensCoordinateGeometry';
 
@@ -14,42 +15,39 @@ export function ResearchCoordinates() {
       id="signal-lens-method"
     >
       <div aria-hidden="true" className={styles.transition}>
-        <svg
-          className={styles.transitionDiagram}
-          data-signal-lens-layout="columns mobile-axis"
-          data-signal-lens-coordinate-transition
-          preserveAspectRatio="none"
-          viewBox="0 0 1120 320"
-        >
-          <SignalLensRectangularSlit location="method" />
-          <path d="M 509 32 H 611" data-signal-lens-transition-slit-edge />
-          <SignalLensRefractedPaths location="method" />
-          <path d="M 72 300 H 1048" data-signal-lens-coordinate-axis />
-          {signalLensResearchCoordinates.map((coordinate, index) => (
-            <path
-              data-signal-lens-coordinate-id={coordinate.id}
-              data-signal-lens-mobile-convergence-path="true"
-              d={
-                [
-                  'M 172 0 H 560 V 104',
-                  'M 424 0 H 560 V 104',
-                  'M 696 0 H 560 V 104',
-                  'M 948 0 H 560 V 104',
-                ][index]
-              }
-              key={`converge-${coordinate.id}`}
-            />
-          ))}
-          <path d="M 559 0 H 561 V 300 H 559" data-signal-lens-mobile-observation-axis />
-          {signalLensResearchCoordinates.map((coordinate, index) => (
-            <path
-              data-signal-lens-coordinate-id={coordinate.id}
-              data-signal-lens-mobile-coordinate-connection="true"
-              d={`M 560 ${112 + index * 42} H ${172 + index * 252}`}
-              key={`mobile-${coordinate.id}`}
-            />
-          ))}
-        </svg>
+        {(['desktop', 'medium', 'mobile'] as const).map((layout) => (
+          <svg
+            className={styles.transitionDiagram}
+            data-signal-lens-coordinate-layout={layout}
+            data-signal-lens-coordinate-transition
+            data-signal-lens-layout="columns mobile-axis"
+            key={layout}
+            preserveAspectRatio="none"
+            viewBox={signalLensOpticalContract[layout].methodViewBox}
+          >
+            <SignalLensRectangularSlit location="method" />
+            <path d="M 509 32 H 611" data-signal-lens-transition-slit-edge />
+            <SignalLensMethodPaths layout={layout} />
+            {layout === 'mobile' ? (
+              <>
+                <path d="M 174 0 H 176 V 84 H 174" data-signal-lens-mobile-observation-axis />
+                {signalLensResearchCoordinates.map((coordinate, index) => (
+                  <path
+                    data-signal-lens-coordinate-id={coordinate.id}
+                    data-signal-lens-mobile-coordinate-connection="true"
+                    d={`M 175 ${84 + index * 40} H 0`}
+                    key={`mobile-${coordinate.id}`}
+                  />
+                ))}
+              </>
+            ) : (
+              <path
+                d={`M 0 300 H ${layout === 'desktop' ? 1120 : 880}`}
+                data-signal-lens-coordinate-axis
+              />
+            )}
+          </svg>
+        ))}
       </div>
 
       <div className={styles.content}>
@@ -63,7 +61,11 @@ export function ResearchCoordinates() {
 
         <ul aria-label="Research coordinates" className={styles.coordinates}>
           {signalLensResearchCoordinates.map((coordinate, index) => (
-            <li data-signal-lens-research-coordinate key={coordinate.id}>
+            <li
+              data-signal-lens-research-coordinate
+              data-signal-lens-research-coordinate-id={coordinate.id}
+              key={coordinate.id}
+            >
               <span aria-hidden="true">0{index + 1}</span>
               {coordinate.label}
             </li>

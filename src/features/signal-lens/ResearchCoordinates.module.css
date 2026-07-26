@@ -31,6 +31,10 @@
   overflow: visible;
 }
 
+.transitionDiagram:not([data-signal-lens-coordinate-layout='desktop']) {
+  display: none;
+}
+
 .transitionDiagram rect {
   fill: #050608;
   stroke: var(--color-text-primary);
@@ -145,6 +149,15 @@
     height: 280px;
   }
 
+  .transitionDiagram[data-signal-lens-coordinate-layout='desktop'],
+  .transitionDiagram[data-signal-lens-coordinate-layout='medium'] {
+    display: none;
+  }
+
+  .transitionDiagram[data-signal-lens-coordinate-layout='mobile'] {
+    display: block;
+  }
+
   .transitionDiagram [data-signal-lens-transition-path],
   .transitionDiagram [data-signal-lens-coordinate-axis] {
     display: none;
@@ -170,5 +183,15 @@
 
   .publicStatus {
     margin-top: 48px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1199px) {
+  .transitionDiagram[data-signal-lens-coordinate-layout='desktop'] {
+    display: none;
+  }
+
+  .transitionDiagram[data-signal-lens-coordinate-layout='medium'] {
+    display: block;
   }
 }

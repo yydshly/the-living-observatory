@@ -24,7 +24,7 @@ describe('Signal Lens research coordinates', () => {
     expect(methodMarkup).toContain('data-signal-lens-transition-slit');
     expect(methodMarkup).toContain('data-signal-lens-transition-slit-edge');
     expect(methodMarkup).toContain('data-signal-lens-coordinate-axis');
-    expect(methodMarkup.match(/data-signal-lens-transition-path="true"/g) ?? []).toHaveLength(4);
+    expect(methodMarkup.match(/data-signal-lens-transition-path="true"/g) ?? []).toHaveLength(8);
     expect(
       methodMarkup.match(/data-signal-lens-mobile-coordinate-connection="true"/g) ?? [],
     ).toHaveLength(4);

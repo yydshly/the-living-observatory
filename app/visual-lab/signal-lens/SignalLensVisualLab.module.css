@@ -3,7 +3,7 @@
 
   position: relative;
   z-index: 1;
-  margin-bottom: -36vh;
+  margin-bottom: 0;
 }
 
 .heroTransition :global([data-signal-lens-hero]) {

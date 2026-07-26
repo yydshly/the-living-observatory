@@ -254,6 +254,10 @@
   overflow: visible;
 }
 
+.opticalHandoffDiagram:not([data-signal-lens-coordinate-layout='desktop']) {
+  display: none;
+}
+
 .opticalHandoffDiagram path {
   fill: none;
   stroke: var(--color-focus);
@@ -322,6 +326,14 @@
 
   .instrumentStage :global(svg) {
     height: 620px;
+  }
+
+  .opticalHandoffDiagram[data-signal-lens-coordinate-layout='desktop'] {
+    display: none;
+  }
+
+  .opticalHandoffDiagram[data-signal-lens-coordinate-layout='medium'] {
+    display: block;
   }
 }
 
@@ -392,8 +404,12 @@
     height: 128px;
   }
 
-  .opticalHandoffDiagram [data-signal-lens-handoff-path] {
-    opacity: 0;
+  .opticalHandoffDiagram[data-signal-lens-coordinate-layout='medium'] {
+    display: none;
+  }
+
+  .opticalHandoffDiagram[data-signal-lens-coordinate-layout='mobile'] {
+    display: block;
   }
 
   .eyebrow {

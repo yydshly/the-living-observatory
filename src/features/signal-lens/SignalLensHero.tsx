@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 import { SignalLensInstrument } from './SignalLensInstrument';
-import { signalLensResearchCoordinates } from './SignalLensCoordinateGeometry';
+import { SignalLensHandoffPaths, signalLensOpticalContract } from './SignalLensCoordinateGeometry';
 import styles from './SignalLensHero.module.css';
 import { startSignalLensEntrance, type SignalLensEntrancePhase } from './signalLensEntrance';
 
@@ -194,28 +194,18 @@ export function SignalLensHero() {
         <SignalLensInstrument composition="hero" phase={entrancePhase} />
       </div>
       <div aria-hidden="true" className={styles.opticalHandoff} data-signal-lens-optical-handoff>
-        <svg
-          className={styles.opticalHandoffDiagram}
-          preserveAspectRatio="none"
-          viewBox="0 0 1440 144"
-        >
-          <path data-signal-lens-transition-slit-edge d="M 668 20 H 772" />
-          {signalLensResearchCoordinates.map((coordinate, index) => (
-            <path
-              data-signal-lens-coordinate-id={coordinate.id}
-              data-signal-lens-handoff-path
-              d={
-                [
-                  'M 769 0 L 172 144',
-                  'M 916 0 L 424 144',
-                  'M 1074 0 L 696 144',
-                  'M 1220 0 L 948 144',
-                ][index]
-              }
-              key={coordinate.id}
-            />
-          ))}
-        </svg>
+        {(['desktop', 'medium', 'mobile'] as const).map((layout) => (
+          <svg
+            className={styles.opticalHandoffDiagram}
+            data-signal-lens-coordinate-layout={layout}
+            key={layout}
+            preserveAspectRatio="none"
+            viewBox={signalLensOpticalContract[layout].heroViewBox}
+          >
+            <path data-signal-lens-transition-slit-edge d="M 668 20 H 772" />
+            <SignalLensHandoffPaths layout={layout} />
+          </svg>
+        ))}
       </div>
       <div id="signal-lens-copy">
         <SignalLensHeroCopy locale={locale} onPrimaryProximityChange={setIsPrimaryNear} />
