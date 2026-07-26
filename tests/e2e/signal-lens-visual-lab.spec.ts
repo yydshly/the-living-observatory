@@ -1031,6 +1031,7 @@ test.describe('Signal Lens visual lab', () => {
             (label) => getComputedStyle(label).display,
           ),
           readouts: computed('[data-instrument-part="near-ticks"]').display,
+          slitCalibration: computed('[class*="slitCalibration"]').display,
           coordinateReadings: (() => {
             const style = computed('[data-instrument-part="coordinate-labels"]');
 
@@ -1072,6 +1073,7 @@ test.describe('Signal Lens visual lab', () => {
       expect(metrics.labels).toEqual(expect.arrayContaining(['none']));
       expect(metrics.labels.every((display) => display === 'none')).toBe(true);
       expect(metrics.readouts).toBe('none');
+      expect(metrics.slitCalibration).toBe('none');
       expect(metrics.coordinateReadings).toEqual({
         clipPath: expect.stringContaining('inset'),
         height: '1px',

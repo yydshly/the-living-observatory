@@ -263,6 +263,7 @@
   .yoke text,
   .plates text,
   .signalSlit text,
+  .slitCalibration,
   .readouts {
     display: none;
   }
