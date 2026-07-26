@@ -107,6 +107,19 @@ describe('verifyHomepageExport', () => {
     );
   });
 
+  it.each(['/visual-lab?source=internal', '/visual-lab#internal'])(
+    'rejects a Visual Lab sitemap URL with a query or hash boundary: %s',
+    async (visualLabUrl) => {
+      const outputDirectory = await createExportFixture({
+        sitemap: `<urlset><url><loc>${visualLabUrl}</loc></url></urlset>`,
+      });
+
+      expect(verifyHomepageExport({ outputDirectory }).errors).toContain(
+        'Sitemap contains a forbidden Visual Lab URL.',
+      );
+    },
+  );
+
   it.each(['noindex', 'nofollow'])('rejects Visual Lab HTML without %s', async (directive) => {
     const outputDirectory = await createExportFixture({
       visualLabHtml: `<meta name="robots" content="${directive === 'noindex' ? 'nofollow' : 'noindex'}">`,

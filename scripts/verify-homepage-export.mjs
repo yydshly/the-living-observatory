@@ -82,7 +82,7 @@ export function verifyHomepageExport({ outputDirectory }) {
     errors.push('Missing sitemap export output.');
   } else {
     const sitemapLocations = findSitemapLocations(sitemap);
-    if (sitemapLocations.some((location) => /(?:^|\/)visual-lab(?:\/|$)/i.test(location))) {
+    if (sitemapLocations.some((location) => /(?:^|\/)visual-lab(?:\/|[?#]|$)/i.test(location))) {
       errors.push('Sitemap contains a forbidden Visual Lab URL.');
     }
     for (const location of sitemapLocations) {
