@@ -19,6 +19,7 @@ export function SignalLensRefractedPaths({ location }: { location: 'hero' | 'met
       {...(location === 'hero'
         ? { 'data-coordinate-path': true, 'aria-label': coordinate.label }
         : { 'data-signal-lens-transition-path': true })}
+      data-signal-lens-coordinate-id={coordinate.id}
       d={coordinate.d}
       key={coordinate.id}
     />

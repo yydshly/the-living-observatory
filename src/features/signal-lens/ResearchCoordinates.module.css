@@ -18,8 +18,8 @@
 .transition {
   position: relative;
   width: min(100%, 1120px);
-  height: 36vh;
-  min-height: 220px;
+  height: 144px;
+  min-height: 0;
   margin: 0 auto;
   opacity: 0.88;
 }
@@ -49,6 +49,12 @@
   stroke: var(--color-instrument-line);
   stroke-dasharray: none;
   stroke-width: 1;
+}
+
+.transitionDiagram [data-signal-lens-mobile-convergence-path],
+.transitionDiagram [data-signal-lens-mobile-observation-axis],
+.transitionDiagram [data-signal-lens-mobile-coordinate-connection] {
+  display: none;
 }
 
 .content {
@@ -136,12 +142,29 @@
   }
 
   .transition {
-    min-height: 156px;
+    height: 280px;
+  }
+
+  .transitionDiagram [data-signal-lens-transition-path],
+  .transitionDiagram [data-signal-lens-coordinate-axis] {
+    display: none;
+  }
+
+  .transitionDiagram [data-signal-lens-mobile-convergence-path],
+  .transitionDiagram [data-signal-lens-mobile-observation-axis],
+  .transitionDiagram [data-signal-lens-mobile-coordinate-connection] {
+    display: block;
+  }
+
+  .transitionDiagram [data-signal-lens-mobile-observation-axis] {
+    stroke: var(--color-text-primary);
+    stroke-dasharray: none;
+    stroke-width: 2;
   }
 
   .coordinates {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: 1fr;
+    gap: 16px;
     margin-top: 48px;
   }
 

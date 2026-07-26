@@ -237,6 +237,34 @@
   transition: transform var(--duration-micro) var(--ease-observe);
 }
 
+.opticalHandoff {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 144px;
+  pointer-events: none;
+}
+
+.opticalHandoffDiagram {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.opticalHandoffDiagram path {
+  fill: none;
+  stroke: var(--color-focus);
+  stroke-width: 1.5;
+}
+
+.opticalHandoffDiagram [data-signal-lens-transition-slit-edge] {
+  stroke: var(--color-text-primary);
+  stroke-width: 2;
+}
+
 .hero[data-signal-lens-entrance='calibration'][data-signal-lens-primary-proximity='true']
   .instrumentStage
   :global([data-instrument-part='rectangular-slit']),
@@ -358,6 +386,14 @@
     top: 346px;
     left: 20px;
     width: calc(100% - 40px);
+  }
+
+  .opticalHandoff {
+    height: 128px;
+  }
+
+  .opticalHandoffDiagram [data-signal-lens-handoff-path] {
+    opacity: 0;
   }
 
   .eyebrow {

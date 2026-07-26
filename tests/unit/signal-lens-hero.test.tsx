@@ -48,4 +48,11 @@ describe('Signal Lens hero', () => {
     expect(markup).toContain('>中文<');
     expect(markup).toContain('data-signal-lens-instrument');
   });
+
+  it('renders a compact optical handoff band instead of leaving a black buffer below the lens', () => {
+    const markup = renderToStaticMarkup(<SignalLensHero />);
+
+    expect(markup).toContain('data-signal-lens-optical-handoff');
+    expect(markup).toContain('data-signal-lens-transition-slit-edge');
+  });
 });

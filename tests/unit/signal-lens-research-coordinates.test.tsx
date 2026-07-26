@@ -22,8 +22,17 @@ describe('Signal Lens research coordinates', () => {
       4,
     );
     expect(methodMarkup).toContain('data-signal-lens-transition-slit');
+    expect(methodMarkup).toContain('data-signal-lens-transition-slit-edge');
     expect(methodMarkup).toContain('data-signal-lens-coordinate-axis');
     expect(methodMarkup.match(/data-signal-lens-transition-path="true"/g) ?? []).toHaveLength(4);
+    expect(
+      methodMarkup.match(/data-signal-lens-mobile-coordinate-connection="true"/g) ?? [],
+    ).toHaveLength(4);
+    expect(methodMarkup).toContain('data-signal-lens-mobile-observation-axis');
+
+    for (const coordinateId of ['presence', 'perception', 'expression', 'agency']) {
+      expect(methodMarkup).toContain(`data-signal-lens-coordinate-id="${coordinateId}"`);
+    }
   });
 
   it('states the approved method, exact coordinates, and exact zero-public-observation status', () => {

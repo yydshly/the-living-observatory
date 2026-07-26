@@ -638,6 +638,58 @@ test.describe('Signal Lens visual lab', () => {
     await expect(page).toHaveURL(/#signal-lens-method$/);
   });
 
+  test('continues the four lens outputs through a measured optical handoff band', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const handoff = page.locator('[data-signal-lens-optical-handoff]');
+    const slitEdge = handoff.locator('[data-signal-lens-transition-slit-edge]');
+    const handoffBox = requiredBox(await handoff.boundingBox());
+    const slitEdgeBox = requiredBox(await slitEdge.boundingBox());
+
+    expect(
+      handoffBox.height,
+      `Measured optical transition band: ${handoffBox.height}px`,
+    ).toBeGreaterThanOrEqual(120);
+    expect(
+      handoffBox.height,
+      `Measured optical transition band: ${handoffBox.height}px`,
+    ).toBeLessThanOrEqual(160);
+    expect(slitEdgeBox.y).toBeGreaterThanOrEqual(handoffBox.y);
+    expect(slitEdgeBox.y + slitEdgeBox.height).toBeLessThanOrEqual(
+      handoffBox.y + handoffBox.height,
+    );
+
+    for (const coordinateId of ['presence', 'perception', 'expression', 'agency']) {
+      await expect(
+        page.locator(`[data-coordinate-path][data-signal-lens-coordinate-id="${coordinateId}"]`),
+      ).toHaveCount(1);
+      await expect(
+        page.locator(
+          `[data-signal-lens-transition-path][data-signal-lens-coordinate-id="${coordinateId}"]`,
+        ),
+      ).toHaveCount(1);
+    }
+  });
+
+  test('converges the shared lens outputs into one mobile observation axis before connecting coordinates', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/visual-lab/signal-lens');
+
+    await expect(page.locator('[data-signal-lens-mobile-observation-axis]')).toBeVisible();
+    await expect(page.locator('[data-signal-lens-mobile-coordinate-connection]')).toHaveCount(4);
+    await expect(page.locator('[data-signal-lens-coordinate-transition]')).toHaveAttribute(
+      'data-signal-lens-layout',
+      'columns mobile-axis',
+    );
+  });
+
   test('is directly accessible but absent from public navigation', async ({ page }) => {
     const response = await page.goto('/visual-lab/signal-lens');
 
