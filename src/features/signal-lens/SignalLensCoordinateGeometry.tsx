@@ -13,6 +13,7 @@ const opticalContract = {
     methodViewBox: '0 0 1120 320',
     heroStarts: [769, 916, 1074, 1220],
     heroEnds: [160, 446, 732, 1018],
+    heroStartY: -17,
     methodStarts: [0, 286, 572, 858],
   },
   medium: {
@@ -20,14 +21,16 @@ const opticalContract = {
     methodViewBox: '0 0 880 320',
     heroStarts: [499, 640, 793, 934],
     heroEnds: [72, 298, 524, 750],
+    heroStartY: -13,
     methodStarts: [0, 226, 452, 678],
   },
   mobile: {
     heroViewBox: '0 0 390 128',
     methodViewBox: '0 0 350 280',
-    heroStarts: [250, 282, 314, 346],
-    heroEnds: [195, 195, 195, 195],
-    methodStarts: [175, 175, 175, 175],
+    heroStarts: [141.35, 217.49, 299.72, 375.86],
+    heroEnds: [368, 368, 368, 368],
+    heroStartY: -357.44,
+    methodStarts: [348, 348, 348, 348],
   },
 } as const;
 
@@ -61,7 +64,11 @@ export function SignalLensHandoffPaths({ layout }: { layout: SignalLensCoordinat
     <path
       data-signal-lens-coordinate-id={coordinate.id}
       data-signal-lens-handoff-path
-      d={`M ${contract.heroStarts[index]} 0 L ${contract.heroEnds[index]} ${layout === 'mobile' ? 128 : 144}`}
+      d={
+        layout === 'mobile'
+          ? `M ${contract.heroStarts[index]} ${contract.heroStartY} H ${contract.heroEnds[index]} V 128`
+          : `M ${contract.heroStarts[index]} ${contract.heroStartY} L ${contract.heroEnds[index]} 144`
+      }
       key={coordinate.id}
     />
   ));
@@ -78,7 +85,7 @@ export function SignalLensMethodPaths({ layout }: { layout: SignalLensCoordinate
         : { 'data-signal-lens-transition-path': true })}
       d={
         layout === 'mobile'
-          ? `M ${contract.methodStarts[index]} 0 H ${contract.methodStarts[index] + 1} H ${contract.methodStarts[index]}`
+          ? `M ${contract.methodStarts[index]} 0 H ${contract.methodStarts[index] - 1} H ${contract.methodStarts[index]}`
           : `M ${contract.methodStarts[index]} 0 V 300`
       }
       key={coordinate.id}

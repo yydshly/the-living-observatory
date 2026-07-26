@@ -44,9 +44,9 @@
 
 .transitionDiagram path {
   fill: none;
-  stroke: var(--color-focus);
-  stroke-dasharray: 7 11;
-  stroke-width: 2;
+  stroke: var(--color-instrument-line);
+  stroke-dasharray: none;
+  stroke-width: 1;
 }
 
 .transitionDiagram [data-signal-lens-coordinate-axis] {
@@ -172,7 +172,7 @@
   .transitionDiagram [data-signal-lens-mobile-observation-axis] {
     stroke: var(--color-text-primary);
     stroke-dasharray: none;
-    stroke-width: 2;
+    stroke-width: 1;
   }
 
   .coordinates {

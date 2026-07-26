@@ -260,8 +260,8 @@
 
 .opticalHandoffDiagram path {
   fill: none;
-  stroke: var(--color-focus);
-  stroke-width: 1.5;
+  stroke: var(--color-instrument-line);
+  stroke-width: 1;
 }
 
 .opticalHandoffDiagram [data-signal-lens-transition-slit-edge] {
@@ -412,6 +412,11 @@
 
   .opticalHandoffDiagram[data-signal-lens-coordinate-layout='mobile'] {
     display: block;
+  }
+
+  .opticalHandoffDiagram [data-signal-lens-handoff-path] {
+    stroke-linecap: square;
+    stroke-linejoin: bevel;
   }
 
   .eyebrow {

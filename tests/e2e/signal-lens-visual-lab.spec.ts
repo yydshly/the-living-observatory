@@ -818,6 +818,93 @@ test.describe('Signal Lens visual lab', () => {
     ).toHaveCount(4);
   });
 
+  test('joins every rendered lens output directly into its visible handoff at each composition', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    for (const viewport of [
+      { width: 1440, height: 900, layout: 'desktop' },
+      { width: 1024, height: 768, layout: 'medium' },
+      { width: 390, height: 844, layout: 'mobile' },
+    ] as const) {
+      await page.setViewportSize(viewport);
+      await page.goto('/visual-lab/signal-lens');
+
+      for (const coordinateId of ['presence', 'perception', 'expression', 'agency']) {
+        const output = await svgPathEndpoints(
+          page.locator(`[data-coordinate-path][data-signal-lens-coordinate-id="${coordinateId}"]`),
+        );
+        const handoff = await svgPathEndpoints(
+          page.locator(
+            `[data-signal-lens-coordinate-layout="${viewport.layout}"] [data-signal-lens-handoff-path][data-signal-lens-coordinate-id="${coordinateId}"]`,
+          ),
+        );
+
+        expect(
+          pointDistance(output.end, handoff.start),
+          `${viewport.layout} ${coordinateId} output-to-handoff distance`,
+        ).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  test('keeps stable and reduced continuity material solid and free of focus yellow', async ({
+    page,
+  }) => {
+    for (const reducedMotion of [false, true]) {
+      if (reducedMotion) {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+      } else {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.clock.install({ time: new Date('2026-07-25T00:00:00Z') });
+      }
+
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/visual-lab/signal-lens');
+      if (!reducedMotion) {
+        await page.clock.fastForward(12_000);
+      }
+
+      const continuityStyles = await page
+        .locator(
+          '[data-signal-lens-coordinate-layout="desktop"] [data-signal-lens-handoff-path], [data-signal-lens-coordinate-layout="desktop"] [data-signal-lens-transition-path]',
+        )
+        .evaluateAll((paths) =>
+          paths.map((path) => {
+            const style = getComputedStyle(path);
+
+            return { dasharray: style.strokeDasharray, stroke: style.stroke };
+          }),
+        );
+
+      expect(continuityStyles).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ dasharray: 'none', stroke: 'rgb(125, 145, 156)' }),
+        ]),
+      );
+      expect(continuityStyles.every(({ dasharray }) => dasharray === 'none')).toBe(true);
+      expect(continuityStyles.every(({ stroke }) => stroke !== 'rgb(247, 216, 106)')).toBe(true);
+    }
+  });
+
+  test('keeps the hero paint joined to the method transition after a native first scroll', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/visual-lab/signal-lens');
+    await page.evaluate(() => window.scrollTo(0, 640));
+
+    const hero = requiredBox(await page.locator('[data-signal-lens-hero]').boundingBox());
+    const transition = requiredBox(
+      await page.locator('[data-signal-lens-coordinate-transition]').first().boundingBox(),
+    );
+
+    expect(hero.height).toBeGreaterThanOrEqual(900);
+    expect(Math.abs(hero.y + hero.height - transition.y)).toBeLessThanOrEqual(1);
+  });
+
   test('converges the shared lens outputs into one mobile observation axis before connecting coordinates', async ({
     page,
   }) => {

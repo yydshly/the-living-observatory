@@ -1,25 +1,5 @@
 .heroTransition {
-  --signal-lens-compression-travel: 64vh;
-
   position: relative;
   z-index: 1;
   margin-bottom: 0;
-}
-
-.heroTransition :global([data-signal-lens-hero]) {
-  transform-origin: center;
-}
-
-@supports (animation-timeline: scroll()) {
-  .heroTransition :global([data-signal-lens-hero]) {
-    animation: signal-lens-hero-compress linear both;
-    animation-range: 0 var(--signal-lens-compression-travel);
-    animation-timeline: scroll(root block);
-  }
-}
-
-@keyframes signal-lens-hero-compress {
-  to {
-    transform: scaleY(0.36);
-  }
 }
