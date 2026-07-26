@@ -71,8 +71,8 @@
 }
 
 .transitionDiagram [data-signal-lens-mobile-convergence-path],
-.transitionDiagram [data-signal-lens-mobile-observation-axis],
-.transitionDiagram [data-signal-lens-mobile-coordinate-connection] {
+.mobileObservationAxis,
+.mobileCoordinateConnector {
   display: none;
 }
 
@@ -115,6 +115,7 @@
 }
 
 .coordinates li {
+  position: relative;
   min-width: 0;
   padding-top: var(--space-3);
   border-top: var(--border-width-hairline) solid var(--border-strong);
@@ -156,6 +157,10 @@
 }
 
 @media (max-width: 640px) {
+  .section {
+    --homepage-mobile-axis-inset: 3.077vw;
+  }
+
   .handoff {
     height: 136px;
   }
@@ -189,14 +194,20 @@
   }
 
   .transitionDiagram [data-signal-lens-mobile-convergence-path],
-  .transitionDiagram [data-signal-lens-mobile-observation-axis],
-  .transitionDiagram [data-signal-lens-mobile-coordinate-connection] {
+  .mobileObservationAxis,
+  .mobileCoordinateConnector {
     display: block;
   }
 
-  .transitionDiagram [data-signal-lens-mobile-observation-axis] {
+  .mobileObservationAxis {
+    position: absolute;
+    top: 0;
+    right: var(--homepage-mobile-axis-inset);
+    bottom: 0;
+    z-index: 0;
+    width: 1px;
     opacity: 0.86;
-    stroke: var(--color-text-primary);
+    background: var(--color-text-primary);
   }
 
   .content {
@@ -207,5 +218,20 @@
     grid-template-columns: 1fr;
     gap: var(--space-4);
     margin-top: 112px;
+    margin-right: calc(var(--homepage-mobile-axis-inset) - 20px);
+  }
+
+  .coordinates li {
+    padding-right: 8px;
+    border-top: 0;
+  }
+
+  .mobileCoordinateConnector {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 0;
+    border-top: var(--border-width-hairline) solid var(--border-strong);
   }
 }

@@ -2,7 +2,6 @@ import type { ReactElement } from 'react';
 
 import {
   signalLensOpticalContract,
-  signalLensResearchCoordinates,
   SignalLensMethodPaths,
   SignalLensRectangularSlit,
 } from '../signal-lens/SignalLensCoordinateGeometry';
@@ -36,22 +35,14 @@ export function HomepageResearchCoordinates({
             <SignalLensRectangularSlit location="method" />
             <path d="M 509 32 H 611" data-signal-lens-transition-slit-edge />
             <SignalLensMethodPaths layout={layout} />
-            {layout === 'mobile' ? (
-              <>
-                <path d="M 377 0 H 379 V 84 H 378" data-signal-lens-mobile-observation-axis />
-                {signalLensResearchCoordinates.map((coordinate, index) => (
-                  <path
-                    data-signal-lens-coordinate-id={coordinate.id}
-                    data-signal-lens-mobile-coordinate-connection
-                    d={`M 378 ${84 + index * 40} H 20`}
-                    key={coordinate.id}
-                  />
-                ))}
-              </>
-            ) : null}
           </svg>
         ))}
       </div>
+      <span
+        aria-hidden="true"
+        className={styles.mobileObservationAxis}
+        data-signal-lens-mobile-observation-axis
+      />
 
       <div className={styles.content}>
         <header className={styles.proposition}>
@@ -66,6 +57,12 @@ export function HomepageResearchCoordinates({
               data-signal-lens-coordinate-id={coordinate.id}
               key={coordinate.id}
             >
+              <span
+                aria-hidden="true"
+                className={styles.mobileCoordinateConnector}
+                data-homepage-mobile-coordinate-connector
+                data-signal-lens-coordinate-id={coordinate.id}
+              />
               <span aria-hidden="true">{coordinate.index}</span>
               <h3>{coordinate.label}</h3>
               <p>{coordinate.description}</p>

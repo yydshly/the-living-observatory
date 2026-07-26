@@ -34,4 +34,28 @@ describe('Homepage research coordinates', () => {
     }
     expect(markup).not.toContain('INTERNAL_PENDING_CONTENT_SENTINEL');
   });
+
+  it('anchors every mobile connector to its matching stacked coordinate row', () => {
+    const content = getHomepageContent('en');
+    const markup = renderToStaticMarkup(
+      <HomepageResearchCoordinates
+        coordinates={content.coordinates}
+        proposition={content.proposition}
+      />,
+    );
+
+    expect(markup).toContain('data-signal-lens-mobile-observation-axis');
+
+    for (const coordinate of content.coordinates) {
+      const rowStart = markup.indexOf(
+        `data-homepage-coordinate="true" data-signal-lens-coordinate-id="${coordinate.id}"`,
+      );
+      const nextRowStart = markup.indexOf('data-homepage-coordinate="true"', rowStart + 1);
+      const rowMarkup = markup.slice(rowStart, nextRowStart === -1 ? undefined : nextRowStart);
+
+      expect(rowStart).toBeGreaterThanOrEqual(0);
+      expect(rowMarkup).toContain('data-homepage-mobile-coordinate-connector');
+      expect(rowMarkup).toContain(`data-signal-lens-coordinate-id="${coordinate.id}"`);
+    }
+  });
 });
