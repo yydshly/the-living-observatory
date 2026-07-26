@@ -73,6 +73,17 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
                 </li>
               ))}
             </ul>
+            <ul aria-label={labels.languageNavigation} data-testid="homepage-mobile-locale-links">
+              {(['en', 'zh'] as const).map((option) => (
+                <li key={option}>
+                  <FocusRing>
+                    <a aria-current={locale === option ? 'page' : undefined} href={`/${option}`}>
+                      {option === 'en' ? 'EN' : '中文'}
+                    </a>
+                  </FocusRing>
+                </li>
+              ))}
+            </ul>
           </nav>
         </details>
       </header>
