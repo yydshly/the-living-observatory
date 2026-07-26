@@ -72,11 +72,83 @@ test.describe('Homepage browser acceptance', () => {
     const noScriptPage = await noScript.newPage();
     try {
       await noScriptPage.emulateMedia({ reducedMotion: 'reduce' });
-      await noScriptPage.goto('/en', { waitUntil: 'domcontentloaded', timeout: 2_400 });
-      await expect(noScriptPage.locator('[data-homepage-hero] h1')).toBeVisible();
-      await expect(noScriptPage.locator('[data-homepage-hero] a[href="#method"]')).toBeVisible();
+      for (const path of ['/en', '/zh']) {
+        await noScriptPage.goto(path, { waitUntil: 'domcontentloaded', timeout: 2_400 });
+        await expect(noScriptPage.locator('[data-homepage-hero] h1')).toBeVisible();
+        await expect(noScriptPage.locator('[data-homepage-hero] a[href="#method"]')).toBeVisible();
+        await expect(
+          noScriptPage.locator('[data-homepage-hero] a[href="#observer"]'),
+        ).toBeVisible();
+      }
     } finally {
       await noScript.close();
+    }
+  });
+
+  test('keeps the headline and both public actions visible at initial and stable states', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install({ time: clockStart });
+
+    for (const path of ['/en', '/zh']) {
+      await page.goto(path);
+      const headline = page.locator('[data-homepage-hero] h1');
+      const actions = page.locator('[data-homepage-hero] a[href^="#"]');
+
+      await expect(headline).toBeVisible();
+      await expect(actions).toHaveCount(2);
+      for (const action of await actions.all()) {
+        await expect(action).toBeVisible();
+      }
+
+      await page.clock.fastForward(2_400);
+
+      await expect(headline).toBeVisible();
+      for (const action of await actions.all()) {
+        await expect(action).toBeVisible();
+      }
+    }
+  });
+
+  test('preserves only approved public hashes in desktop and mobile locale links', async ({
+    page,
+  }) => {
+    for (const [viewport, useMobileMenu] of [
+      [{ width: 1440, height: 900 }, false],
+      [{ width: 390, height: 844 }, true],
+    ] as const) {
+      await page.setViewportSize(viewport);
+      await page.goto('/en');
+      await page.locator('[data-homepage-hero] a[href="#method"]').click();
+      await expect(page).toHaveURL(/\/en#method$/);
+
+      const header = page.locator('header');
+      if (useMobileMenu) {
+        await header.locator('details summary').click();
+      }
+
+      const link = useMobileMenu
+        ? header.locator(
+            'details [data-testid="homepage-mobile-locale-links"] a[href="/zh#method"]',
+          )
+        : header.locator('[data-homepage-header-control][href="/zh#method"]:visible');
+      await expect(link).toBeVisible();
+      await link.click();
+      await expect(page).toHaveURL(/\/zh#method$/);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const hash of ['#unknown', '#method?unsafe']) {
+      await page.goto(`/en${hash}`);
+      const header = page.locator('header');
+      const menu = header.locator('details');
+      if (!(await menu.evaluate((element) => element.open))) {
+        await menu.locator('summary').click();
+      }
+      await expect(
+        header.locator('details [data-testid="homepage-mobile-locale-links"] a[href="/zh"]'),
+      ).toBeVisible();
     }
   });
 

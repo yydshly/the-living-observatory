@@ -1,4 +1,6 @@
-import type { ReactElement } from 'react';
+'use client';
+
+import { useEffect, useState, type ReactElement } from 'react';
 
 import { FocusRing } from '../../components/ui/FocusRing';
 import { SkipLinks } from '../../components/ui/SkipLinks';
@@ -10,7 +12,31 @@ type HomepageHeaderProps = {
   navigation: HomepageContent['navigation'];
 };
 
+const publicHomepageHashes = new Set([
+  '#main-content',
+  '#method',
+  '#status',
+  '#field-notes',
+  '#observer',
+  '#contact',
+]);
+
+export function getHomepageLocaleHref(locale: HomepageLocale, hash?: string): string {
+  return publicHomepageHashes.has(hash ?? '') ? `/${locale}${hash}` : `/${locale}`;
+}
+
 export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): ReactElement {
+  const [currentHash, setCurrentHash] = useState<string>();
+
+  useEffect(() => {
+    const syncCurrentHash = () => setCurrentHash(window.location.hash);
+
+    syncCurrentHash();
+    window.addEventListener('hashchange', syncCurrentHash);
+
+    return () => window.removeEventListener('hashchange', syncCurrentHash);
+  }, []);
+
   const labels =
     locale === 'en'
       ? {
@@ -33,8 +59,18 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
       <SkipLinks links={[{ href: '#main-content', label: labels.skip }]} />
       <header className={styles.header} lang={locale === 'zh' ? 'zh-CN' : 'en'}>
         <FocusRing>
-          <a aria-label="THE LIVING OBSERVATORY" className={styles.wordmark} href={`/${locale}`}>
-            THE LIVING OBSERVATORY
+          <a
+            aria-label="THE LIVING OBSERVATORY"
+            className={styles.wordmark}
+            data-homepage-header-control
+            href={`/${locale}`}
+          >
+            <span className={styles.wordmarkFull} data-homepage-wordmark-full>
+              THE LIVING OBSERVATORY
+            </span>
+            <span className={styles.wordmarkCompact} data-homepage-wordmark-compact>
+              LIVING
+            </span>
           </a>
         </FocusRing>
         <nav aria-label={labels.primaryNavigation} className={styles.primaryNavigation}>
@@ -42,7 +78,9 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
             {navigation.map((item) => (
               <li key={item.href}>
                 <FocusRing>
-                  <a href={item.href}>{item.label}</a>
+                  <a data-homepage-header-control href={item.href}>
+                    {item.label}
+                  </a>
                 </FocusRing>
               </li>
             ))}
@@ -53,7 +91,11 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
             {(['en', 'zh'] as const).map((option) => (
               <li key={option}>
                 <FocusRing>
-                  <a aria-current={locale === option ? 'page' : undefined} href={`/${option}`}>
+                  <a
+                    aria-current={locale === option ? 'page' : undefined}
+                    data-homepage-header-control
+                    href={getHomepageLocaleHref(option, currentHash)}
+                  >
                     {option === 'en' ? 'EN' : '中文'}
                   </a>
                 </FocusRing>
@@ -62,13 +104,17 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
           </ul>
         </nav>
         <details className={styles.mobileMenu}>
-          <summary aria-label={labels.menuAriaLabel}>{labels.menu}</summary>
+          <summary aria-label={labels.menuAriaLabel} data-homepage-header-control>
+            {labels.menu}
+          </summary>
           <nav aria-label={labels.primaryNavigation}>
             <ul>
               {navigation.map((item) => (
                 <li key={item.href}>
                   <FocusRing>
-                    <a href={item.href}>{item.label}</a>
+                    <a data-homepage-header-control href={item.href}>
+                      {item.label}
+                    </a>
                   </FocusRing>
                 </li>
               ))}
@@ -77,7 +123,11 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
               {(['en', 'zh'] as const).map((option) => (
                 <li key={option}>
                   <FocusRing>
-                    <a aria-current={locale === option ? 'page' : undefined} href={`/${option}`}>
+                    <a
+                      aria-current={locale === option ? 'page' : undefined}
+                      data-homepage-header-control
+                      href={getHomepageLocaleHref(option, currentHash)}
+                    >
                       {option === 'en' ? 'EN' : '中文'}
                     </a>
                   </FocusRing>

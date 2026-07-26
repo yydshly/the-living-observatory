@@ -36,6 +36,20 @@ const actionBoxes = async (page: import('@playwright/test').Page) =>
     ),
   );
 
+const headerControlBoxes = async (page: import('@playwright/test').Page) =>
+  page.locator('header [data-homepage-header-control]:visible').evaluateAll((controls) =>
+    controls.map((control) => {
+      const box = control.getBoundingClientRect();
+
+      return {
+        bottom: box.bottom,
+        height: box.height,
+        right: box.right,
+        width: box.width,
+      };
+    }),
+  );
+
 test.describe('Homepage responsive geometry', () => {
   test('renders a complete reduced-motion Lens frame before JavaScript can hydrate', async ({
     browser,
@@ -146,10 +160,42 @@ test.describe('Homepage responsive geometry', () => {
     );
     expect(lens.x).toBeGreaterThanOrEqual(52);
     expect(lens.x + lens.width).toBeLessThanOrEqual(312);
+    expect(axisX).toBeGreaterThanOrEqual(310);
+    expect(axisX).toBeLessThanOrEqual(312);
     expect(documentWidth).toBeLessThanOrEqual(320);
     for (const action of actions) {
       expect(action.height).toBeGreaterThanOrEqual(44);
+      expect(action.x + action.width).toBeLessThanOrEqual(284);
       expect(axisX - (action.x + action.width)).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test('keeps every mobile header control in bounds with 44px touch targets at 320px and 390px', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/en');
+      await expect(page.locator('[data-homepage-wordmark-compact]')).toBeVisible();
+      await expect(page.locator('[data-homepage-wordmark-full]')).toBeHidden();
+
+      for (const control of await headerControlBoxes(page)) {
+        expect(control.width).toBeGreaterThanOrEqual(44);
+        expect(control.height).toBeGreaterThanOrEqual(44);
+        expect(control.right).toBeLessThanOrEqual(width);
+        expect(control.bottom).toBeLessThanOrEqual(64);
+      }
+
+      const menu = page.locator('header details');
+      await menu.locator('summary').click();
+      await expect(menu).toHaveAttribute('open', '');
+      for (const control of await headerControlBoxes(page)) {
+        expect(control.width).toBeGreaterThanOrEqual(44);
+        expect(control.height).toBeGreaterThanOrEqual(44);
+        expect(control.right).toBeLessThanOrEqual(width);
+      }
     }
   });
 

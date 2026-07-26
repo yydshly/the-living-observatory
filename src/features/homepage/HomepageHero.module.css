@@ -15,11 +15,19 @@
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--touch-target-min);
   min-height: var(--touch-target-min);
   color: inherit;
   line-height: var(--touch-target-min);
   text-decoration: none;
   white-space: nowrap;
+}
+
+.wordmarkCompact {
+  display: none;
 }
 
 .primaryNavigation {
@@ -42,6 +50,8 @@
 .mobileMenu summary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-inline-size: var(--touch-target-min);
   min-height: var(--touch-target-min);
   padding-inline: var(--space-2);
   color: var(--color-text-secondary);
@@ -304,13 +314,16 @@
   }
 
   .wordmark {
-    max-width: min(14rem, calc(100vw - 10.5rem));
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex: 0 0 auto;
+    min-inline-size: 56px;
   }
 
-  .localeNavigation a {
-    padding-inline: var(--space-1);
+  .wordmarkFull {
+    display: none;
+  }
+
+  .wordmarkCompact {
+    display: inline;
   }
 
   .hero {

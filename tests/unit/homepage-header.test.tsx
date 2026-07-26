@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { getHomepageContent } from '../../src/features/homepage/content';
-import { HomepageHeader } from '../../src/features/homepage/HomepageHeader';
+import { getHomepageLocaleHref, HomepageHeader } from '../../src/features/homepage/HomepageHeader';
 
 describe('Homepage header', () => {
   it('renders skip, locale, and in-page navigation controls as native markup', () => {
@@ -17,6 +17,25 @@ describe('Homepage header', () => {
     expect(markup).toContain('<summary');
     expect(markup).not.toContain('/visual-lab/signal-lens');
   });
+
+  it.each([
+    ['en', '#method', '/zh#method'],
+    ['zh', '#status', '/en#status'],
+    ['en', '#field-notes', '/zh#field-notes'],
+    ['zh', '#observer', '/en#observer'],
+    ['en', '#contact', '/zh#contact'],
+  ] as const)('preserves approved public hashes when switching from /%s', (locale, hash, href) => {
+    const targetLocale = locale === 'en' ? 'zh' : 'en';
+
+    expect(getHomepageLocaleHref(targetLocale, hash)).toBe(href);
+  });
+
+  it.each(['#unknown', '#method?unsafe', '#method#unsafe', '#<script>', 'method'] as const)(
+    'falls back to the locale route for an unsafe or unknown hash %s',
+    (hash) => {
+      expect(getHomepageLocaleHref('zh', hash)).toBe('/zh');
+    },
+  );
 
   it.each([
     [
