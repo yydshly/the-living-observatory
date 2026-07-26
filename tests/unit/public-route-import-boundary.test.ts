@@ -21,7 +21,11 @@ const protectedContentModules = new Set([
   path.join(projectRoot, 'src/content/examples.ts'),
   path.join(projectRoot, 'src/content/pending-observations.ts'),
 ]);
-const publicAccessExports = new Set(['getPublicObservationBySlug', 'getPublicObservations']);
+const publicAccessExports = new Set([
+  'getPublicObservationBySlug',
+  'getPublicObservations',
+  'getPublicFieldNotes',
+]);
 const contentAccessModule = path.join(projectRoot, 'src/content/access.ts');
 
 type Dependency = {
@@ -134,6 +138,11 @@ describe('public route import boundary', () => {
     [
       'a named public query import',
       "import { getPublicObservations } from '../src/content/access';\ngetPublicObservations();",
+      0,
+    ],
+    [
+      'a named public Field Note query import',
+      "import { getPublicFieldNotes } from '../src/content/access';\ngetPublicFieldNotes();",
       0,
     ],
   ])(

@@ -70,6 +70,12 @@ const noteFor = (missionId: string): FieldNote => ({
   externalSources: [],
 });
 
+const unlinkedPublishedNote = (): FieldNote => ({
+  ...noteFor('OBS-PUBLIC'),
+  id: 'OBS-PUBLIC-unlinked-note',
+  relatedObservationIds: [],
+});
+
 const fixtureRegistry = (): ContentRegistry => {
   const published = observation('OBS-PUBLIC', 'public-observation', 'published');
   const draft = observation('OBS-DRAFT', 'draft-observation', 'draft');
@@ -87,6 +93,7 @@ const fixtureRegistry = (): ContentRegistry => {
     observations: [published, draft, unlisted, pending],
     fieldNotes: [
       noteFor(published.missionId),
+      unlinkedPublishedNote(),
       noteFor(draft.missionId),
       noteFor(unlisted.missionId),
     ],
@@ -118,6 +125,16 @@ describe('public and internal content boundary', () => {
     ]);
     expect(access.getInternalObservationBySlug('pending-observation')?.state).toBe('pending');
     expect(access.getInternalObservationBySlug('draft-observation')?.state).toBe('draft');
+  });
+
+  it('exposes published Field Notes only when every related Observation is public', async () => {
+    const { createContentAccess } = await import('../../src/content/access');
+    const access = createContentAccess(fixtureRegistry());
+
+    expect(access.getPublicFieldNotes().map(({ id }) => id)).toEqual([
+      'OBS-PUBLIC-note',
+      'OBS-PUBLIC-unlinked-note',
+    ]);
   });
 
   it('keeps the current five-record registry completely out of public access', async () => {

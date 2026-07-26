@@ -1,5 +1,11 @@
 import { contentRegistry } from './examples';
-import type { ContentRecord, ContentRegistry, Observation, PendingObservation } from './schema';
+import type {
+  ContentRecord,
+  ContentRegistry,
+  FieldNote,
+  Observation,
+  PendingObservation,
+} from './schema';
 import { validateContentRegistry } from './validation';
 
 export type InternalAccessState = 'ready' | 'pending' | 'draft';
@@ -28,6 +34,12 @@ export function createContentAccess(registry: ContentRegistry) {
     state: deriveInternalAccessState(record),
   }));
   const publicObservations = validated.observations.filter(isPublicObservation);
+  const publicObservationIds = new Set(publicObservations.map(({ missionId }) => missionId));
+  const publicFieldNotes = validated.fieldNotes.filter(
+    (note) =>
+      note.publicationStatus === 'published' &&
+      note.relatedObservationIds.every((id) => publicObservationIds.has(id)),
+  );
 
   return {
     getPublicObservations(): Observation[] {
@@ -35,6 +47,9 @@ export function createContentAccess(registry: ContentRegistry) {
     },
     getPublicObservationBySlug(slug: string): Observation | undefined {
       return publicObservations.find((record) => record.slug === slug);
+    },
+    getPublicFieldNotes(): FieldNote[] {
+      return publicFieldNotes;
     },
     getInternalObservations(): InternalObservation[] {
       return internalObservations;
@@ -51,6 +66,10 @@ export function getPublicObservations(): Observation[] {
 
 export function getPublicObservationBySlug(slug: string): Observation | undefined {
   return createContentAccess(contentRegistry).getPublicObservationBySlug(slug);
+}
+
+export function getPublicFieldNotes(): FieldNote[] {
+  return createContentAccess(contentRegistry).getPublicFieldNotes();
 }
 
 export function getInternalObservations(): InternalObservation[] {
