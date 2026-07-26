@@ -986,6 +986,147 @@ test.describe('Signal Lens visual lab', () => {
     expect(mobileActions).toEqual([expect.closeTo(664, 0), expect.closeTo(720, 0)]);
   });
 
+  test('simplifies mobile telemetry while preserving the Lens-first panel and plate distinction', async ({
+    page,
+  }) => {
+    for (const reducedMotion of [false, true]) {
+      await page.emulateMedia({ reducedMotion: reducedMotion ? 'reduce' : 'no-preference' });
+      await page.setViewportSize({ width: 390, height: 844 });
+      if (!reducedMotion) {
+        await page.clock.install({ time: new Date('2026-07-25T00:00:00Z') });
+      }
+      await page.goto('/visual-lab/signal-lens');
+      if (!reducedMotion) {
+        await page.clock.fastForward(6_000);
+      }
+
+      const instrument = page.locator('[data-signal-lens-instrument]');
+      const metrics = await instrument.evaluate((element) => {
+        const computed = (selector: string) => {
+          const target = element.querySelector<SVGElement | HTMLElement>(selector);
+
+          if (!target) {
+            throw new Error(`Missing ${selector}`);
+          }
+
+          return getComputedStyle(target);
+        };
+        const box = (selector: string) => {
+          const target = element.querySelector<SVGGraphicsElement>(selector);
+
+          if (!target) {
+            throw new Error(`Missing ${selector}`);
+          }
+
+          const { width, height } = target.getBoundingClientRect();
+
+          return { width, height };
+        };
+
+        return {
+          labels: Array.from(
+            element.querySelectorAll(
+              '[data-optical-plate] text, [data-instrument-part="asymmetric-yoke"] text, [data-instrument-part="rectangular-slit"] text',
+            ),
+            (label) => getComputedStyle(label).display,
+          ),
+          readouts: computed('[data-instrument-part="near-ticks"]').display,
+          coordinateReadings: (() => {
+            const style = computed('[data-instrument-part="coordinate-labels"]');
+
+            return {
+              clipPath: style.clipPath,
+              height: style.height,
+              overflow: style.overflow,
+              width: style.width,
+            };
+          })(),
+          publicTelemetry: (() => {
+            const style = computed('[data-instrument-part="public-telemetry"]');
+
+            return {
+              clipPath: style.clipPath,
+              height: style.height,
+              overflow: style.overflow,
+              width: style.width,
+            };
+          })(),
+          strokes: {
+            slit: Number.parseFloat(
+              computed('[data-slit-part="recessed-chamber"] rect').strokeWidth,
+            ),
+            yoke: Number.parseFloat(
+              computed('[data-instrument-part="asymmetric-yoke"] path').strokeWidth,
+            ),
+          },
+          instrument: box('svg'),
+          slit: box('[data-slit-part="recessed-chamber"] rect'),
+          plates: Array.from(element.querySelectorAll('[data-plate-surface]'), (plate) => {
+            const style = getComputedStyle(plate);
+
+            return { display: style.display, fill: style.fill, stroke: style.stroke };
+          }),
+        };
+      });
+
+      expect(metrics.labels).toEqual(expect.arrayContaining(['none']));
+      expect(metrics.labels.every((display) => display === 'none')).toBe(true);
+      expect(metrics.readouts).toBe('none');
+      expect(metrics.coordinateReadings).toEqual({
+        clipPath: expect.stringContaining('inset'),
+        height: '1px',
+        overflow: 'hidden',
+        width: '1px',
+      });
+      expect(metrics.publicTelemetry).toEqual({
+        clipPath: expect.stringContaining('inset'),
+        height: '1px',
+        overflow: 'hidden',
+        width: '1px',
+      });
+      expect(metrics.strokes.yoke).toBeCloseTo(6.25, 2);
+      expect(metrics.strokes.slit).toBeCloseTo(4.375, 3);
+      expect(metrics.slit.width / metrics.instrument.width).toBeGreaterThanOrEqual(0.13);
+      expect(metrics.slit.width / metrics.instrument.width).toBeLessThanOrEqual(0.137);
+      expect(metrics.slit.height / metrics.instrument.height).toBeGreaterThanOrEqual(0.056);
+      expect(metrics.slit.height / metrics.instrument.height).toBeLessThanOrEqual(0.06);
+      expect(metrics.plates).toHaveLength(4);
+      expect(metrics.plates.every((plate) => plate.display !== 'none')).toBe(true);
+      expect(new Set(metrics.plates.map((plate) => plate.fill)).size).toBe(4);
+      expect(new Set(metrics.plates.map((plate) => plate.stroke)).size).toBe(4);
+      await expect(instrument).toHaveAttribute(
+        'aria-describedby',
+        'signal-lens-coordinate-readings',
+      );
+
+      const copy = requiredBox(await page.locator('[data-signal-lens-copy]').boundingBox());
+      const actions = await page
+        .locator('[data-signal-lens-copy] button, [data-signal-lens-copy] a')
+        .evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect().y));
+
+      expect(metrics.instrument).toEqual({
+        width: expect.closeTo(260, 0),
+        height: expect.closeTo(314, 0),
+      });
+      expect(copy.x).toBeCloseTo(20, 0);
+      expect(copy.y).toBeCloseTo(346, 0);
+      expect(actions).toEqual([expect.closeTo(664, 0), expect.closeTo(720, 0)]);
+      expect(
+        await page.evaluate(
+          () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+        ),
+      ).toBeLessThanOrEqual(390);
+    }
+
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto('/visual-lab/signal-lens');
+    expect(
+      await page.evaluate(
+        () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+      ),
+    ).toBeLessThanOrEqual(320);
+  });
+
   test('keeps a 56 px optical corridor beside the three-line medium headline', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1024, height: 768 });

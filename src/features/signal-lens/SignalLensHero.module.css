@@ -378,7 +378,9 @@
   }
 
   .instrumentStage :global([data-instrument-part='rectangular-slit']) {
-    transform: translate(64px, 36px);
+    transform-box: view-box;
+    transform-origin: 560px 16px;
+    transform: translate(64px, 36px) scale(1.125);
   }
 
   .instrumentStage :global(#signal-lens-instrument-caption) {
