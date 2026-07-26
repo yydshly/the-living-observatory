@@ -11,18 +11,33 @@ type HomepageHeaderProps = {
 };
 
 export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): ReactElement {
-  const localeLabel = locale === 'en' ? 'English' : '中文';
+  const labels =
+    locale === 'en'
+      ? {
+          skip: 'Skip to main content',
+          primaryNavigation: 'Primary navigation',
+          languageNavigation: 'Language',
+          menu: 'Menu',
+          menuAriaLabel: 'Open navigation. Current language: English',
+        }
+      : {
+          skip: '跳至主要内容',
+          primaryNavigation: '主导航',
+          languageNavigation: '语言',
+          menu: '菜单',
+          menuAriaLabel: '打开导航。当前语言：中文',
+        };
 
   return (
     <>
-      <SkipLinks links={[{ href: '#main-content', label: 'Skip to main content' }]} />
+      <SkipLinks links={[{ href: '#main-content', label: labels.skip }]} />
       <header className={styles.header} lang={locale === 'zh' ? 'zh-CN' : 'en'}>
         <FocusRing>
           <a aria-label="THE LIVING OBSERVATORY" className={styles.wordmark} href={`/${locale}`}>
             THE LIVING OBSERVATORY
           </a>
         </FocusRing>
-        <nav aria-label="Primary navigation" className={styles.primaryNavigation}>
+        <nav aria-label={labels.primaryNavigation} className={styles.primaryNavigation}>
           <ul>
             {navigation.map((item) => (
               <li key={item.href}>
@@ -33,7 +48,7 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
             ))}
           </ul>
         </nav>
-        <nav aria-label="Language" className={styles.localeNavigation}>
+        <nav aria-label={labels.languageNavigation} className={styles.localeNavigation}>
           <ul>
             {(['en', 'zh'] as const).map((option) => (
               <li key={option}>
@@ -47,8 +62,8 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
           </ul>
         </nav>
         <details className={styles.mobileMenu}>
-          <summary aria-label={`Open navigation. Current language: ${localeLabel}`}>Menu</summary>
-          <nav aria-label="Primary navigation">
+          <summary aria-label={labels.menuAriaLabel}>{labels.menu}</summary>
+          <nav aria-label={labels.primaryNavigation}>
             <ul>
               {navigation.map((item) => (
                 <li key={item.href}>

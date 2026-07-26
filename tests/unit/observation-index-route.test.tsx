@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import ObservationIndexPage, { metadata } from '../../app/observations/page';
 import IndexPage from '../../app/[locale]/index/page';
+import LocaleHomePage from '../../app/[locale]/page';
 import { contentRegistry, pendingObservations } from '../../src/content/examples';
 import {
   buildObservationIndexEntries,
@@ -122,14 +123,28 @@ describe('internal observation index route', () => {
     ).toEqual({ kind: 'future-observation', href: '/observations/future-observation' });
   });
 
-  it('keeps the underlying registry pending and the public index isolated', () => {
+  it('keeps the underlying registry pending and the public Homepage isolated', async () => {
     expect(contentRegistry.observations).toHaveLength(5);
     expect(
       contentRegistry.observations.every((observation) => observation.readiness === 'pending'),
     ).toBe(true);
     expect(contentRegistry.assets).toEqual([]);
 
-    const publicMarkup = renderToStaticMarkup(createElement(IndexPage));
+    const publicMarkup = renderToStaticMarkup(
+      await LocaleHomePage({ params: Promise.resolve({ locale: 'en' }) }),
+    );
+
+    expect(publicMarkup).toContain('data-route-shell="locale-home"');
     expect(publicMarkup).not.toContain('/observations');
+    expect(publicMarkup).not.toContain('/observations/companion-habitat');
+
+    try {
+      await IndexPage({ params: Promise.resolve({ locale: 'en' }) });
+    } catch (error) {
+      expect(error).toMatchObject({ digest: 'NEXT_REDIRECT;replace;/en;307;' });
+      return;
+    }
+
+    throw new Error('Expected the locale index route to redirect.');
   });
 });

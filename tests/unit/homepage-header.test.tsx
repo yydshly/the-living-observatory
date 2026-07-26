@@ -17,4 +17,29 @@ describe('Homepage header', () => {
     expect(markup).toContain('<summary');
     expect(markup).not.toContain('/visual-lab/signal-lens');
   });
+
+  it.each([
+    [
+      'en',
+      'Skip to main content',
+      'Primary navigation',
+      'Language',
+      'Menu',
+      'Open navigation. Current language: English',
+    ],
+    ['zh', '跳至主要内容', '主导航', '语言', '菜单', '打开导航。当前语言：中文'],
+  ] as const)(
+    'renders complete %s locale-specific navigation chrome',
+    (locale, skipLabel, primaryNavigationLabel, languageLabel, menuLabel, menuAriaLabel) => {
+      const markup = renderToStaticMarkup(
+        <HomepageHeader locale={locale} navigation={getHomepageContent(locale).navigation} />,
+      );
+
+      expect(markup).toContain(`>${skipLabel}</a>`);
+      expect(markup).toContain(`aria-label="${primaryNavigationLabel}"`);
+      expect(markup).toContain(`aria-label="${languageLabel}"`);
+      expect(markup).toContain(`aria-label="${menuAriaLabel}"`);
+      expect(markup).toContain(`>${menuLabel}</summary>`);
+    },
+  );
 });
