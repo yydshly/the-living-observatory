@@ -20,11 +20,14 @@ const collectElements = (node: ReactNode): InstrumentElement[] => {
     return [];
   }
 
+  const children =
+    typeof node.type === 'function'
+      ? [node.type(node.props)]
+      : Children.toArray(node.props.children as ReactNode);
+
   return [
     node,
-    ...Children.toArray(node.props.children as ReactNode).flatMap((child) =>
-      collectElements(child),
-    ),
+    ...children.flatMap((child) => collectElements(child)),
   ];
 };
 
