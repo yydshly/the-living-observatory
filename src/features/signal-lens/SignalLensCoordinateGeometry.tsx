@@ -26,11 +26,11 @@ const opticalContract = {
   },
   mobile: {
     heroViewBox: '0 0 390 128',
-    methodViewBox: '0 0 350 280',
+    methodViewBox: '0 0 390 280',
     heroStarts: [141.35, 217.49, 299.72, 375.86],
-    heroEnds: [368, 368, 368, 368],
+    heroEnds: [378, 378, 378, 378],
     heroStartY: -357.44,
-    methodStarts: [348, 348, 348, 348],
+    methodStarts: [378, 378, 378, 378],
   },
 } as const;
 

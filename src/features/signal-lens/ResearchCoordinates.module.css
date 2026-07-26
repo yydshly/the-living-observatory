@@ -44,6 +44,7 @@
 
 .transitionDiagram path {
   fill: none;
+  opacity: 0.86;
   stroke: var(--color-instrument-line);
   stroke-dasharray: none;
   stroke-width: 1;
@@ -146,7 +147,9 @@
   }
 
   .transition {
+    width: 100vw;
     height: 280px;
+    margin-left: -20px;
   }
 
   .transitionDiagram[data-signal-lens-coordinate-layout='desktop'],

@@ -66,9 +66,12 @@
   opacity: 1;
 }
 
-:global([data-signal-lens-entrance='calibration']) .coordinatePaths path,
-:global([data-signal-lens-entrance='complete']) .coordinatePaths path {
+:global([data-signal-lens-entrance='calibration']) .coordinatePaths path {
   opacity: 0.75;
+}
+
+:global([data-signal-lens-entrance='complete']) .coordinatePaths path {
+  opacity: 0.64;
 }
 
 .coordinatePaths path:nth-child(even) {

@@ -141,6 +141,35 @@ describe('Signal Lens instrument', () => {
     expect(telemetry?.props.children).toBe('PUBLIC OBSERVATIONS 路 0');
   });
 
+  it('synchronizes public telemetry and removes transient diagnostics from the stable frame', () => {
+    const coordinatesMarkup = renderToStaticMarkup(<SignalLensInstrument phase="coordinates" />);
+    const calibrationMarkup = renderToStaticMarkup(<SignalLensInstrument phase="calibration" />);
+    const completeMarkup = renderToStaticMarkup(<SignalLensInstrument phase="complete" />);
+
+    expect(coordinatesMarkup.match(/data-coordinate-reading/g)).toHaveLength(4);
+    expect(coordinatesMarkup).toContain('PUBLIC OBSERVATIONS 路 0');
+
+    for (const label of [
+      'PLATE A',
+      'PLATE B',
+      'PLATE C',
+      'PLATE D',
+      'Y-18',
+      'X+42',
+      'R.04',
+      '0 / 0',
+    ]) {
+      expect(calibrationMarkup).toContain(`>${label}</text>`);
+      expect(completeMarkup).not.toContain(`>${label}</text>`);
+    }
+
+    expect(completeMarkup.match(/data-plate-surface/g)).toHaveLength(4);
+    expect(completeMarkup).toContain('data-instrument-part="asymmetric-yoke"');
+    expect(completeMarkup).toContain('data-instrument-part="rectangular-slit"');
+    expect(completeMarkup.match(/data-coordinate-reading/g)).toHaveLength(4);
+    expect(completeMarkup).toContain('PUBLIC OBSERVATIONS 路 0');
+  });
+
   it('does not use a radial-gradient fallback in the instrument CSS', () => {
     expect(fs.readFileSync(instrumentCssPath, 'utf8')).not.toMatch(/radial-gradient\s*\(/i);
   });

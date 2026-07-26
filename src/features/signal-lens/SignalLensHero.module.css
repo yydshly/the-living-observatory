@@ -260,6 +260,7 @@
 
 .opticalHandoffDiagram path {
   fill: none;
+  opacity: 0.85;
   stroke: var(--color-instrument-line);
   stroke-width: 1;
 }
@@ -437,6 +438,7 @@
     display: grid;
     gap: 12px;
     margin-top: 43px;
+    width: calc(100% - 16px);
   }
 
   .primaryAction,

@@ -22,7 +22,7 @@ export function SignalLensInstrument({
 } = {}) {
   const hasFilament = hasSignalLensReachedPhase(phase, 'filament');
   const hasCoordinates = hasSignalLensReachedPhase(phase, 'coordinates');
-  const hasPublicTelemetry = hasSignalLensReachedPhase(phase, 'calibration');
+  const hasPublicTelemetry = hasSignalLensReachedPhase(phase, 'coordinates');
 
   return (
     <figure
@@ -105,9 +105,11 @@ export function SignalLensInstrument({
                 transform="translate(2 3)"
               />
               <polygon className={styles.plateSurface} data-plate-surface points={plate.points} />
-              <text x={337 + index * 64} y={176 + index * 18}>
-                PLATE {plate.id.toUpperCase()}
-              </text>
+              {phase !== 'complete' ? (
+                <text x={337 + index * 64} y={176 + index * 18}>
+                  PLATE {plate.id.toUpperCase()}
+                </text>
+              ) : null}
             </g>
           ))}
         </g>
@@ -139,29 +141,31 @@ export function SignalLensInstrument({
           </g>
         </g>
 
-        <g
-          className={styles.readouts}
-          data-instrument-part="near-ticks"
-          data-material-weight="light"
-          aria-hidden="true"
-        >
-          <path d="M 98 454 H 116 V 436" />
-          <text x="89" y="478">
-            0 / 0
-          </text>
-          <path d="M 717 239 H 744 V 258" />
-          <text x="718" y="278">
-            X+42
-          </text>
-          <path d="M 652 151 V 120 H 676" />
-          <text x="682" y="124">
-            Y-18
-          </text>
-          <path d="M 568 427 V 456 H 588" />
-          <text x="594" y="460">
-            R.04
-          </text>
-        </g>
+        {phase !== 'complete' ? (
+          <g
+            className={styles.readouts}
+            data-instrument-part="near-ticks"
+            data-material-weight="light"
+            aria-hidden="true"
+          >
+            <path d="M 98 454 H 116 V 436" />
+            <text x="89" y="478">
+              0 / 0
+            </text>
+            <path d="M 717 239 H 744 V 258" />
+            <text x="718" y="278">
+              X+42
+            </text>
+            <path d="M 652 151 V 120 H 676" />
+            <text x="682" y="124">
+              Y-18
+            </text>
+            <path d="M 568 427 V 456 H 588" />
+            <text x="594" y="460">
+              R.04
+            </text>
+          </g>
+        ) : null}
 
         {phase === 'scan' ? (
           <g data-instrument-part="signal-scan" aria-hidden="true">

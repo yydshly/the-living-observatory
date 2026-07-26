@@ -30,12 +30,12 @@ export function ResearchCoordinates() {
             <SignalLensMethodPaths layout={layout} />
             {layout === 'mobile' ? (
               <>
-                <path d="M 347 0 H 349 V 84 H 348" data-signal-lens-mobile-observation-axis />
+                <path d="M 377 0 H 379 V 84 H 378" data-signal-lens-mobile-observation-axis />
                 {signalLensResearchCoordinates.map((coordinate, index) => (
                   <path
                     data-signal-lens-coordinate-id={coordinate.id}
                     data-signal-lens-mobile-coordinate-connection="true"
-                    d={`M 348 ${84 + index * 40} H 0`}
+                    d={`M 378 ${84 + index * 40} H 20`}
                     key={`mobile-${coordinate.id}`}
                   />
                 ))}

@@ -306,7 +306,10 @@ test.describe('Signal Lens visual lab', () => {
         yokeStroke: style('[data-instrument-part="asymmetric-yoke"] path').strokeWidth,
         slitStroke: style('[data-slit-part="recessed-chamber"] rect').strokeWidth,
         plateStroke: style('[data-plate-surface]').strokeWidth,
-        telemetryStroke: style('[data-instrument-part="near-ticks"] path').strokeWidth,
+        outputStroke: style('[data-coordinate-path]').strokeWidth,
+        hasDiagnosticReadouts: Boolean(
+          instrument.querySelector('[data-instrument-part="near-ticks"]'),
+        ),
         plateSurfaces: Array.from(
           instrument.querySelectorAll('[data-plate-surface]'),
           (surface) => {
@@ -434,8 +437,9 @@ test.describe('Signal Lens visual lab', () => {
       Number.parseFloat(material.plateStroke),
     );
     expect(Number.parseFloat(material.plateStroke)).toBeGreaterThanOrEqual(
-      Number.parseFloat(material.telemetryStroke),
+      Number.parseFloat(material.outputStroke),
     );
+    expect(material.hasDiagnosticReadouts).toBe(false);
     for (const surface of material.plateSurfaces) {
       expect(surface.fill).not.toBe('none');
       expect(Number.parseFloat(surface.fillAlpha)).toBeGreaterThan(0);
@@ -1225,7 +1229,11 @@ test.describe('Signal Lens visual lab', () => {
             ),
             (label) => getComputedStyle(label).display,
           ),
-          readouts: computed('[data-instrument-part="near-ticks"]').display,
+          readouts: (() => {
+            const target = element.querySelector<SVGElement>('[data-instrument-part="near-ticks"]');
+
+            return target ? getComputedStyle(target).display : null;
+          })(),
           slitCalibration: computed('[class*="slitCalibration"]').display,
           coordinateReadings: (() => {
             const style = computed('[data-instrument-part="coordinate-labels"]');
@@ -1267,7 +1275,7 @@ test.describe('Signal Lens visual lab', () => {
 
       expect(metrics.labels).toEqual(expect.arrayContaining(['none']));
       expect(metrics.labels.every((display) => display === 'none')).toBe(true);
-      expect(metrics.readouts).toBe('none');
+      expect(metrics.readouts).toBe(reducedMotion ? null : 'none');
       expect(metrics.slitCalibration).toBe('none');
       expect(metrics.coordinateReadings).toEqual({
         clipPath: expect.stringContaining('inset'),
@@ -1414,5 +1422,101 @@ test.describe('Signal Lens visual lab', () => {
         () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
       ),
     ).toBeLessThanOrEqual(320);
+  });
+
+  test('keeps the mobile observation axis clear of both action boundaries', async ({ page }) => {
+    for (const reducedMotion of [false, true]) {
+      if (reducedMotion) {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+      } else {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+      }
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('/visual-lab/signal-lens');
+
+      if (!reducedMotion) {
+        await page.waitForTimeout(12_000);
+      }
+
+      const axis = await svgPathEndpoints(
+        page
+          .locator('[data-signal-lens-coordinate-layout="mobile"] [data-signal-lens-handoff-path]')
+          .first(),
+      );
+      const actionRightEdges = await page
+        .locator('[data-signal-lens-copy] a')
+        .evaluateAll((actions) => actions.map((action) => action.getBoundingClientRect().right));
+      const geometry = `axis=${axis.end.x}; right=${actionRightEdges.join(',')}; gap=${actionRightEdges
+        .map((actionRight) => axis.end.x - actionRight)
+        .join(',')}`;
+
+      expect(axis.end.x, geometry).toBeGreaterThanOrEqual(376);
+      expect(axis.end.x).toBeLessThanOrEqual(380);
+      for (const actionRight of actionRightEdges) {
+        expect(actionRight).toBeGreaterThanOrEqual(352);
+        expect(actionRight).toBeLessThanOrEqual(356);
+        expect(axis.end.x - actionRight).toBeGreaterThanOrEqual(20);
+      }
+    }
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const axis = await svgPathEndpoints(
+      page
+        .locator('[data-signal-lens-coordinate-layout="mobile"] [data-signal-lens-handoff-path]')
+        .first(),
+    );
+    const actions = await page.locator('[data-signal-lens-copy] a').evaluateAll((actionElements) =>
+      actionElements.map((action) => {
+        const box = action.getBoundingClientRect();
+
+        return { height: box.height, right: box.right };
+      }),
+    );
+
+    for (const action of actions) {
+      expect(axis.end.x - action.right).toBeGreaterThanOrEqual(20);
+      expect(action.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(
+      await page.evaluate(
+        () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+      ),
+    ).toBeLessThanOrEqual(320);
+  });
+
+  test('reduces the complete optical output and method transition to the approved visual weight', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const [stableOutputOpacity, methodPathOpacity] = await Promise.all([
+      page
+        .locator('[data-coordinate-path]')
+        .first()
+        .evaluate((path) => Number.parseFloat(getComputedStyle(path).opacity)),
+      page
+        .locator(
+          '[data-signal-lens-coordinate-layout="mobile"] [data-signal-lens-mobile-convergence-path]',
+        )
+        .first()
+        .evaluate((path) => Number.parseFloat(getComputedStyle(path).opacity)),
+    ]);
+
+    expect(
+      stableOutputOpacity,
+      `stable=${stableOutputOpacity}; method=${methodPathOpacity}`,
+    ).toBeGreaterThanOrEqual(0.615);
+    expect(
+      stableOutputOpacity,
+      `stable=${stableOutputOpacity}; method=${methodPathOpacity}`,
+    ).toBeLessThanOrEqual(0.66);
+    expect(methodPathOpacity).toBeGreaterThanOrEqual(0.85);
+    expect(methodPathOpacity).toBeLessThanOrEqual(0.9);
   });
 });
