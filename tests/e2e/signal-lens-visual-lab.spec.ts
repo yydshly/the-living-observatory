@@ -149,6 +149,76 @@ test.describe('Signal Lens visual lab', () => {
     expect(mobileActions).toEqual([expect.closeTo(664, 0), expect.closeTo(720, 0)]);
   });
 
+  test('uses static material hierarchy to make the calibrated lens read as layered optical hardware', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/visual-lab/signal-lens');
+
+    const plates = page.locator('[data-optical-plate]');
+    const material = await page.locator('[data-signal-lens-instrument]').evaluate((instrument) => {
+      const style = (selector: string) => {
+        const element = instrument.querySelector(selector);
+
+        if (!element) {
+          throw new Error(`Missing ${selector}`);
+        }
+
+        return getComputedStyle(element);
+      };
+
+      return {
+        yokeStroke: style('[data-instrument-part="asymmetric-yoke"] path').strokeWidth,
+        slitStroke: style('[data-slit-part="recessed-chamber"] rect').strokeWidth,
+        plateStroke: style('[data-plate-surface]').strokeWidth,
+        telemetryStroke: style('[data-instrument-part="near-ticks"] path').strokeWidth,
+        rearPlateFilters: Array.from(
+          instrument.querySelectorAll(
+            '[data-optical-plate][data-focal-plane="rear"] [data-plate-surface]',
+          ),
+          (plate) => getComputedStyle(plate).filter,
+        ),
+        gridAlpha: style('[data-instrument-part="reference-grid"]').getPropertyValue(
+          '--reference-grid-alpha',
+        ),
+        attenuation: style('[data-instrument-part="lens-grid-attenuation"]').opacity,
+      };
+    });
+
+    await expect(plates).toHaveCount(4);
+    await expect(page.locator('[data-plate-surface]')).toHaveCount(4);
+    await expect(page.locator('[data-plate-contact-shadow]')).toHaveCount(4);
+    await expect(page.locator('[data-slit-part="metal-frame"]')).toHaveCount(1);
+    await expect(page.locator('[data-slit-part="recessed-chamber"]')).toHaveCount(1);
+    await expect(page.locator('[data-slit-part="depth-edge"]')).toHaveCount(1);
+    expect(
+      await plates.evaluateAll((plateElements) =>
+        plateElements.every((plate) => {
+          const children = Array.from(plate.children);
+
+          return (
+            children.findIndex((child) => child.hasAttribute('data-plate-contact-shadow')) <
+            children.findIndex((child) => child.hasAttribute('data-plate-surface'))
+          );
+        }),
+      ),
+    ).toBe(true);
+    expect(Number.parseFloat(material.yokeStroke)).toBeGreaterThan(
+      Number.parseFloat(material.slitStroke),
+    );
+    expect(Number.parseFloat(material.slitStroke)).toBeGreaterThan(
+      Number.parseFloat(material.plateStroke),
+    );
+    expect(Number.parseFloat(material.plateStroke)).toBeGreaterThanOrEqual(
+      Number.parseFloat(material.telemetryStroke),
+    );
+    expect(material.rearPlateFilters).toEqual(['blur(3px)', 'blur(3px)']);
+    expect(
+      Number.parseFloat(material.gridAlpha) * (1 - Number.parseFloat(material.attenuation)),
+    ).toBeLessThanOrEqual(Number.parseFloat(material.gridAlpha) / 2);
+  });
+
   test('keeps the mobile instrument caption accessible without crossing the hero copy', async ({
     page,
   }) => {

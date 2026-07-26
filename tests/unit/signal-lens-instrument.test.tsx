@@ -75,6 +75,40 @@ describe('Signal Lens instrument', () => {
     ]);
   });
 
+  it('separates structural weight, plate occlusion, slit depth, and local grid treatment', () => {
+    const elements = collectElements(SignalLensInstrument());
+    const plates = elements.filter((element) => element.props['data-optical-plate']);
+    const slitParts = elements.filter((element) => element.props['data-slit-part']);
+
+    expect(
+      elements
+        .filter((element) => element.props['data-material-weight'])
+        .map((element) => element.props['data-material-weight']),
+    ).toEqual(expect.arrayContaining(['heavy', 'medium', 'light']));
+    expect(elements.filter((element) => element.props['data-plate-contact-shadow'])).toHaveLength(
+      4,
+    );
+    expect(elements.filter((element) => element.props['data-plate-surface'])).toHaveLength(4);
+    expect(plates.filter((plate) => plate.props['data-focal-plane'] === 'rear')).toHaveLength(2);
+    expect(
+      plates.every((plate) => {
+        const children = Children.toArray(plate.props.children as ReactNode) as InstrumentElement[];
+        const shadowIndex = children.findIndex((child) => child.props['data-plate-contact-shadow']);
+        const surfaceIndex = children.findIndex((child) => child.props['data-plate-surface']);
+
+        return shadowIndex >= 0 && surfaceIndex > shadowIndex;
+      }),
+    ).toBe(true);
+    expect(slitParts.map((part) => part.props['data-slit-part'])).toEqual([
+      'metal-frame',
+      'recessed-chamber',
+      'depth-edge',
+    ]);
+    expect(
+      elements.find((element) => element.props['data-instrument-part'] === 'lens-grid-attenuation'),
+    ).toBeDefined();
+  });
+
   it('describes the four approved coordinate readings outside the flattened SVG image', () => {
     const elements = collectElements(SignalLensInstrument());
     const coordinatePaths = elements.filter((element) => element.props['data-coordinate-path']);
