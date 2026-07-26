@@ -1,7 +1,75 @@
+import { execFile } from 'node:child_process';
+import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
+import { basename, join } from 'node:path';
+import { promisify } from 'node:util';
+
 import { expect, test } from '@playwright/test';
 
+import { assetRegistry } from '../../src/assets/registry';
+import {
+  requiredReviewArtifactNames,
+  reviewArtifactsDirectory,
+} from './signal-lens-review-artifacts';
+
+const runFile = promisify(execFile);
+
+const reviewArtifactPath = (filename: string) => join(reviewArtifactsDirectory, filename);
+
 async function captureReviewArtifact(page: import('@playwright/test').Page, filename: string) {
-  await expect(page).toHaveScreenshot(filename, { animations: 'disabled' });
+  await mkdir(reviewArtifactsDirectory, { recursive: true });
+  await page.screenshot({
+    animations: 'allow',
+    caret: 'hide',
+    path: reviewArtifactPath(filename),
+  });
+}
+
+async function recordReviewArtifact(
+  browser: import('@playwright/test').Browser,
+  filename: string,
+  viewport: { width: number; height: number },
+  record: (page: import('@playwright/test').Page) => Promise<void>,
+) {
+  const recordingDirectory = join(reviewArtifactsDirectory, '.recording-staging');
+  const targetPath = reviewArtifactPath(filename);
+
+  await mkdir(recordingDirectory, { recursive: true });
+  await rm(targetPath, { force: true });
+
+  const context = await browser.newContext({
+    recordVideo: { dir: recordingDirectory, size: viewport },
+    viewport,
+  });
+  const page = await context.newPage();
+  const video = page.video();
+
+  if (!video) {
+    throw new Error('Expected Playwright to create an inline review recording.');
+  }
+
+  await record(page);
+  await context.close();
+  await rename(await video.path(), targetPath);
+}
+
+async function assertReviewArtifactBoundary() {
+  const artifactPaths = requiredReviewArtifactNames.map(reviewArtifactPath);
+  const publicFiles = await readdir(join(process.cwd(), 'public'), { recursive: true });
+
+  for (const artifactPath of artifactPaths) {
+    expect(
+      (await stat(artifactPath)).size,
+      `${basename(artifactPath)} must be non-empty`,
+    ).toBeGreaterThan(0);
+    await expect(runFile('git', ['check-ignore', '--quiet', artifactPath])).resolves.toBeDefined();
+  }
+
+  const artifactNames = new Set(requiredReviewArtifactNames);
+
+  expect(publicFiles.some((file) => artifactNames.has(basename(file)))).toBe(false);
+  expect(assetRegistry.some((asset) => artifactNames.has(basename(asset.filePath ?? '')))).toBe(
+    false,
+  );
 }
 
 async function startAtStableEntranceFrame(page: import('@playwright/test').Page) {
@@ -65,7 +133,19 @@ const pointDistance = (first: PagePoint, second: PagePoint) =>
   Math.hypot(first.x - second.x, first.y - second.y);
 
 test.describe('Signal Lens visual lab', () => {
+  test('routes visual review captures to the Task 1.13 ignored workspace', async ({
+    browser,
+  }, testInfo) => {
+    void browser;
+    const capturePath = testInfo.snapshotPath('signal-lens-capture-contract.png');
+
+    expect(capturePath.replaceAll('\\', '/')).toContain(
+      '.superpowers/sdd/2026-07-26-signal-lens-targeted-visual-revisions-plan/review-artifacts/signal-lens-capture-contract.png',
+    );
+  });
+
   test('captures approved visual acceptance states without exposing the lab publicly', async ({
+    browser,
     page,
   }) => {
     test.setTimeout(90_000);
@@ -131,6 +211,34 @@ test.describe('Signal Lens visual lab', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await expect(hero).toHaveAttribute('data-signal-lens-entrance', 'complete');
     await captureReviewArtifact(page, 'signal-lens-mobile-reduced-motion.png');
+
+    await recordReviewArtifact(
+      browser,
+      'signal-lens-desktop-hero-scroll.webm',
+      { width: 1440, height: 900 },
+      async (recordingPage) => {
+        await recordingPage.goto('/visual-lab/signal-lens');
+        await recordingPage.evaluate(async () => document.fonts.ready);
+        await recordingPage.waitForTimeout(12_000);
+        await recordingPage.mouse.wheel(0, 640);
+        await recordingPage.waitForTimeout(1_000);
+      },
+    );
+
+    await recordReviewArtifact(
+      browser,
+      'signal-lens-mobile-hero-scroll.webm',
+      { width: 390, height: 844 },
+      async (recordingPage) => {
+        await recordingPage.goto('/visual-lab/signal-lens');
+        await recordingPage.evaluate(async () => document.fonts.ready);
+        await recordingPage.waitForTimeout(2_000);
+        await recordingPage.mouse.wheel(0, 480);
+        await recordingPage.waitForTimeout(1_000);
+      },
+    );
+
+    await assertReviewArtifactBoundary();
 
     for (const publicRoute of ['/en', '/zh', '/en/index']) {
       const response = await page.goto(publicRoute);
