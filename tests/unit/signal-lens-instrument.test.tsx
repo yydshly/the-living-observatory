@@ -25,10 +25,7 @@ const collectElements = (node: ReactNode): InstrumentElement[] => {
       ? [node.type(node.props)]
       : Children.toArray(node.props.children as ReactNode);
 
-  return [
-    node,
-    ...children.flatMap((child) => collectElements(child)),
-  ];
+  return [node, ...children.flatMap((child) => collectElements(child))];
 };
 
 const elementsWithTag = (elements: InstrumentElement[], tag: string) =>

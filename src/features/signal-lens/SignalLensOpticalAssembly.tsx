@@ -1,7 +1,10 @@
 import type { ReactElement } from 'react';
 
 import styles from './SignalLensInstrument.module.css';
-import { SignalLensRectangularSlit, SignalLensRefractedPaths } from './SignalLensCoordinateGeometry';
+import {
+  SignalLensRectangularSlit,
+  SignalLensRefractedPaths,
+} from './SignalLensCoordinateGeometry';
 
 const opticalPlates = [
   { id: 'a', label: 'Optical plate A', points: '306,216 414,188 466,338 354,366' },
@@ -64,7 +67,11 @@ export function SignalLensOpticalAssembly({
         <path d="M 157 469 L 361 516 L 639 500" />
         <path d="M 271 124 L 325 243" />
         <path d="M 680 185 L 611 271" />
-        {showDiagnostics ? <text x="130" y="192">YOKE / 01</text> : null}
+        {showDiagnostics ? (
+          <text x="130" y="192">
+            YOKE / 01
+          </text>
+        ) : null}
       </g>
 
       {showOutputPaths ? (
@@ -132,7 +139,9 @@ export function SignalLensOpticalAssembly({
           <path className={styles.slitCalibration} d="M 482 16 H 509 M 611 16 H 639" />
           {showDiagnostics ? (
             <>
-              <text x="513" y="52">SIGNAL SLIT</text>
+              <text x="513" y="52">
+                SIGNAL SLIT
+              </text>
             </>
           ) : null}
         </g>
@@ -146,13 +155,21 @@ export function SignalLensOpticalAssembly({
           aria-hidden="true"
         >
           <path d="M 98 454 H 116 V 436" />
-          <text x="89" y="478">0 / 0</text>
+          <text x="89" y="478">
+            0 / 0
+          </text>
           <path d="M 717 239 H 744 V 258" />
-          <text x="718" y="278">X+42</text>
+          <text x="718" y="278">
+            X+42
+          </text>
           <path d="M 652 151 V 120 H 676" />
-          <text x="682" y="124">Y-18</text>
+          <text x="682" y="124">
+            Y-18
+          </text>
           <path d="M 568 427 V 456 H 588" />
-          <text x="594" y="460">R.04</text>
+          <text x="594" y="460">
+            R.04
+          </text>
         </g>
       ) : null}
 
