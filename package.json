@@ -11,6 +11,7 @@
     "build": "npm run validate:content && npm run validate:assets && next build",
     "validate:content": "tsx -e \"import { assertContentReadiness } from './src/content/validation'; import { contentRegistry } from './src/content/examples'; assertContentReadiness(contentRegistry);\"",
     "validate:assets": "tsx -e \"import { assertAssetGovernance } from './src/assets/validation'; import { assetRegistry, pendingAssetIntakes } from './src/assets/registry'; import { contentRegistry } from './src/content/examples'; assertAssetGovernance({ assets: assetRegistry, pendingIntakes: pendingAssetIntakes, assetReferences: contentRegistry.assets, observations: contentRegistry.observations });\"",
+    "validate:homepage-export": "node scripts/verify-homepage-export.mjs",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",

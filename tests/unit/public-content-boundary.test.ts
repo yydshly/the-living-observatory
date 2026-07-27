@@ -70,6 +70,12 @@ const noteFor = (missionId: string): FieldNote => ({
   externalSources: [],
 });
 
+const unlinkedPublishedNote = (): FieldNote => ({
+  ...noteFor('OBS-PUBLIC'),
+  id: 'OBS-PUBLIC-unlinked-note',
+  relatedObservationIds: [],
+});
+
 const fixtureRegistry = (): ContentRegistry => {
   const published = observation('OBS-PUBLIC', 'public-observation', 'published');
   const draft = observation('OBS-DRAFT', 'draft-observation', 'draft');
@@ -87,6 +93,7 @@ const fixtureRegistry = (): ContentRegistry => {
     observations: [published, draft, unlisted, pending],
     fieldNotes: [
       noteFor(published.missionId),
+      unlinkedPublishedNote(),
       noteFor(draft.missionId),
       noteFor(unlisted.missionId),
     ],
@@ -120,6 +127,16 @@ describe('public and internal content boundary', () => {
     expect(access.getInternalObservationBySlug('draft-observation')?.state).toBe('draft');
   });
 
+  it('exposes published Field Notes only when every related Observation is public', async () => {
+    const { createContentAccess } = await import('../../src/content/access');
+    const access = createContentAccess(fixtureRegistry());
+
+    expect(access.getPublicFieldNotes().map(({ id }) => id)).toEqual([
+      'OBS-PUBLIC-note',
+      'OBS-PUBLIC-unlinked-note',
+    ]);
+  });
+
   it('keeps the current five-record registry completely out of public access', async () => {
     const { createContentAccess } = await import('../../src/content/access');
     const access = createContentAccess(contentRegistry);
@@ -149,13 +166,18 @@ describe('public and internal content boundary', () => {
 
   it('builds the sitemap from public roots and publishable observations only', async () => {
     const { buildSitemapEntries } = await import('../../app/sitemap');
-    const currentUrls = buildSitemapEntries(contentRegistry).map(({ url }: { url: string }) => url);
-    const fixtureUrls = buildSitemapEntries(fixtureRegistry()).map(
-      ({ url }: { url: string }) => url,
-    );
+    const { createContentAccess } = await import('../../src/content/access');
+    const currentUrls = buildSitemapEntries().map(({ url }: { url: string }) => url);
+    const fixtureUrls = buildSitemapEntries(
+      createContentAccess(fixtureRegistry()).getPublicObservations(),
+    ).map(({ url }: { url: string }) => url);
 
     expect(currentUrls).toEqual(['/', '/en', '/zh']);
     expect(fixtureUrls).toEqual(['/', '/en', '/zh', '/observations/public-observation']);
+    expect(fixtureUrls).not.toContain('/en/index');
+    expect(fixtureUrls).not.toContain('/zh/index');
+    expect(fixtureUrls).not.toContain('/observations');
+    expect(fixtureUrls).not.toContain('/visual-lab/signal-lens');
     expect(fixtureUrls).not.toContain('/observations/pending-observation');
     expect(fixtureUrls).not.toContain('/observations/draft-observation');
     expect(fixtureUrls).not.toContain('/observations/unlisted-observation');

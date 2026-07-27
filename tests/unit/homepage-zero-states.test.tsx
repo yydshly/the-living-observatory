@@ -1,0 +1,61 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+
+import { getHomepageContent } from '../../src/features/homepage/content';
+import { FieldNotesZeroState } from '../../src/features/homepage/FieldNotesZeroState';
+import { PublicObservationsZeroState } from '../../src/features/homepage/PublicObservationsZeroState';
+
+describe('Homepage zero states', () => {
+  it('renders the approved public-only Observation and Field Notes zero states', () => {
+    const content = getHomepageContent('en');
+    const observationMarkup = renderToStaticMarkup(
+      <PublicObservationsZeroState content={content.observationsZero} count={0} />,
+    );
+    const fieldNotesMarkup = renderToStaticMarkup(
+      <FieldNotesZeroState content={content.fieldNotesZero} count={0} />,
+    );
+
+    expect(observationMarkup).toContain('id="status"');
+    expect(observationMarkup).toMatch(/PUBLIC OBSERVATIONS .* 0/);
+    expect(observationMarkup).toContain('No public observations yet');
+    expect(fieldNotesMarkup).toContain('id="field-notes"');
+    expect(fieldNotesMarkup).toContain('No field notes published yet');
+    expect(observationMarkup + fieldNotesMarkup).not.toMatch(
+      /<article|\/observations\/|progress|release date|OH-0/i,
+    );
+  });
+
+  it('renders the approved bilingual zero-state copy supplied by homepage content', () => {
+    for (const locale of ['en', 'zh'] as const) {
+      const content = getHomepageContent(locale);
+      const markup = renderToStaticMarkup(
+        <>
+          <PublicObservationsZeroState content={content.observationsZero} count={0} />
+          <FieldNotesZeroState content={content.fieldNotesZero} count={0} />
+        </>,
+      );
+
+      expect(markup).toContain(content.observationsZero.heading);
+      expect(markup).toContain(content.observationsZero.body);
+      expect(markup).toContain(content.fieldNotesZero.sectionLabel);
+      expect(markup).toContain(content.fieldNotesZero.heading);
+      expect(markup).toContain(content.fieldNotesZero.body);
+    }
+  });
+
+  it('rejects a nonzero public Observation count instead of rendering stale empty state', () => {
+    const copy = getHomepageContent('en').observationsZero;
+
+    expect(() =>
+      renderToStaticMarkup(<PublicObservationsZeroState content={copy} count={1} />),
+    ).toThrow(/requires a zero public Observation count/);
+  });
+
+  it('rejects a nonzero public Field Notes count instead of rendering stale empty state', () => {
+    const copy = getHomepageContent('en').fieldNotesZero;
+
+    expect(() => renderToStaticMarkup(<FieldNotesZeroState content={copy} count={1} />)).toThrow(
+      /requires a zero public Field Notes count/,
+    );
+  });
+});

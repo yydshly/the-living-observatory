@@ -19,7 +19,8 @@ test.describe('internal observation prototype', () => {
     const indexResponse = await page.goto('/en/index');
 
     expect(indexResponse?.ok()).toBe(true);
-    await expect(page.locator('main[data-route-shell="locale-index"]')).toBeAttached();
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.locator('[data-route-shell="locale-home"]')).toBeAttached();
     await expect(page.locator('a[href="/observations/companion-habitat"]')).toHaveCount(0);
 
     const unknownResponse = await page.goto('/observations/signal-scanner');

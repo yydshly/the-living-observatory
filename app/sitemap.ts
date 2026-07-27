@@ -1,21 +1,18 @@
 import type { MetadataRoute } from 'next';
 
-import { createContentAccess } from '../src/content/access';
-import { contentRegistry } from '../src/content/examples';
-import type { ContentRegistry } from '../src/content/schema';
+import { getPublicObservations } from '../src/content/access';
+import type { Observation } from '../src/content/schema';
 
 export const dynamic = 'force-static';
 
 export function buildSitemapEntries(
-  registry: ContentRegistry = contentRegistry,
+  publicObservations: Observation[] = getPublicObservations(),
 ): MetadataRoute.Sitemap {
   return [
     { url: '/' },
     { url: '/en' },
     { url: '/zh' },
-    ...createContentAccess(registry)
-      .getPublicObservations()
-      .map((observation) => ({ url: `/observations/${observation.slug}` })),
+    ...publicObservations.map((observation) => ({ url: `/observations/${observation.slug}` })),
   ];
 }
 

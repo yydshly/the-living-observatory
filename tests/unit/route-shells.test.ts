@@ -29,20 +29,27 @@ describe('baseline route shells', () => {
   });
 
   it.each([
-    ['en', 'locale-home'],
-    ['zh', 'locale-home'],
-  ])('renders the expected minimal document shell for /%s', (locale, shell) => {
+    ['en', 'en'],
+    ['zh', 'zh-CN'],
+  ])('renders the localized Homepage document for /%s', async (locale, language) => {
     const markup = renderToStaticMarkup(
-      createElement(LocaleHomePage, { params: Promise.resolve({ locale }) }),
+      await LocaleHomePage({ params: Promise.resolve({ locale }) }),
     );
 
-    expect(markup).toContain(`data-route-shell="${shell}"`);
+    expect(markup).toContain('<div data-route-shell="locale-home"');
+    expect(markup).toContain(`lang="${language}"`);
+    expect(markup).toContain('id="main-content"');
   });
 
-  it('renders the expected minimal document shell for /en/index', () => {
-    const markup = renderToStaticMarkup(createElement(IndexPage));
+  it.each(['en', 'zh'])('redirects /%s/index to its locale root', async (locale) => {
+    try {
+      await IndexPage({ params: Promise.resolve({ locale }) });
+    } catch (error) {
+      expect(error).toMatchObject({ digest: `NEXT_REDIRECT;replace;/${locale};307;` });
+      return;
+    }
 
-    expect(markup).toContain('data-route-shell="locale-index"');
+    throw new Error('Expected the locale index route to redirect.');
   });
 
   it('renders the custom not-found state for an unknown route', () => {
