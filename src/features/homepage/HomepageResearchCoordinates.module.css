@@ -1,0 +1,241 @@
+.handoff {
+  position: relative;
+  height: 136px;
+  overflow: clip;
+  background: var(--color-deep-field);
+}
+
+.handoffDiagram,
+.transitionDiagram {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.handoffDiagram:not([data-homepage-coordinate-layout='desktop']),
+.transitionDiagram:not([data-homepage-coordinate-layout='desktop']) {
+  display: none;
+}
+
+.handoffDiagram path {
+  fill: none;
+  opacity: 0.58;
+  stroke: var(--color-instrument-line);
+  stroke-width: 1;
+}
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 0 clamp(var(--space-4), 7vw, 8rem) 120px;
+  background:
+    linear-gradient(rgb(125 145 156 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(125 145 156 / 0.05) 1px, transparent 1px), var(--color-deep-field);
+  background-position: center;
+  background-size:
+    104px 104px,
+    104px 104px,
+    100% 100%;
+  color: var(--color-text-primary);
+}
+
+.transition {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  width: min(calc(100% - clamp(2rem, 14vw, 16rem)), 1120px);
+  height: 320px;
+  margin: 0 auto;
+  transform: translateX(-50%);
+}
+
+.transitionDiagram rect {
+  fill: #050608;
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+}
+
+.transitionDiagram path {
+  fill: none;
+  opacity: 0.76;
+  stroke: var(--color-instrument-line);
+  stroke-width: 1;
+}
+
+.transitionDiagram [data-signal-lens-transition-slit-edge] {
+  opacity: 0.86;
+  stroke: var(--color-text-primary);
+}
+
+.transitionDiagram [data-signal-lens-mobile-convergence-path],
+.mobileObservationAxis,
+.mobileCoordinateConnector {
+  display: none;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1120px);
+  padding-top: 40px;
+  margin: 0 auto;
+}
+
+.proposition {
+  max-width: 43rem;
+}
+
+.proposition h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 4.8vw, 5.25rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: var(--line-height-display);
+  overflow-wrap: anywhere;
+}
+
+.proposition p {
+  max-width: 38rem;
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.coordinates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  padding: 0;
+  margin: 116px 0 0;
+  list-style: none;
+}
+
+.coordinates li {
+  position: relative;
+  min-width: 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-width-hairline) solid var(--border-strong);
+}
+
+.coordinates span {
+  display: block;
+  color: var(--color-text-secondary);
+  font-family: var(--font-telemetry);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+}
+
+.coordinates h3 {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.coordinates p {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 641px) and (max-width: 1199px) {
+  .handoffDiagram[data-homepage-coordinate-layout='desktop'],
+  .transitionDiagram[data-homepage-coordinate-layout='desktop'] {
+    display: none;
+  }
+
+  .handoffDiagram[data-homepage-coordinate-layout='medium'],
+  .transitionDiagram[data-homepage-coordinate-layout='medium'] {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    --homepage-mobile-axis-inset: 3.077vw;
+  }
+
+  .handoff {
+    height: 136px;
+  }
+
+  .handoffDiagram[data-homepage-coordinate-layout='desktop'],
+  .handoffDiagram[data-homepage-coordinate-layout='medium'],
+  .transitionDiagram[data-homepage-coordinate-layout='desktop'],
+  .transitionDiagram[data-homepage-coordinate-layout='medium'] {
+    display: none;
+  }
+
+  .handoffDiagram[data-homepage-coordinate-layout='mobile'],
+  .transitionDiagram[data-homepage-coordinate-layout='mobile'] {
+    display: block;
+  }
+
+  .section {
+    padding: 0 20px 72px;
+  }
+
+  .transition {
+    right: 0;
+    left: 0;
+    width: 100vw;
+    height: 280px;
+    transform: none;
+  }
+
+  .transitionDiagram [data-signal-lens-transition-path] {
+    display: none;
+  }
+
+  .transitionDiagram [data-signal-lens-mobile-convergence-path],
+  .mobileObservationAxis,
+  .mobileCoordinateConnector {
+    display: block;
+  }
+
+  .mobileObservationAxis {
+    position: absolute;
+    top: 0;
+    right: var(--homepage-mobile-axis-inset);
+    bottom: 0;
+    z-index: 0;
+    width: 1px;
+    opacity: 0.86;
+    background: var(--color-text-primary);
+  }
+
+  .content {
+    padding-top: 32px;
+  }
+
+  .coordinates {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin-top: 112px;
+    margin-right: calc(var(--homepage-mobile-axis-inset) - 20px);
+  }
+
+  .coordinates li {
+    padding-right: 8px;
+    border-top: 0;
+  }
+
+  .mobileCoordinateConnector {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 0;
+    border-top: var(--border-width-hairline) solid var(--border-strong);
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "living-observatory",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.14.0 <25",
+    "npm": ">=11.9.0 <12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run validate:content && npm run validate:assets && next build",
+    "validate:content": "tsx -e \"import { assertContentReadiness } from './src/content/validation'; import { contentRegistry } from './src/content/examples'; assertContentReadiness(contentRegistry);\"",
+    "validate:assets": "tsx -e \"import { assertAssetGovernance } from './src/assets/validation'; import { assetRegistry, pendingAssetIntakes } from './src/assets/registry'; import { contentRegistry } from './src/content/examples'; assertAssetGovernance({ assets: assetRegistry, pendingIntakes: pendingAssetIntakes, assetReferences: contentRegistry.assets, observations: contentRegistry.observations });\"",
+    "validate:homepage-export": "node scripts/verify-homepage-export.mjs",
+    "start": "next start",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:all": "npm run lint && npm run format:check && npm run test && npm run test:e2e && npm run build"
+  },
+  "dependencies": {
+    "next": "^16.2.11",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.62.0",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^10.8.0",
+    "prettier": "^3.8.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.65.0",
+    "vitest": "^4.1.10"
+  }
+}

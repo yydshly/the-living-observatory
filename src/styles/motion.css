@@ -1,0 +1,118 @@
+@layer observatory.motion {
+  :root {
+    --duration-micro: 120ms;
+    --duration-micro-min: 100ms;
+    --duration-micro-max: 140ms;
+    --duration-ui: 240ms;
+    --duration-ui-min: 220ms;
+    --duration-ui-max: 260ms;
+    --duration-spatial: 1.2s;
+    --duration-spatial-min: 0.4s;
+    --duration-spatial-max: 2s;
+    --duration-ambient: 4s;
+    --duration-ambient-min: 4s;
+    --duration-ambient-max: 8s;
+    --ease-observe: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-instrument: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .motion-entrance {
+    animation: observatory-entrance var(--duration-spatial) var(--ease-observe) both;
+  }
+
+  .motion-reveal {
+    animation: observatory-reveal var(--duration-ui) var(--ease-instrument) both;
+  }
+
+  .motion-transition {
+    transition:
+      opacity var(--duration-ui) var(--ease-observe),
+      transform var(--duration-ui) var(--ease-observe);
+  }
+
+  .motion-ambient {
+    animation: observatory-breathe var(--duration-ambient) ease-in-out infinite;
+  }
+
+  .motion-breathe {
+    animation-name: observatory-breathe;
+  }
+
+  .motion-scan {
+    animation-name: observatory-scan;
+  }
+
+  .motion-resonate {
+    animation-name: observatory-resonate;
+  }
+
+  .motion-sequence {
+    animation-name: observatory-sequence;
+  }
+
+  .motion-converge {
+    animation-name: observatory-converge;
+  }
+
+  @keyframes observatory-entrance {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-3));
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes observatory-reveal {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes observatory-breathe {
+    50% {
+      opacity: 0.82;
+    }
+  }
+
+  @keyframes observatory-scan {
+    to {
+      background-position: 100% 0;
+    }
+  }
+
+  @keyframes observatory-resonate {
+    50% {
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes observatory-sequence {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes observatory-converge {
+    to {
+      letter-spacing: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      scroll-behavior: auto !important;
+      transition: none !important;
+    }
+  }
+}
