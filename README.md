@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000/en`, `http://localhost:3000/zh`, or `http://localhost:3000/en/index`. Each route is deliberately an empty document shell at this stage.
+Open `http://localhost:3000/en`, `http://localhost:3000/zh`, or `http://localhost:3000/en/index`.
 
 ## Quality commands
 
@@ -37,4 +37,4 @@ npm run build
 npm run build
 ```
 
-The application is configured for static export. Deploy the contents of `out/` to a static hosting provider; `next start` does not serve static export output.
+The application is configured for static export. GitHub Actions builds and deploys `main` to GitHub Pages. Local builds remain rooted at `/`; GitHub Pages builds use the repository path prefix automatically. `next start` does not serve static export output.

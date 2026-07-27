@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import type { Observation } from '../../content/schema';
+import { withSiteBasePath } from '../../lib/site-path';
 import type { HomepageContent } from './content';
 import { PublicObservationsZeroState } from './PublicObservationsZeroState';
 import styles from './HomepageZeroStates.module.css';
@@ -32,7 +33,10 @@ export function PublicObservationRecords({
               <p className={styles.recordId}>{record.missionId}</p>
               <h3>{record.projectName[content.locale]}</h3>
               <p className={styles.body}>{record.sections.signal[content.locale]}</p>
-              <a className={styles.recordLink} href={`/observations/${record.slug}`}>
+              <a
+                className={styles.recordLink}
+                href={withSiteBasePath(`/observations/${record.slug}`)}
+              >
                 {content.observations.recordLinkLabel}
               </a>
             </li>

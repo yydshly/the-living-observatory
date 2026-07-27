@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 import { SignalLensInstrument } from './SignalLensInstrument';
 import { SignalLensHandoffPaths, signalLensOpticalContract } from './SignalLensCoordinateGeometry';
+import { withSiteBasePath } from '../../lib/site-path';
 import styles from './SignalLensHero.module.css';
 import { startSignalLensEntrance, type SignalLensEntrancePhase } from './signalLensEntrance';
 
@@ -149,7 +150,7 @@ export function SignalLensHero() {
           aria-label="THE LIVING OBSERVATORY"
           className={styles.wordmark}
           data-signal-lens-wordmark
-          href="/visual-lab/signal-lens"
+          href={withSiteBasePath('/visual-lab/signal-lens')}
         >
           <span aria-hidden="true" className={styles.wordmarkFull}>
             THE LIVING OBSERVATORY

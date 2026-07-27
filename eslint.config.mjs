@@ -5,6 +5,7 @@ export default tseslint.config(
   {
     ignores: [
       '.next/**',
+      '.worktrees/**',
       'coverage/**',
       'node_modules/**',
       'out/**',

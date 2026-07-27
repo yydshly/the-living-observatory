@@ -11,7 +11,7 @@ test.describe('internal observation index', () => {
     );
   });
 
-  test('renders one ready record and four pending records without exposing pending routes publicly', async ({
+  test('renders four ready records and one pending record without exposing pending routes publicly', async ({
     page,
   }) => {
     const response = await page.goto('/observations');
@@ -20,13 +20,13 @@ test.describe('internal observation index', () => {
     await expect(
       page.locator('main[data-route-shell="internal-observation-index"]'),
     ).toBeAttached();
-    await expect(page.getByText('Ready 1', { exact: true })).toBeAttached();
-    await expect(page.getByText('Pending 4', { exact: true })).toBeAttached();
+    await expect(page.getByText('Ready 4', { exact: true })).toBeAttached();
+    await expect(page.getByText('Pending 1', { exact: true })).toBeAttached();
     await expect(page.getByText('Draft 0', { exact: true })).toBeAttached();
     await expect(page.locator('ol > li')).toHaveCount(5);
     await expect(
       page.getByText('Pending — source material and publication approval required'),
-    ).toHaveCount(4);
+    ).toHaveCount(1);
     await expect(page.locator('a[href="/observations/companion-habitat"]')).toHaveCount(0);
     await expect(page.locator('a')).toHaveCount(0);
 

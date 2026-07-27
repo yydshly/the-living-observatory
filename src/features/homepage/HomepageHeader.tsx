@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 
 import { FocusRing } from '../../components/ui/FocusRing';
 import { SkipLinks } from '../../components/ui/SkipLinks';
+import { withSiteBasePath } from '../../lib/site-path';
 import type { HomepageContent, HomepageLocale } from './content';
 import styles from './HomepageHero.module.css';
 
@@ -22,7 +23,9 @@ const publicHomepageHashes = new Set([
 ]);
 
 export function getHomepageLocaleHref(locale: HomepageLocale, hash?: string): string {
-  return publicHomepageHashes.has(hash ?? '') ? `/${locale}${hash}` : `/${locale}`;
+  return withSiteBasePath(
+    publicHomepageHashes.has(hash ?? '') ? `/${locale}${hash}` : `/${locale}`,
+  );
 }
 
 export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): ReactElement {
@@ -63,7 +66,7 @@ export function HomepageHeader({ locale, navigation }: HomepageHeaderProps): Rea
             aria-label="THE LIVING OBSERVATORY"
             className={styles.wordmark}
             data-homepage-header-control
-            href={`/${locale}`}
+            href={withSiteBasePath(`/${locale}`)}
           >
             <span className={styles.wordmarkFull} data-homepage-wordmark-full>
               THE LIVING OBSERVATORY

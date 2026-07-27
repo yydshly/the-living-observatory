@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import type { FieldNote } from '../../content/schema';
+import { withSiteBasePath } from '../../lib/site-path';
 import type { HomepageContent } from './content';
 import { FieldNotesZeroState } from './FieldNotesZeroState';
 import styles from './HomepageZeroStates.module.css';
@@ -33,7 +34,10 @@ export function PublicFieldNoteRecords({
               <p className={styles.recordId}>{record.id}</p>
               <h3>{record.title[content.locale]}</h3>
               <p className={styles.body}>{record.abstract[content.locale]}</p>
-              <a className={styles.recordLink} href={`/field-notes/${record.slug}`}>
+              <a
+                className={styles.recordLink}
+                href={withSiteBasePath(`/field-notes/${record.slug}`)}
+              >
                 {content.fieldNotes.recordLinkLabel}
               </a>
             </li>
