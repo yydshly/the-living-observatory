@@ -8,6 +8,10 @@ import { getPublicFieldNotes, getPublicObservations } from '../../src/content/ac
 
 const examplesPath = path.resolve(process.cwd(), 'src/content/examples.ts');
 const researchDirectory = path.resolve(process.cwd(), 'docs/research');
+const publicationCandidatesPath = path.join(
+  researchDirectory,
+  'phase-2-source-records-publication-candidates.md',
+);
 const aiFrontierRadarReadmeUrl =
   'https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md';
 
@@ -50,6 +54,11 @@ const readMcp2099AgentConsoleResearchDocument = (
   const documentPath = path.join(researchDirectory, name);
   return fs.existsSync(documentPath) ? fs.readFileSync(documentPath, 'utf8') : '';
 };
+
+const readPublicationCandidates = (): string =>
+  fs.existsSync(publicationCandidatesPath)
+    ? fs.readFileSync(publicationCandidatesPath, 'utf8')
+    : '';
 
 type SourceSnapshot = {
   repository: string;
@@ -142,6 +151,41 @@ const referencesPhase2SourceRecords = (node: ts.Node): boolean => {
 };
 
 describe('Phase 2 source-record boundary', () => {
+  it('records the three source-bound publication candidates and keeps OH-03 pending', () => {
+    const candidates = readPublicationCandidates();
+
+    expect(candidates).toContain('# Phase 2 Source Records Publication Candidates');
+    expect(candidates).toContain('OH-02');
+    expect(candidates).toContain('ai-frontier-radar');
+    expect(candidates).toContain('oh02-ai-frontier-radar-readme');
+    expect(candidates).toContain('OH-04');
+    expect(candidates).toContain('video-capability-lab');
+    expect(candidates).toContain('oh04-video-capability-lab-readme');
+    expect(candidates).toContain('oh04-chalk-news-video-readme');
+    expect(candidates).toContain('OH-05');
+    expect(candidates).toContain('mcp-2099-agent-console');
+    expect(candidates).toContain('oh05-mcp-2099-agent-console-readme');
+    expect(candidates).toContain('OH-03');
+    expect(candidates).toContain('Pending — not public');
+
+    for (const gate of [
+      'Bilingual narrative',
+      'Commit-pinned source',
+      'Registered evidence asset',
+      'Public availability',
+      'Asset governance',
+      'Technical limits',
+      'Excluded claims',
+    ]) {
+      expect(candidates).toContain(gate);
+    }
+
+    expect(candidates).toContain('No media assets or performance metrics are included.');
+    expect(candidates).toContain(
+      'Source-record visibility is not a runtime-completeness endorsement.',
+    );
+  });
+
   it('keeps OH-05 Local Mock evidence bilingual and distinguishes future remote integration', () => {
     const documents = mcp2099AgentConsoleResearchDocuments.map(
       readMcp2099AgentConsoleResearchDocument,
