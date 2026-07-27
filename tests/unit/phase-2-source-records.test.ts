@@ -30,13 +30,11 @@ const stringProperty = (node: ts.ObjectLiteralExpression, name: string): string 
   return property.initializer.text;
 };
 
+const sourceModuleFromText = (sourceText: string): ts.SourceFile =>
+  ts.createSourceFile(examplesPath, sourceText, ts.ScriptTarget.Latest, true);
+
 const sourceModule = (): ts.SourceFile =>
-  ts.createSourceFile(
-    examplesPath,
-    fs.readFileSync(examplesPath, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  );
+  sourceModuleFromText(fs.readFileSync(examplesPath, 'utf8'));
 
 const phase2SourceRecordsDeclaration = (): ts.VariableDeclaration => {
   const sourceFile = sourceModule();
@@ -81,7 +79,9 @@ const phase2SourceRecords = (): SourceSnapshot[] => {
 };
 
 const isExported = (node: ts.Node): boolean =>
-  (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) !== 0;
+  (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) !== 0 ||
+  ts.isExportDeclaration(node) ||
+  ts.isExportAssignment(node);
 
 const referencesPhase2SourceRecords = (node: ts.Node): boolean => {
   let referenceFound = false;
@@ -153,6 +153,17 @@ describe('Phase 2 source-record boundary', () => {
     expect(sourceModule().statements.filter(isExported).some(referencesPhase2SourceRecords)).toBe(
       false,
     );
+  });
+
+  it.each([
+    ['named export lists', 'const phase2SourceRecords = [];\nexport { phase2SourceRecords };'],
+    ['default exports', 'const phase2SourceRecords = [];\nexport default phase2SourceRecords;'],
+  ])('recognizes phase2SourceRecords in %s', (_exportForm, sourceText) => {
+    expect(
+      sourceModuleFromText(sourceText)
+        .statements.filter(isExported)
+        .some(referencesPhase2SourceRecords),
+    ).toBe(true);
   });
 
   it('does not create a public source path or public status change for Phase 2 candidates', () => {
