@@ -230,21 +230,21 @@ test.describe('Homepage responsive geometry', () => {
 
     await page.goto('/en');
     expect(
-      await page.locator('#public-observations-zero-heading').evaluate(
-        (heading) => getComputedStyle(heading).overflowWrap,
-      ),
+      await page
+        .locator('#public-observations-zero-heading')
+        .evaluate((heading) => getComputedStyle(heading).overflowWrap),
     ).toBe('normal');
     expect(
-      await page.locator('#field-notes-zero-heading').evaluate(
-        (heading) => getComputedStyle(heading).overflowWrap,
-      ),
+      await page
+        .locator('#field-notes-zero-heading')
+        .evaluate((heading) => getComputedStyle(heading).overflowWrap),
     ).toBe('anywhere');
 
     await page.goto('/zh');
     expect(
-      await page.locator('#public-observations-zero-heading').evaluate(
-        (heading) => getComputedStyle(heading).overflowWrap,
-      ),
+      await page
+        .locator('#public-observations-zero-heading')
+        .evaluate((heading) => getComputedStyle(heading).overflowWrap),
     ).toBe('anywhere');
   });
 
