@@ -1,0 +1,28 @@
+# AI Frontier Radar claim matrix (internal, non-public)
+
+- **Mission / 任务编号:** `OH-02`
+- **Only factual source / 唯一事实来源:** [README.md at `bcbcf66adbd6fbd17ce922498ded37af303de823`](https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md)
+- **Use / 用途:** editorial claim control for a future review; not a public Observation or product description. 用于未来审阅的编辑声明控制；不是公开 Observation 或产品描述。
+
+## Claim matrix / 声明矩阵
+
+| Proposed claim / 拟议陈述                                                                                                                                                      | Label / 标签   | Evidence and rationale / 证据与理由                                                                                                                                                                  | Public-narrative treatment / 公开叙事处理                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| The reviewed README identifies this snapshot as “V1.0-beta First Usable Loop.” 已审阅 README 将此快照标为“V1.0-beta 第一可用闭环版（First Usable Loop）”。                     | `Confirmed`    | `AFR-E-001`; the exact stage wording appears in the pinned `README.md`. This confirms document content only. 精确阶段表述出现在固定 `README.md` 中；仅确认文档内容。                                 | May appear only as a source-bounded README statement. 只能作为有来源边界的 README 表述出现。                                |
+| The reviewed README says the loop is suitable for personal local use and is not positioned as a public SaaS. 已审阅 README 说明该闭环适合个人本地使用，且暂不定位为公开 SaaS。 | `Confirmed`    | `AFR-E-003`; this is the README’s stated positioning boundary, not a deployment or audience measurement. 这是 README 的定位边界，不是部署或受众测量。                                                | May appear with the same local and non-SaaS limit. 可出现，但必须保留本地与非 SaaS 的边界。                                 |
+| The listed source-to-InsightCard stages work as described in a live environment. 所列从来源到 InsightCard 的阶段会在运行环境中按描述工作。                                     | `Partial`      | `AFR-E-002`; the staged workflow is documented, but this package has not independently run it or observed its output. 工作流被记录，但本证据包未独立运行或观察输出。                                 | Rephrase as “the README documents”; do not claim verified runtime behavior. 改写为“README 记录”；不得声称已验证运行时行为。 |
+| Daily radar and voice broadcast are completed capabilities. 每日雷达与语音播报是已完成的能力。                                                                                 | `Hypothesis`   | `AFR-E-004` records product directions only, and voice is explicitly a later reserved direction. It does not establish completion. 仅记录产品方向，且语音被明确为后续预留方向；不能证明已完成。      | Exclude from the public narrative draft. 从公开叙事草稿中排除。                                                             |
+| The project provides global coverage or all AI news. 该项目提供全球覆盖或所有 AI 新闻。                                                                                        | `Not verified` | No statement in the pinned README establishes universal scope or completeness. 固定 README 没有建立普遍范围或完整性的陈述。                                                                          | Do not publish. 不得发布。                                                                                                  |
+| The project continuously or in real time monitors information. 该项目持续或实时监测信息。                                                                                      | `Not verified` | The pinned README does not independently establish a continuous or real-time operating mode. 固定 README 未独立建立持续或实时的运行模式。                                                            | Do not publish. 不得发布。                                                                                                  |
+| The project is a public SaaS. 该项目是公开 SaaS。                                                                                                                              | `Not verified` | `AFR-E-003` states the inverse positioning boundary: the README says it is not positioned as public SaaS. README 明确了相反的定位边界：不定位为公开 SaaS。                                           | Do not publish. 不得发布。                                                                                                  |
+| The project has user adoption, business value, reliability, or observed user outcomes. 该项目拥有用户采用、商业价值、可靠性或已观察到的用户结果。                              | `Not verified` | The pinned README source used here supplies no user research, metrics, reliability study, or observed-outcome evidence. 本处使用的固定 README 来源未提供用户研究、指标、可靠性研究或已观察结果证据。 | Do not publish. 不得发布。                                                                                                  |
+
+## Editorial rule / 编辑规则
+
+Documented V1.0-beta, local-use, and First Usable Loop wording is source
+evidence only. It is not a substitute for independent verification. 已记录的
+V1.0-beta、本地使用和 First Usable Loop 表述只是来源证据，不能替代独立验证。
+
+Future daily-radar and voice directions remain `Hypothesis` or `Not verified`.
+They are not part of the seven-part public narrative draft. 未来的每日雷达和语音方向保持为
+`Hypothesis` 或 `Not verified`，不属于七部分公开叙事草稿。

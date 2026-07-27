@@ -7,6 +7,18 @@ import { contentRegistry, pendingObservations } from '../../src/content/examples
 import { getPublicFieldNotes, getPublicObservations } from '../../src/content/access';
 
 const examplesPath = path.resolve(process.cwd(), 'src/content/examples.ts');
+const researchDirectory = path.resolve(process.cwd(), 'docs/research');
+const aiFrontierRadarReadmeUrl =
+  'https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md';
+
+const aiFrontierRadarResearchDocuments = [
+  'ai-frontier-radar-evidence-map.md',
+  'ai-frontier-radar-claim-matrix.md',
+  'ai-frontier-radar-narrative-draft.md',
+] as const;
+
+const readResearchDocument = (name: (typeof aiFrontierRadarResearchDocuments)[number]): string =>
+  fs.readFileSync(path.join(researchDirectory, name), 'utf8');
 
 type SourceSnapshot = {
   repository: string;
@@ -99,6 +111,40 @@ const referencesPhase2SourceRecords = (node: ts.Node): boolean => {
 };
 
 describe('Phase 2 source-record boundary', () => {
+  it('keeps OH-02 research records bilingual, traceable, and source-bounded', () => {
+    const documents = aiFrontierRadarResearchDocuments.map(readResearchDocument);
+    const [evidenceMap, claimMatrix, narrativeDraft] = documents;
+    const combinedDocuments = documents.join('\n');
+
+    expect(combinedDocuments).toContain('OH-02');
+    expect(combinedDocuments).toContain(aiFrontierRadarReadmeUrl);
+    expect(combinedDocuments).toContain('bcbcf66adbd6fbd17ce922498ded37af303de823');
+    expect(evidenceMap).toContain('AFR-E-001');
+    expect(evidenceMap).toContain('AFR-E-002');
+    expect(evidenceMap).toContain('AFR-E-003');
+    expect(claimMatrix).toContain('Confirmed');
+    expect(claimMatrix).toContain('Partial');
+    expect(claimMatrix).toContain('Hypothesis');
+    expect(claimMatrix).toContain('Not verified');
+
+    for (const sectionName of [
+      'Signal',
+      'Question',
+      'Hypothesis',
+      'Experiment',
+      'Experience',
+      'Discovery',
+      'Next Unknown',
+    ]) {
+      expect(narrativeDraft).toContain(`## ${sectionName}`);
+    }
+
+    for (const document of documents) {
+      expect(document).toMatch(/[A-Za-z]{4,}/);
+      expect(document).toMatch(/[\u4e00-\u9fff]/);
+    }
+  });
+
   it('keeps the approved commit-pinned README snapshots private and exact', () => {
     const records = phase2SourceRecords();
 
