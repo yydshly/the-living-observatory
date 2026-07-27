@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest';
 import ObservationIndexPage, { metadata } from '../../app/observations/page';
 import IndexPage from '../../app/[locale]/index/page';
 import LocaleHomePage from '../../app/[locale]/page';
-import { contentRegistry, pendingObservations } from '../../src/content/examples';
+import {
+  contentRegistry,
+  desktopGirlfriendObservation,
+  pendingObservations,
+} from '../../src/content/examples';
 import {
   buildObservationIndexEntries,
   resolveObservationDetailAccess,
@@ -24,7 +28,7 @@ const questionsByMissionId = [
 ] as const;
 
 describe('internal observation index route', () => {
-  it('renders the complete pending registry with its bounded research framing', () => {
+  it('renders the ready public record and pending registry with bounded research framing', () => {
     const markup = renderToStaticMarkup(createElement(ObservationIndexPage));
 
     expect(metadata.robots).toBe('noindex,nofollow');
@@ -32,8 +36,8 @@ describe('internal observation index route', () => {
     expect(metadata.description).toContain('Internal status-first registry');
     expect(markup).toContain('data-route-shell="internal-observation-index"');
     expect(markup).toContain('id="observation-index-content"');
-    expect(markup).toContain('Ready 0');
-    expect(markup).toContain('Pending 5');
+    expect(markup).toContain('Ready 1');
+    expect(markup).toContain('Pending 4');
     expect(markup).toContain('Draft 0');
     expect(markup).toContain('current Registry counts, not future claims');
     expect(markup).toContain('<ol');
@@ -47,10 +51,10 @@ describe('internal observation index route', () => {
       'OH-05',
     ]);
     expect(entries.map((entry) => entry.slug)).toEqual(
-      pendingObservations.map((entry) => entry.slug),
+      [desktopGirlfriendObservation, ...pendingObservations].map((entry) => entry.slug),
     );
     expect(entries.map((entry) => entry.accessState)).toEqual([
-      'pending',
+      'ready',
       'pending',
       'pending',
       'pending',
@@ -80,17 +84,24 @@ describe('internal observation index route', () => {
     expect(markup.match(/Design Specification research framing only/g)).toHaveLength(5);
     expect(
       markup.match(/Pending — source material and publication approval required/g),
-    ).toHaveLength(5);
-    expect(markup).toContain('Open internal prototype');
-    expect(markup).toContain('remains pending and is not a public project page');
+    ).toHaveLength(4);
+    expect(markup).not.toContain('Open internal prototype');
+    expect(markup).not.toContain('remains pending and is not a public project page');
     expect(markup.match(/Detail unavailable while pending/g)).toHaveLength(4);
-    expect(markup.match(/<a\b/g)).toHaveLength(1);
-    expect(markup).toContain('href="/observations/companion-habitat"');
+    expect(markup).not.toMatch(/<a\b/);
+    expect(markup).not.toContain('href="/observations/companion-habitat"');
     expect(markup).not.toMatch(/<(?:img|video|audio)\b/i);
     expect(markup).not.toMatch(/https?:\/\//i);
   });
 
   it('allows only explicitly configured pending prototype access', () => {
+    expect(
+      resolveObservationDetailAccess({
+        accessState: 'ready',
+        missionId: 'OH-01',
+        slug: 'desktop-girlfriend',
+      }),
+    ).toEqual({ kind: 'future-observation', href: '/observations/desktop-girlfriend' });
     expect(
       resolveObservationDetailAccess({
         accessState: 'pending',
@@ -123,19 +134,32 @@ describe('internal observation index route', () => {
     ).toEqual({ kind: 'future-observation', href: '/observations/future-observation' });
   });
 
-  it('keeps the underlying registry pending and the public Homepage isolated', async () => {
+  it('keeps pending records internal while exposing only OH-01 on the public Homepage', async () => {
     expect(contentRegistry.observations).toHaveLength(5);
+    expect(desktopGirlfriendObservation).toMatchObject({
+      missionId: 'OH-01',
+      readiness: 'ready',
+      publicationStatus: 'published',
+    });
+    expect(pendingObservations.map((observation) => observation.missionId)).toEqual([
+      'OH-02',
+      'OH-03',
+      'OH-04',
+      'OH-05',
+    ]);
+    expect(pendingObservations.every((observation) => observation.readiness === 'pending')).toBe(
+      true,
+    );
     expect(
-      contentRegistry.observations.every((observation) => observation.readiness === 'pending'),
-    ).toBe(true);
-    expect(contentRegistry.assets).toEqual([]);
+      contentRegistry.assets.filter((asset) => asset.associatedObservationIds.includes('OH-01')),
+    ).toMatchObject([{ publicationStatus: 'published' }]);
 
     const publicMarkup = renderToStaticMarkup(
       await LocaleHomePage({ params: Promise.resolve({ locale: 'en' }) }),
     );
 
     expect(publicMarkup).toContain('data-route-shell="locale-home"');
-    expect(publicMarkup).not.toContain('/observations');
+    expect(publicMarkup).toContain('/observations/desktop-girlfriend');
     expect(publicMarkup).not.toContain('/observations/companion-habitat');
 
     try {

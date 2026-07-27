@@ -6,21 +6,20 @@ import LocaleHomePage from '../../app/[locale]/page';
 import { contentRegistry } from '../../src/content/examples';
 
 describe('internal observation prototype isolation', () => {
-  it('keeps OH-01 pending and leaves the public Homepage without the direct route', async () => {
+  it('keeps only OH-01 public while pending records remain absent from the Homepage', async () => {
     expect(
-      contentRegistry.observations.some(
-        (observation) => observation.missionId === 'OH-01' && observation.readiness === 'ready',
-      ),
-    ).toBe(false);
+      contentRegistry.observations.find((observation) => observation.missionId === 'OH-01'),
+    ).toMatchObject({ readiness: 'ready', publicationStatus: 'published' });
     expect(
       contentRegistry.assets.filter((asset) => asset.associatedObservationIds.includes('OH-01')),
-    ).toEqual([]);
+    ).toMatchObject([{ publicationStatus: 'published' }]);
 
     const markup = renderToStaticMarkup(
       await LocaleHomePage({ params: Promise.resolve({ locale: 'en' }) }),
     );
 
     expect(markup).toContain('data-route-shell="locale-home"');
+    expect(markup).toContain('/observations/desktop-girlfriend');
     expect(markup).not.toContain('/observations/companion-habitat');
 
     try {

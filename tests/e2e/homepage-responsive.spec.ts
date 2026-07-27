@@ -196,18 +196,21 @@ test.describe('Homepage responsive geometry', () => {
     }
   });
 
-  test('wraps English PUBLIC OBSERVATIONS only at word boundaries on mobile', async ({ page }) => {
+  test('wraps the English public Observation heading only at word boundaries on mobile', async ({
+    page,
+  }) => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/en');
 
       const observationLineTops = await page
-        .locator('#public-observations-zero-heading')
+        .locator('#public-observations-heading')
         .evaluate((heading) => {
           const text = heading.textContent ?? '';
-          const start = text.indexOf('OBSERVATIONS');
+          const observationWord = 'Observations';
+          const start = text.indexOf(observationWord);
 
-          return Array.from({ length: 'OBSERVATIONS'.length }, (_, offset) => {
+          return Array.from({ length: observationWord.length }, (_, offset) => {
             const range = document.createRange();
             range.setStart(heading.firstChild!, start + offset);
             range.setEnd(heading.firstChild!, start + offset + 1);
@@ -220,6 +223,7 @@ test.describe('Homepage responsive geometry', () => {
 
       expect([...new Set(observationLineTops.map((top) => Math.round(top)))]).toHaveLength(1);
       expect(documentWidth).toBeLessThanOrEqual(width);
+      await expect(page.locator('#public-observations-zero-heading')).toHaveCount(0);
     }
   });
 
@@ -245,7 +249,7 @@ test.describe('Homepage responsive geometry', () => {
     expect(requiredBox(await headline.boundingBox()).height).toBeGreaterThan(0);
   });
 
-  test('limits word-preserving observation heading behavior to English public observations', async ({
+  test('limits word-preserving heading behavior to English public observations', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 844 });
@@ -253,19 +257,19 @@ test.describe('Homepage responsive geometry', () => {
     await page.goto('/en');
     expect(
       await page
-        .locator('#public-observations-zero-heading')
+        .locator('#public-observations-heading')
         .evaluate((heading) => getComputedStyle(heading).overflowWrap),
     ).toBe('normal');
     expect(
       await page
-        .locator('#field-notes-zero-heading')
+        .locator('#public-field-notes-heading')
         .evaluate((heading) => getComputedStyle(heading).overflowWrap),
     ).toBe('anywhere');
 
     await page.goto('/zh');
     expect(
       await page
-        .locator('#public-observations-zero-heading')
+        .locator('#public-observations-heading')
         .evaluate((heading) => getComputedStyle(heading).overflowWrap),
     ).toBe('anywhere');
   });
