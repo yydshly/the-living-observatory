@@ -2,12 +2,18 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import * as observationRoute from '../../app/observations/[slug]/page';
 import ObservationPrototypePage, {
   generateMetadata,
   generateStaticParams,
 } from '../../app/observations/[slug]/page';
 
 describe('observation detail route', () => {
+  it('uses dynamic metadata as its only page metadata export', () => {
+    expect(observationRoute).toHaveProperty('generateMetadata');
+    expect(observationRoute).not.toHaveProperty('metadata');
+  });
+
   it('keeps the Companion Habitat research surface internal and noindexed', async () => {
     expect(generateStaticParams()).toContainEqual({ slug: 'companion-habitat' });
     expect(

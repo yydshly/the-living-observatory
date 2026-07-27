@@ -18,7 +18,7 @@ const companionHabitat = {
   ],
 };
 
-export const metadata: Metadata = {
+const internalMetadata: Metadata = {
   title: 'OH-01 internal observation prototype',
   description: 'Internal, source-bounded research review for a pending observation.',
   robots: {
@@ -47,7 +47,7 @@ export async function generateMetadata({
   }
 
   if (slug === 'companion-habitat') {
-    return metadata;
+    return internalMetadata;
   }
 
   notFound();
