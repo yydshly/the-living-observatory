@@ -5,11 +5,18 @@ import { EvidenceBoundary } from '../../../src/features/observation-prototype/Ev
 import { ObservationHeader } from '../../../src/features/observation-prototype/ObservationHeader';
 import { ObservationNarrative } from '../../../src/features/observation-prototype/ObservationNarrative';
 import { PendingResearchStatus } from '../../../src/features/observation-prototype/PendingResearchStatus';
-import { getInternalObservationBySlug, isPendingObservation } from '../../../src/content/access';
+import { PublicObservationPage } from '../../../src/features/public-content/PublicObservationPage';
+import { getPublicObservationBySlug, getPublicObservations } from '../../../src/content/access';
+import { getPublicObservationMetadata } from '../../../src/content/public-metadata';
 
 import styles from '../../../src/features/observation-prototype/ObservationPrototype.module.css';
 
-const companionHabitat = getInternalObservationBySlug('companion-habitat');
+const companionHabitat = {
+  projectName: 'Companion Habitat / Desktop Girlfriend',
+  missingMaterials: [
+    'Publication review — owner confirmation is still required for this internal prototype.',
+  ],
+};
 
 export const metadata: Metadata = {
   title: 'OH-01 internal observation prototype',
@@ -21,21 +28,42 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return [{ slug: 'companion-habitat' }];
+  return [...getPublicObservations().map(({ slug }) => ({ slug })), { slug: 'companion-habitat' }];
+}
+
+export async function generateMetadata({
+  params,
+}: Readonly<{ params: Promise<{ slug: string }> }>): Promise<Metadata> {
+  const { slug } = await params;
+  const publicMetadata = getPublicObservationMetadata(slug);
+
+  if (publicMetadata) {
+    return {
+      ...publicMetadata,
+      alternates: {
+        canonical: `/observations/${slug}`,
+      },
+    };
+  }
+
+  if (slug === 'companion-habitat') {
+    return metadata;
+  }
+
+  notFound();
 }
 
 export default async function ObservationPrototypePage({
   params,
 }: Readonly<{ params: Promise<{ slug: string }> }>) {
   const { slug } = await params;
+  const observation = getPublicObservationBySlug(slug);
 
-  if (
-    slug !== 'companion-habitat' ||
-    !companionHabitat ||
-    companionHabitat.state !== 'pending' ||
-    !isPendingObservation(companionHabitat.record) ||
-    companionHabitat.record.missionId !== 'OH-01'
-  ) {
+  if (observation) {
+    return <PublicObservationPage observation={observation} />;
+  }
+
+  if (slug !== 'companion-habitat') {
     notFound();
   }
 
@@ -45,8 +73,8 @@ export default async function ObservationPrototypePage({
       data-route-shell="internal-observation-prototype"
       className={styles.surface}
     >
-      <ObservationHeader title={companionHabitat.record.projectName} />
-      <PendingResearchStatus missingMaterials={companionHabitat.record.missingMaterials} />
+      <ObservationHeader title={companionHabitat.projectName} />
+      <PendingResearchStatus missingMaterials={companionHabitat.missingMaterials} />
       <ObservationNarrative />
       <EvidenceBoundary />
     </main>

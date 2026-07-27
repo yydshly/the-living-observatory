@@ -55,6 +55,7 @@ const assetsFor = (missionId: string): AssetReference[] =>
     truthType: 'real',
     altText: localized(`${missionId} ${kind}`),
     captionTranscriptState: 'not-required',
+    containsSpokenContent: false,
     path: `/assets/${missionId}-${kind}.jpg`,
   }));
 
@@ -74,6 +75,7 @@ const noteFor = (missionId: string): FieldNote => ({
 const unlinkedPublishedNote = (): FieldNote => ({
   ...noteFor('OBS-PUBLIC'),
   id: 'OBS-PUBLIC-unlinked-note',
+  slug: 'obs-public-unlinked-note',
   relatedObservationIds: [],
 });
 
@@ -182,16 +184,31 @@ describe('public and internal content boundary', () => {
     });
   });
 
-  it('builds the sitemap from public roots and publishable observations only', async () => {
+  it('builds the sitemap from public roots and published public detail records only', async () => {
     const { buildSitemapEntries } = await import('../../app/sitemap');
     const { createContentAccess } = await import('../../src/content/access');
     const currentUrls = buildSitemapEntries().map(({ url }: { url: string }) => url);
+    const fixtureAccess = createContentAccess(fixtureRegistry());
     const fixtureUrls = buildSitemapEntries(
-      createContentAccess(fixtureRegistry()).getPublicObservations(),
+      fixtureAccess.getPublicObservations(),
+      fixtureAccess.getPublicFieldNotes(),
     ).map(({ url }: { url: string }) => url);
 
-    expect(currentUrls).toEqual(['/', '/en', '/zh', '/observations/desktop-girlfriend']);
-    expect(fixtureUrls).toEqual(['/', '/en', '/zh', '/observations/public-observation']);
+    expect(currentUrls).toEqual([
+      '/',
+      '/en',
+      '/zh',
+      '/observations/desktop-girlfriend',
+      '/field-notes/desktop-girlfriend-source-record',
+    ]);
+    expect(fixtureUrls).toEqual([
+      '/',
+      '/en',
+      '/zh',
+      '/observations/public-observation',
+      '/field-notes/obs-public-note',
+      '/field-notes/obs-public-unlinked-note',
+    ]);
     expect(fixtureUrls).not.toContain('/en/index');
     expect(fixtureUrls).not.toContain('/zh/index');
     expect(fixtureUrls).not.toContain('/observations');
@@ -199,5 +216,7 @@ describe('public and internal content boundary', () => {
     expect(fixtureUrls).not.toContain('/observations/pending-observation');
     expect(fixtureUrls).not.toContain('/observations/draft-observation');
     expect(fixtureUrls).not.toContain('/observations/unlisted-observation');
+    expect(fixtureUrls).not.toContain('/field-notes/obs-draft-note');
+    expect(fixtureUrls).not.toContain('/field-notes/obs-unlisted-note');
   });
 });

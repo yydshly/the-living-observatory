@@ -3,14 +3,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import ObservationPrototypePage, {
+  generateMetadata,
   generateStaticParams,
-  metadata,
 } from '../../app/observations/[slug]/page';
 
-describe('internal observation prototype route', () => {
-  it('renders the bounded Companion Habitat research surface', async () => {
-    expect(generateStaticParams()).toEqual([{ slug: 'companion-habitat' }]);
-    expect(metadata.robots).toEqual({ index: false, follow: false });
+describe('observation detail route', () => {
+  it('keeps the Companion Habitat research surface internal and noindexed', async () => {
+    expect(generateStaticParams()).toContainEqual({ slug: 'companion-habitat' });
+    expect(
+      await generateMetadata({ params: Promise.resolve({ slug: 'companion-habitat' }) }),
+    ).toMatchObject({ robots: { index: false, follow: false } });
 
     const page = await ObservationPrototypePage({
       params: Promise.resolve({ slug: 'companion-habitat' }),
@@ -36,5 +38,14 @@ describe('internal observation prototype route', () => {
 
     expect(markup).not.toMatch(/<(?:img|video|audio)\b/i);
     expect(markup).not.toMatch(/https?:\/\//i);
+  });
+
+  it('notFound unknown and pending observation slugs', async () => {
+    await expect(
+      ObservationPrototypePage({ params: Promise.resolve({ slug: 'unknown-observation' }) }),
+    ).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' });
+    await expect(
+      ObservationPrototypePage({ params: Promise.resolve({ slug: 'signal-scanner' }) }),
+    ).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' });
   });
 });
