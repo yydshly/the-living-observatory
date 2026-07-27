@@ -11,7 +11,7 @@ const runFile = promisify(execFile);
 
 export const reviewArtifactsDirectory = resolve(
   process.cwd(),
-  '.superpowers/sdd/2026-07-26-living-observatory-homepage-implementation-plan/review-artifacts',
+  '.superpowers/sdd/2026-07-27-oh01-desktop-girlfriend-publication-implementation-plan/review-artifacts',
 );
 
 export const requiredHomepageReviewArtifactNames = [
@@ -21,6 +21,8 @@ export const requiredHomepageReviewArtifactNames = [
   'homepage-1440-first-scroll.png',
   'homepage-1440-main-sections.png',
   'homepage-1440-footer.png',
+  'homepage-1440-en-published-records.png',
+  'homepage-1440-zh-published-records.png',
   'homepage-1024-hero-stable.png',
   'homepage-1024-first-scroll.png',
   'homepage-390-hero-stable.png',
@@ -30,6 +32,8 @@ export const requiredHomepageReviewArtifactNames = [
   'homepage-320-no-overflow.png',
   'homepage-1440-reduced-motion.png',
   'homepage-390-reduced-motion.png',
+  'observation-1440.png',
+  'field-note-1440.png',
   'homepage-desktop-scroll.webm',
   'homepage-mobile-scroll.webm',
 ] as const;
@@ -87,6 +91,11 @@ export async function assertHomepageReviewArtifactBoundary() {
 
   for (const filename of requiredHomepageReviewArtifactNames) {
     const path = artifactPath(filename);
+    const portablePath = path.replaceAll('\\', '/');
+    expect(portablePath).toContain(
+      '.superpowers/sdd/2026-07-27-oh01-desktop-girlfriend-publication-implementation-plan/review-artifacts',
+    );
+    expect(portablePath).not.toContain('/public/assets/');
     expect((await stat(path)).size, `${filename} must be non-empty`).toBeGreaterThan(0);
     await expect(runFile('git', ['check-ignore', '--quiet', path])).resolves.toBeDefined();
   }

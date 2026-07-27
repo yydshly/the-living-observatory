@@ -13,11 +13,12 @@ async function openHomepageAt(
   viewport: { width: number; height: number },
   elapsedMilliseconds: number,
   reducedMotion = false,
+  path = '/en',
 ) {
   await page.setViewportSize(viewport);
   await page.emulateMedia({ reducedMotion: reducedMotion ? 'reduce' : 'no-preference' });
   await page.clock.install({ time: clockStart });
-  await page.goto('/en');
+  await page.goto(path);
   await page.clock.fastForward(elapsedMilliseconds);
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.locator('[data-homepage-hero] h1')).toBeVisible();
@@ -267,6 +268,12 @@ test.describe('Homepage review artifacts', () => {
     await captureHomepageArtifact(page, 'homepage-1440-main-sections.png');
     await scrollToSection(page, 'footer');
     await captureHomepageArtifact(page, 'homepage-1440-footer.png');
+    await openHomepageAt(page, { width: 1440, height: 900 }, 2_400);
+    await scrollToSection(page, '#status');
+    await captureHomepageArtifact(page, 'homepage-1440-en-published-records.png');
+    await openHomepageAt(page, { width: 1440, height: 900 }, 2_400, false, '/zh');
+    await scrollToSection(page, '#status');
+    await captureHomepageArtifact(page, 'homepage-1440-zh-published-records.png');
 
     await openHomepageAt(page, { width: 1024, height: 768 }, 2_400);
     await captureHomepageArtifact(page, 'homepage-1024-hero-stable.png');
@@ -293,6 +300,18 @@ test.describe('Homepage review artifacts', () => {
     await captureHomepageArtifact(page, 'homepage-1440-reduced-motion.png');
     await openHomepageAt(page, { width: 390, height: 844 }, 0, true);
     await captureHomepageArtifact(page, 'homepage-390-reduced-motion.png');
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/observations/desktop-girlfriend');
+    await page.evaluate(async () => document.fonts.ready);
+    await expect(page.locator('[data-route-shell="public-observation"]')).toBeVisible();
+    await captureHomepageArtifact(page, 'observation-1440.png');
+
+    await page.goto('/field-notes/desktop-girlfriend-source-record');
+    await page.evaluate(async () => document.fonts.ready);
+    await expect(page.locator('[data-route-shell="public-field-note"]')).toBeVisible();
+    await captureHomepageArtifact(page, 'field-note-1440.png');
 
     await recordHomepageScrollArtifact(browser, 'homepage-desktop-scroll.webm', {
       width: 1440,
