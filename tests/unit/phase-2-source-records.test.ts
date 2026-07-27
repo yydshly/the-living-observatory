@@ -28,12 +28,28 @@ const videoCapabilityLabPrimaryReadmeUrl =
 const videoCapabilityLabSupportingReadmeUrl =
   'https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md';
 
+const mcp2099AgentConsoleReadmeUrl =
+  'https://github.com/yydshly/mcp-2099-agent-console/blob/2c9a399513b00e5c250e8e363207af97538d4c6b/README.md';
+
+const mcp2099AgentConsoleResearchDocuments = [
+  'mcp-2099-agent-console-evidence-map.md',
+  'mcp-2099-agent-console-claim-matrix.md',
+  'mcp-2099-agent-console-narrative-draft.md',
+] as const;
+
 const readResearchDocument = (name: (typeof aiFrontierRadarResearchDocuments)[number]): string =>
   fs.readFileSync(path.join(researchDirectory, name), 'utf8');
 
 const readVideoCapabilityLabResearchDocument = (
   name: (typeof videoCapabilityLabResearchDocuments)[number],
 ): string => fs.readFileSync(path.join(researchDirectory, name), 'utf8');
+
+const readMcp2099AgentConsoleResearchDocument = (
+  name: (typeof mcp2099AgentConsoleResearchDocuments)[number],
+): string => {
+  const documentPath = path.join(researchDirectory, name);
+  return fs.existsSync(documentPath) ? fs.readFileSync(documentPath, 'utf8') : '';
+};
 
 type SourceSnapshot = {
   repository: string;
@@ -126,6 +142,56 @@ const referencesPhase2SourceRecords = (node: ts.Node): boolean => {
 };
 
 describe('Phase 2 source-record boundary', () => {
+  it('keeps OH-05 Local Mock evidence bilingual and distinguishes future remote integration', () => {
+    const documents = mcp2099AgentConsoleResearchDocuments.map(
+      readMcp2099AgentConsoleResearchDocument,
+    );
+    const [evidenceMap, claimMatrix, narrativeDraft] = documents;
+    const combinedDocuments = documents.join('\n');
+
+    expect(combinedDocuments).toContain('OH-05');
+    expect(combinedDocuments).toContain(mcp2099AgentConsoleReadmeUrl);
+    expect(combinedDocuments).toContain('2c9a399513b00e5c250e8e363207af97538d4c6b');
+    expect(evidenceMap).toContain('MCP-E-001');
+    expect(evidenceMap).toContain('React/WebGL');
+    expect(evidenceMap).toContain('shared Agent Platform contract');
+    expect(evidenceMap).toContain('Local Mock adapter');
+    expect(evidenceMap).toContain('future remote adapter');
+    expect(claimMatrix).toContain('Confirmed');
+    expect(claimMatrix).toContain('Hypothesis');
+    expect(claimMatrix).toContain('Not verified');
+    expect(claimMatrix).toContain('Local Mock');
+    expect(claimMatrix).toContain('remote adapter');
+
+    for (const sectionName of [
+      'Signal / 信号',
+      'Question / 问题',
+      'Hypothesis / 假设',
+      'Experiment / 实验',
+      'Experience / 体验',
+      'Discovery / 发现',
+      'Next Unknown / 下一未知',
+    ]) {
+      expect(narrativeDraft).toContain(`## ${sectionName}`);
+    }
+
+    for (const prohibitedClaim of [
+      'live backend',
+      'production agent',
+      'runtime events are real',
+      'customer use',
+      'business deployment',
+      'operational reliability',
+    ]) {
+      expect(combinedDocuments.toLowerCase()).not.toContain(prohibitedClaim);
+    }
+
+    for (const document of documents) {
+      expect(document).toMatch(/[A-Za-z]{4,}/);
+      expect(document).toMatch(/[\u4e00-\u9fff]/);
+    }
+  });
+
   it('keeps OH-04 Video Capability Lab evidence bilingual and source-bounded', () => {
     const documents = videoCapabilityLabResearchDocuments.map(
       readVideoCapabilityLabResearchDocument,
