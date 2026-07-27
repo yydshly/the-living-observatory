@@ -158,6 +158,7 @@ describe('Phase 2 source-record boundary', () => {
     expect(evidenceMap).toContain('Local Mock adapter');
     expect(evidenceMap).toContain('future remote adapter');
     expect(claimMatrix).toContain('Confirmed');
+    expect(claimMatrix).toContain('Partial');
     expect(claimMatrix).toContain('Hypothesis');
     expect(claimMatrix).toContain('Not verified');
     expect(claimMatrix).toContain('Local Mock');
