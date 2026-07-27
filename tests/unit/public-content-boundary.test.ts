@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { contentRegistry } from '../../src/content/examples';
@@ -109,6 +111,19 @@ const fixtureRegistry = (): ContentRegistry => {
 };
 
 describe('public and internal content boundary', () => {
+  it('keeps the public-boundary reference aligned with the published registry', () => {
+    const reference = readFileSync(
+      new URL('../../docs/public-content-boundary.md', import.meta.url),
+      'utf8',
+    );
+
+    expect(reference).toContain(
+      'The current Registry has four published Observation records (OH-01, OH-02, OH-04, and OH-05), one pending Observation record (OH-03), and four public Observation URLs.',
+    );
+    expect(reference).toContain('The public query returns only validated ready Observations');
+    expect(reference).toContain('are `noindex, nofollow`.');
+  });
+
   it('keeps pending and unpublished-ready records out of public access while exposing derived internal states', async () => {
     const { createContentAccess } = await import('../../src/content/access');
     const access = createContentAccess(fixtureRegistry());

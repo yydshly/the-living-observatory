@@ -8,4 +8,4 @@ The public query returns only validated ready Observations with `publicationStat
 
 The sitemap uses the public query only. It always contains `/`, `/en`, and `/zh`, and adds Observation URLs only for publishable ready Observations. The public metadata helper also reads only from the public query, so it cannot build metadata for pending or draft records.
 
-The current Registry has five pending Observation records, zero publishable Observations, and zero public Observation URLs.
+The current Registry has four published Observation records (OH-01, OH-02, OH-04, and OH-05), one pending Observation record (OH-03), and four public Observation URLs.
