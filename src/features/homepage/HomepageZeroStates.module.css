@@ -44,7 +44,8 @@
   font-weight: 400;
   letter-spacing: -0.04em;
   line-height: var(--line-height-display);
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .body {
@@ -60,5 +61,9 @@
 @media (max-width: 640px) {
   .section {
     padding-inline: 20px;
+  }
+
+  .observations .content h2 {
+    margin-inline: calc(-1 * clamp(var(--space-6), 5vw, var(--space-10)));
   }
 }

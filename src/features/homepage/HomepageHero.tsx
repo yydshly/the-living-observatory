@@ -150,8 +150,10 @@ export function HomepageHero({ locale, content }: HomepageHeroProps): ReactEleme
       lang={locale === 'zh' ? 'zh-CN' : 'en'}
       onPointerMove={handlePointerMove}
     >
+      <p className={styles.eyebrow} data-homepage-hero-eyebrow>
+        {content.eyebrow}
+      </p>
       <div className={styles.copy}>
-        <p className={styles.eyebrow}>{content.eyebrow}</p>
         <h1 id="homepage-hero-heading">{content.headline}</h1>
         <p className={styles.subtitle}>{content.subtitle}</p>
         <div aria-label={content.eyebrow} className={styles.actions}>

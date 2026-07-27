@@ -50,6 +50,15 @@ const headerControlBoxes = async (page: import('@playwright/test').Page) =>
     }),
   );
 
+const intersects = (
+  first: { height: number; width: number; x: number; y: number },
+  second: { height: number; width: number; x: number; y: number },
+) =>
+  first.x < second.x + second.width &&
+  first.x + first.width > second.x &&
+  first.y < second.y + second.height &&
+  first.y + first.height > second.y;
+
 test.describe('Homepage responsive geometry', () => {
   test('renders a complete reduced-motion Lens frame before JavaScript can hydrate', async ({
     browser,
@@ -80,6 +89,113 @@ test.describe('Homepage responsive geometry', () => {
       expect(outputOpacities).toEqual([0.64, 0.64, 0.64, 0.64]);
     } finally {
       await context.close();
+    }
+  });
+
+  test('keeps reduced-motion titles stable and inside the first mobile viewport without hydration', async ({
+    browser,
+  }) => {
+    for (const width of [320, 390]) {
+      const context = await browser.newContext({
+        javaScriptEnabled: false,
+        viewport: { width, height: 844 },
+      });
+      const page = await context.newPage();
+
+      try {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+
+        for (const path of ['/en', '/zh']) {
+          await page.goto(path);
+          const title = requiredBox(await page.locator('[data-homepage-hero] h1').boundingBox());
+          const computed = await page.locator('[data-homepage-hero] h1').evaluate((heading) => {
+            const styles = getComputedStyle(heading);
+            const heroStyles = getComputedStyle(heading.closest('[data-homepage-hero]')!);
+
+            return {
+              clipPath: styles.clipPath,
+              opacity: styles.opacity,
+              overflowX: heroStyles.overflowX,
+              overflowY: heroStyles.overflowY,
+              transform: styles.transform,
+            };
+          });
+
+          expect(title.x).toBeGreaterThanOrEqual(0);
+          expect(title.x + title.width).toBeLessThanOrEqual(width);
+          expect(computed.opacity).toBe('1');
+          expect(computed.transform).toBe('none');
+          expect(computed.clipPath).toBe('none');
+          expect(computed.overflowX).not.toBe('clip');
+          expect(computed.overflowY).not.toBe('clip');
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  });
+
+  test('keeps the mobile eyebrow on its own rail and preserves CTA space at 390px and 320px', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/en');
+
+      const eyebrow = requiredBox(
+        await page.locator('[data-homepage-hero] p').first().boundingBox(),
+      );
+      const eyebrowUsesHeroRail = await page
+        .locator('[data-homepage-hero] p')
+        .first()
+        .evaluate((element) => element.parentElement?.hasAttribute('data-homepage-hero') ?? false);
+      const lens = requiredBox(await page.locator('[data-homepage-hero] figure svg').boundingBox());
+      const title = requiredBox(await page.locator('[data-homepage-hero] h1').boundingBox());
+      const actions = await actionBoxes(page);
+      const axisX = await handoffAxisX(page);
+      const documentWidth = await page.evaluate(
+        () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+      );
+
+      expect(intersects(eyebrow, lens)).toBe(false);
+      expect(intersects(eyebrow, title)).toBe(false);
+      expect(eyebrow.y).toBeGreaterThanOrEqual(lens.y + lens.height);
+      expect(eyebrow.y + eyebrow.height).toBeLessThanOrEqual(title.y);
+      expect(eyebrowUsesHeroRail).toBe(true);
+      expect(documentWidth).toBeLessThanOrEqual(width);
+      for (const action of actions) {
+        expect(action.height).toBeGreaterThanOrEqual(44);
+        expect(axisX - (action.x + action.width)).toBeGreaterThanOrEqual(20);
+      }
+    }
+  });
+
+  test('wraps English PUBLIC OBSERVATIONS only at word boundaries on mobile', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/en');
+
+      const observationLineTops = await page
+        .locator('#public-observations-zero-heading')
+        .evaluate((heading) => {
+          const text = heading.textContent ?? '';
+          const start = text.indexOf('OBSERVATIONS');
+
+          return Array.from({ length: 'OBSERVATIONS'.length }, (_, offset) => {
+            const range = document.createRange();
+            range.setStart(heading.firstChild!, start + offset);
+            range.setEnd(heading.firstChild!, start + offset + 1);
+            return range.getBoundingClientRect().top;
+          });
+        });
+      const documentWidth = await page.evaluate(
+        () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+      );
+
+      expect([...new Set(observationLineTops.map((top) => Math.round(top)))]).toHaveLength(1);
+      expect(documentWidth).toBeLessThanOrEqual(width);
     }
   });
 

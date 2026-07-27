@@ -118,13 +118,18 @@
 .copy {
   position: absolute;
   z-index: var(--layer-raised);
-  top: 204px;
+  top: 242px;
   left: 72px;
   width: 520px;
 }
 
 .eyebrow {
-  margin: 0 0 var(--space-5);
+  position: absolute;
+  z-index: var(--layer-raised);
+  top: 204px;
+  left: 72px;
+  width: 520px;
+  margin: 0;
   color: var(--color-text-secondary);
   font-family: var(--font-telemetry);
   font-size: 0.75rem;
@@ -218,6 +223,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero {
+    overflow: visible;
+  }
+
+  .eyebrow,
+  .copy,
+  .copy h1,
+  .actions {
+    animation: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .instrumentStage :global([data-optical-plate]),
   .instrumentStage :global([data-instrument-part='rectangular-slit']) {
     transition: none !important;
@@ -240,6 +259,12 @@
   }
 
   .copy {
+    top: 228px;
+    left: 48px;
+    width: 430px;
+  }
+
+  .eyebrow {
     top: 190px;
     left: 48px;
     width: 430px;
@@ -353,7 +378,13 @@
   }
 
   .copy {
-    top: 346px;
+    top: 480px;
+    left: 20px;
+    width: calc(100% - 40px);
+  }
+
+  .eyebrow {
+    top: 402px;
     left: 20px;
     width: calc(100% - 40px);
   }
