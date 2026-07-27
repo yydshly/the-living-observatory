@@ -368,7 +368,7 @@ describe('content readiness validation', () => {
         declaredUse: 'evidence',
       }),
     );
-    expect(pendingAssetIntakes).toHaveLength(4);
+    expect(pendingAssetIntakes).toEqual([expect.objectContaining({ observationId: 'OH-03' })]);
     expect(
       pendingAssetIntakes.every(
         (intake) =>

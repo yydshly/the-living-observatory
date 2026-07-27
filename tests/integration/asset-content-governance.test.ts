@@ -200,4 +200,21 @@ describe('content AssetReference governance integration', () => {
     );
     expect(pendingObservations.map((item) => item.missionId)).not.toContain('OH-01');
   });
+
+  it('rejects a Phase 2 README reference when its Observation association does not match', () => {
+    const sourceAsset = assetRegistry.find((asset) => asset.id === 'oh02-ai-frontier-radar-readme');
+    const reference = contentReference();
+    reference.id = 'oh02-ai-frontier-radar-readme';
+    reference.associatedObservationIds = ['OH-04'];
+
+    expect(sourceAsset).toBeDefined();
+    expect(
+      validateAssetRegistry({
+        assets: assetRegistry,
+        pendingIntakes: pendingAssetIntakes,
+        assetReferences: [reference],
+        observations: contentRegistry.observations,
+      }).errors.join('\n'),
+    ).toContain('OH-04 assetReferences.oh02-ai-frontier-radar-readme.associatedObservationIds');
+  });
 });

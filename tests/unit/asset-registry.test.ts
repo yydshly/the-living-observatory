@@ -47,6 +47,45 @@ const validSignalLensPresentationAsset = (): AssetRegistryEntry => ({
   declaredUse: 'presentation',
 });
 
+const phase2ReadmeSources = [
+  {
+    id: 'oh02-ai-frontier-radar-readme',
+    observationId: 'OH-02',
+    url: 'https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md',
+  },
+  {
+    id: 'oh04-video-capability-lab-readme',
+    observationId: 'OH-04',
+    url: 'https://github.com/yydshly/share-get-video/blob/edd3c22d777c32fd67c4028483297c31995e0a3b/README.md',
+  },
+  {
+    id: 'oh04-chalk-news-video-readme',
+    observationId: 'OH-04',
+    url: 'https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md',
+  },
+  {
+    id: 'oh05-mcp-2099-agent-console-readme',
+    observationId: 'OH-05',
+    url: 'https://github.com/yydshly/mcp-2099-agent-console/blob/2c9a399513b00e5c250e8e363207af97538d4c6b/README.md',
+  },
+] as const;
+
+const isCommitPinnedPublicReadmeEvidence = (
+  asset: AssetRegistryEntry,
+  expectedObservationId: string,
+) =>
+  asset.assetType === 'document' &&
+  asset.authenticityClassification === 'evidence' &&
+  asset.licenseStatus === 'public-use-cleared' &&
+  asset.publicationStatus === 'published' &&
+  asset.associatedObservationIds.length === 1 &&
+  asset.associatedObservationIds[0] === expectedObservationId &&
+  asset.source.sourceType === 'original' &&
+  asset.source.sourceUrl === asset.externalUrl &&
+  /\/blob\/[0-9a-f]{40}\/README\.md$/.test(asset.source.sourceUrl ?? '') &&
+  Boolean(asset.accessibility.documentSummary?.trim()) &&
+  /not runtime proof/i.test(asset.description);
+
 const validate = (assets: AssetRegistryEntry[] = [validPublicImage()]) =>
   validateAssetRegistry({
     assets,
@@ -274,12 +313,7 @@ describe('asset registry governance', () => {
         expect.objectContaining({ id: 'oh01-desktop-girlfriend-readme' }),
       ]),
     );
-    expect(pendingAssetIntakes.map((intake) => intake.observationId)).toEqual([
-      'OH-02',
-      'OH-03',
-      'OH-04',
-      'OH-05',
-    ]);
+    expect(pendingAssetIntakes.map((intake) => intake.observationId)).toEqual(['OH-03']);
   });
 
   it('registers the owner-cleared Desktop Girlfriend README as a published evidence document', () => {
@@ -311,4 +345,73 @@ describe('asset registry governance', () => {
       declaredUse: 'evidence',
     });
   });
+
+  it('registers exactly four commit-pinned public README evidence documents for Phase 2', () => {
+    const phase2Assets = assetRegistry.filter((asset) =>
+      phase2ReadmeSources.some((source) => source.id === asset.id),
+    );
+
+    expect(phase2Assets.map((asset) => asset.id)).toEqual(
+      phase2ReadmeSources.map((source) => source.id),
+    );
+    expect(pendingAssetIntakes.map((intake) => intake.observationId)).toEqual(['OH-03']);
+    expect(
+      validateAssetRegistry({
+        assets: assetRegistry,
+        pendingIntakes: pendingAssetIntakes,
+        assetReferences: [],
+        observations: contentRegistry.observations,
+      }).errors,
+    ).toEqual([]);
+
+    phase2ReadmeSources.forEach((source) => {
+      const asset = phase2Assets.find((candidate) => candidate.id === source.id);
+
+      expect(asset).toBeDefined();
+      expect(isCommitPinnedPublicReadmeEvidence(asset!, source.observationId)).toBe(true);
+      expect(asset).toMatchObject({
+        source: { sourceUrl: source.url },
+        externalUrl: source.url,
+        declaredUse: 'evidence',
+      });
+    });
+  });
+
+  it.each([
+    [
+      'a README URL without its commit SHA',
+      (asset: AssetRegistryEntry) => {
+        asset.source.sourceUrl = 'https://github.com/yydshly/ai-frontier-radar/blob/main/README.md';
+        asset.externalUrl = asset.source.sourceUrl;
+      },
+      'OH-02',
+    ],
+    [
+      'an absent public-use decision',
+      (asset: AssetRegistryEntry) => {
+        asset.licenseStatus = 'unknown';
+      },
+      'OH-02',
+    ],
+    [
+      'a mismatched Observation association',
+      (asset: AssetRegistryEntry) => {
+        asset.associatedObservationIds = ['OH-03'];
+      },
+      'OH-02',
+    ],
+  ])(
+    'rejects %s from the commit-pinned README evidence fixture',
+    (_label, mutate, observationId) => {
+      const registered = assetRegistry.find(
+        (asset) => asset.id === 'oh02-ai-frontier-radar-readme',
+      );
+
+      expect(registered).toBeDefined();
+      const candidate = structuredClone(registered!);
+      mutate(candidate);
+
+      expect(isCommitPinnedPublicReadmeEvidence(candidate, observationId)).toBe(false);
+    },
+  );
 });
