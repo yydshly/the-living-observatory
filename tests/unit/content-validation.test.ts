@@ -328,10 +328,7 @@ describe('content readiness validation', () => {
         heroAssetId: 'oh01-desktop-girlfriend-readme',
         evidenceAssetIds: ['oh01-desktop-girlfriend-readme'],
         relatedFieldNoteIds: ['FN-01-desktop-girlfriend-source-record'],
-        discoveryEvidenceLabels: expect.arrayContaining([
-          'creator-observation',
-          'design-hypothesis',
-        ]),
+        discoveryEvidenceLabels: ['creator-observation', 'design-hypothesis'],
       }),
     );
     expect(contentRegistry.fieldNotes).toContainEqual(
