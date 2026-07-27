@@ -38,6 +38,8 @@ const phase2SourceRecords: readonly SourceSnapshot[] = [
   },
 ];
 
+void phase2SourceRecords;
+
 const missingPublicMaterials = [
   'Bilingual narrative sections',
   'Project description and core question',

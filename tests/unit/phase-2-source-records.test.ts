@@ -30,13 +30,16 @@ const stringProperty = (node: ts.ObjectLiteralExpression, name: string): string 
   return property.initializer.text;
 };
 
-const phase2SourceRecords = (): SourceSnapshot[] => {
-  const sourceFile = ts.createSourceFile(
+const sourceModule = (): ts.SourceFile =>
+  ts.createSourceFile(
     examplesPath,
     fs.readFileSync(examplesPath, 'utf8'),
     ts.ScriptTarget.Latest,
     true,
   );
+
+const phase2SourceRecordsDeclaration = (): ts.VariableDeclaration => {
+  const sourceFile = sourceModule();
   const declaration = sourceFile.statements
     .filter(ts.isVariableStatement)
     .flatMap((statement) => statement.declarationList.declarations)
@@ -48,6 +51,12 @@ const phase2SourceRecords = (): SourceSnapshot[] => {
   if (!declaration || !declaration.initializer) {
     throw new Error('Expected a private phase2SourceRecords declaration.');
   }
+
+  return declaration;
+};
+
+const phase2SourceRecords = (): SourceSnapshot[] => {
+  const declaration = phase2SourceRecordsDeclaration();
 
   const initializer = ts.isAsExpression(declaration.initializer)
     ? declaration.initializer.expression
@@ -69,6 +78,24 @@ const phase2SourceRecords = (): SourceSnapshot[] => {
       associatedObservationId: stringProperty(element, 'associatedObservationId'),
     };
   });
+};
+
+const isExported = (node: ts.Node): boolean =>
+  (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) !== 0;
+
+const referencesPhase2SourceRecords = (node: ts.Node): boolean => {
+  let referenceFound = false;
+  const visit = (candidate: ts.Node): void => {
+    if (ts.isIdentifier(candidate) && candidate.text === 'phase2SourceRecords') {
+      referenceFound = true;
+      return;
+    }
+
+    ts.forEachChild(candidate, visit);
+  };
+
+  visit(node);
+  return referenceFound;
 };
 
 describe('Phase 2 source-record boundary', () => {
@@ -114,6 +141,17 @@ describe('Phase 2 source-record boundary', () => {
     ).toBe(true);
     expect(records.map(({ associatedObservationId }) => associatedObservationId)).not.toContain(
       'OH-03',
+    );
+  });
+
+  it('keeps source-record data out of exported APIs', () => {
+    const declaration = phase2SourceRecordsDeclaration();
+    const declarationStatement = declaration.parent.parent;
+
+    expect(ts.isVariableStatement(declarationStatement)).toBe(true);
+    expect(isExported(declarationStatement)).toBe(false);
+    expect(sourceModule().statements.filter(isExported).some(referencesPhase2SourceRecords)).toBe(
+      false,
     );
   });
 
