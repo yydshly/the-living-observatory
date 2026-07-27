@@ -35,6 +35,14 @@ test.describe('internal observation index', () => {
     expect(publicIndexResponse?.ok()).toBe(true);
     await expect(page.locator('a[href="/observations"]')).toHaveCount(0);
     await expect(page.locator('a[href="/observations/desktop-girlfriend"]')).toHaveCount(1);
-    await expect(page.locator('a[href="/observations/companion-habitat"]')).toHaveCount(0);
+    for (const pendingSlug of [
+      'companion-habitat',
+      'signal-scanner',
+      'voice-chamber',
+      'emotion-cinema',
+      'autonomous-core',
+    ]) {
+      await expect(page.locator(`a[href="/observations/${pendingSlug}"]`)).toHaveCount(0);
+    }
   });
 });
