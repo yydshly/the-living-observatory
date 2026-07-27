@@ -44,8 +44,7 @@
   font-weight: 400;
   letter-spacing: -0.04em;
   line-height: var(--line-height-display);
-  overflow-wrap: normal;
-  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .body {
@@ -63,7 +62,9 @@
     padding-inline: 20px;
   }
 
-  .observations .content h2 {
+  :global([data-route-shell='locale-home'][lang='en']) .observations .content h2 {
     margin-inline: calc(-1 * clamp(var(--space-6), 5vw, var(--space-10)));
+    overflow-wrap: normal;
+    word-break: normal;
   }
 }

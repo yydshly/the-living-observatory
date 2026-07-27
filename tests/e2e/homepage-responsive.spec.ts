@@ -123,6 +123,8 @@ test.describe('Homepage responsive geometry', () => {
 
           expect(title.x).toBeGreaterThanOrEqual(0);
           expect(title.x + title.width).toBeLessThanOrEqual(width);
+          expect(title.y).toBeGreaterThanOrEqual(0);
+          expect(title.y + title.height).toBeLessThanOrEqual(844);
           expect(computed.opacity).toBe('1');
           expect(computed.transform).toBe('none');
           expect(computed.clipPath).toBe('none');
@@ -199,6 +201,53 @@ test.describe('Homepage responsive geometry', () => {
     }
   });
 
+  test('keeps the current reduced-motion capture state visibly populated at 390px', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/en');
+
+    const lens = page.locator('[data-homepage-hero] figure svg');
+    const headline = page.locator('[data-homepage-hero] h1');
+    const actions = page.locator('[data-homepage-hero] a[href^="#"]');
+
+    await expect(lens).toBeVisible();
+    await expect(headline).toBeVisible();
+    await expect(actions).toHaveCount(2);
+    for (const action of await actions.all()) {
+      await expect(action).toBeVisible();
+    }
+
+    expect(requiredBox(await lens.boundingBox()).height).toBeGreaterThan(0);
+    expect(requiredBox(await headline.boundingBox()).height).toBeGreaterThan(0);
+  });
+
+  test('limits word-preserving observation heading behavior to English public observations', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+
+    await page.goto('/en');
+    expect(
+      await page.locator('#public-observations-zero-heading').evaluate(
+        (heading) => getComputedStyle(heading).overflowWrap,
+      ),
+    ).toBe('normal');
+    expect(
+      await page.locator('#field-notes-zero-heading').evaluate(
+        (heading) => getComputedStyle(heading).overflowWrap,
+      ),
+    ).toBe('anywhere');
+
+    await page.goto('/zh');
+    expect(
+      await page.locator('#public-observations-zero-heading').evaluate(
+        (heading) => getComputedStyle(heading).overflowWrap,
+      ),
+    ).toBe('anywhere');
+  });
+
   test('preserves the approved desktop and medium headline-to-Lens corridors', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -215,6 +264,7 @@ test.describe('Homepage responsive geometry', () => {
     );
 
     expect(desktopCopy.x).toBeCloseTo(72, 0);
+    expect(desktopCopy.y).toBeCloseTo(204, 0);
     expect(desktopCopy.width).toBeCloseTo(520, 0);
     expect(desktopLens.x).toBeCloseTo(732, 0);
     expect(desktopHandoff.height).toBeCloseTo(136, 0);
@@ -233,6 +283,7 @@ test.describe('Homepage responsive geometry', () => {
     );
 
     expect(mediumCopy.x).toBeCloseTo(48, 0);
+    expect(mediumCopy.y).toBeCloseTo(190, 0);
     expect(mediumCopy.width).toBeCloseTo(430, 0);
     expect(mediumLens.x - (mediumHeadline.x + mediumHeadline.width)).toBeGreaterThanOrEqual(56);
     expect(mediumHandoff.height).toBeCloseTo(136, 0);

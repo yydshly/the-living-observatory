@@ -118,18 +118,17 @@
 .copy {
   position: absolute;
   z-index: var(--layer-raised);
-  top: 242px;
+  top: 204px;
   left: 72px;
   width: 520px;
 }
 
-.eyebrow {
-  position: absolute;
-  z-index: var(--layer-raised);
-  top: 204px;
-  left: 72px;
-  width: 520px;
-  margin: 0;
+.mobileEyebrow {
+  display: none;
+}
+
+.desktopEyebrow {
+  margin: 0 0 var(--space-5);
   color: var(--color-text-secondary);
   font-family: var(--font-telemetry);
   font-size: 0.75rem;
@@ -227,7 +226,7 @@
     overflow: visible;
   }
 
-  .eyebrow,
+  .mobileEyebrow,
   .copy,
   .copy h1,
   .actions {
@@ -259,16 +258,11 @@
   }
 
   .copy {
-    top: 228px;
-    left: 48px;
-    width: 430px;
-  }
-
-  .eyebrow {
     top: 190px;
     left: 48px;
     width: 430px;
   }
+
 
   .copy h1 {
     max-width: 430px;
@@ -383,10 +377,22 @@
     width: calc(100% - 40px);
   }
 
-  .eyebrow {
+  .desktopEyebrow {
+    display: none;
+  }
+
+  .mobileEyebrow {
+    display: block;
+    position: absolute;
+    z-index: var(--layer-raised);
     top: 402px;
     left: 20px;
     width: calc(100% - 40px);
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-telemetry);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
   }
 
   .copy h1 {
