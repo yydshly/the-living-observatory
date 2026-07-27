@@ -41,6 +41,32 @@ test.describe('published public content', () => {
     await popup.close();
   });
 
+  test('renders the public Field Note source record with a keyboard-reachable commit-pinned source', async ({
+    page,
+  }) => {
+    await page.goto(fieldNotePath);
+    await expect(page.locator('[data-route-shell="public-field-note"]')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Desktop Girlfriend source record' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        'This research record preserves the commit-pinned public README used for OH-01.',
+      ),
+    ).toBeVisible();
+
+    const source = page.locator(`a[href="${sourceUrl}"]`);
+    await expect(source).toBeVisible();
+    await source.focus();
+    await expect(source).toBeFocused();
+
+    const popupPromise = page.waitForEvent('popup');
+    await source.press('Enter');
+    const popup = await popupPromise;
+    await expect(popup).toHaveURL(sourceUrl);
+    await popup.close();
+  });
+
   test('keeps the internal registry and Visual Lab noindexed and unlinked from public homes', async ({
     page,
   }) => {

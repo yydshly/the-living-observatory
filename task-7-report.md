@@ -17,3 +17,11 @@ node node_modules/@playwright/test/cli.js test tests/e2e/homepage.spec.ts tests/
 ```
 
 The local shell did not expose `node` or `npm` on `PATH`. Verification used the bundled Node runtime at `C:\Users\PUA\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe` and an uncommitted temporary Playwright config to invoke the equivalent build-and-test flow.
+
+## Fix round 1 (2026-07-27)
+
+Added browser coverage for `/field-notes/desktop-girlfriend-source-record`: its public source-record content, the exact commit-pinned README URL, and keyboard focus/Enter activation that opens the external source. No production change was needed.
+
+```text
+Focused Task 7 suite: 17 passed
+```
