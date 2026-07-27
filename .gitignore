@@ -4,6 +4,7 @@
 
 # Node.js dependencies and generated output
 node_modules/
+.pnpm-store/
 .next/
 coverage/
 playwright-report/
