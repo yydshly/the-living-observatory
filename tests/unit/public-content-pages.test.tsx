@@ -110,6 +110,21 @@ describe('public source-document pages', () => {
     },
   );
 
+  it('renders OH-04 primary and supporting source links as a distinct accessible list', () => {
+    const observation = getPublicObservationBySlug('video-capability-lab');
+
+    const markup = renderToStaticMarkup(<PublicObservationPage observation={observation!} />);
+
+    expect(markup).toContain('data-observation-source-links="true"');
+    expect([...markup.matchAll(/data-observation-source-link="true"/g)]).toHaveLength(2);
+    expect(markup).toContain(
+      'aria-label="View source: View the primary README source (opens external source in a new tab)"',
+    );
+    expect(markup).toContain(
+      'aria-label="View source: View the supporting README source (opens external source in a new tab)"',
+    );
+  });
+
   it('renders the published Field Note as an accessible bilingual source record', () => {
     const note = getPublicFieldNoteBySlug('desktop-girlfriend-source-record');
 

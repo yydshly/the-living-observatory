@@ -51,17 +51,20 @@ export function PublicObservationPage({ observation }: PublicObservationPageProp
             <dd>Repository documentation; not independent runtime verification.</dd>
           </div>
         </dl>
-        {observation.externalLinks.map((source) => (
-          <a
-            aria-label={`View source: ${source.label.en} (opens external source in a new tab)`}
-            href={source.url}
-            key={source.url}
-            rel="noreferrer"
-            target="_blank"
-          >
-            View source: {source.label.en}
-          </a>
-        ))}
+        <ul className={styles.sourceLinks} data-observation-source-links="true">
+          {observation.externalLinks.map((source) => (
+            <li data-observation-source-link="true" key={source.url}>
+              <a
+                aria-label={`View source: ${source.label.en} (opens external source in a new tab)`}
+                href={source.url}
+                rel="noreferrer"
+                target="_blank"
+              >
+                View source: {source.label.en}
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section

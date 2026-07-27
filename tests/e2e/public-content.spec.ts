@@ -99,11 +99,25 @@ test.describe('published public content', () => {
       await page.goto(record.path);
       await expect(page.locator('[data-route-shell="public-observation"]')).toBeVisible();
 
+      const sourceLinks = page.locator(
+        '[data-observation-source-links="true"] [data-observation-source-link="true"]',
+      );
+      await expect(sourceLinks).toHaveCount(record.sources.length);
+
       for (const url of record.sources) {
         const source = page.locator(`a[href="${url}"]`);
         await expect(source).toBeVisible();
         await source.focus();
         await expect(source).toBeFocused();
+      }
+
+      if (record.path === '/observations/video-capability-lab') {
+        const primaryBounds = await sourceLinks.nth(0).boundingBox();
+        const supportingBounds = await sourceLinks.nth(1).boundingBox();
+
+        expect(primaryBounds).not.toBeNull();
+        expect(supportingBounds).not.toBeNull();
+        expect(supportingBounds!.y).toBeGreaterThan(primaryBounds!.y);
       }
     }
   });

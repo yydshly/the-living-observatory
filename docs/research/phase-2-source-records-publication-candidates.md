@@ -1,6 +1,6 @@
 # Phase 2 Source Records Publication Candidates
 
-**Decision date:** 2026-07-27  
+**Decision date:** 2026-07-27
 **Scope:** Commit-pinned README source records only. This document records the publication-candidate decision for the three reviewed records and the retained OH-03 exclusion. It does not introduce a new public page, media asset, Field Note, or claim category.
 
 ## Decision summary
