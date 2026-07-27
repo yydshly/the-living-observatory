@@ -136,13 +136,30 @@ describe('public and internal content boundary', () => {
       'OBS-PUBLIC-note',
       'OBS-PUBLIC-unlinked-note',
     ]);
+    expect(access.getPublicFieldNoteBySlug('obs-draft-note')).toBeUndefined();
+    expect(access.getPublicFieldNoteBySlug('obs-unlisted-note')).toBeUndefined();
   });
 
-  it('keeps the current five-record registry completely out of public access', async () => {
+  it('finds published Field Notes by slug and builds metadata from public-query results', async () => {
+    const { getPublicFieldNoteBySlug } = await import('../../src/content/access');
+    const { getPublicFieldNoteMetadata } = await import('../../src/content/public-metadata');
+
+    expect(getPublicFieldNoteBySlug('desktop-girlfriend-source-record')?.id).toBe(
+      'FN-01-desktop-girlfriend-source-record',
+    );
+    expect(getPublicFieldNoteBySlug('pending-source-record')).toBeUndefined();
+    expect(getPublicFieldNoteMetadata('desktop-girlfriend-source-record')).toEqual({
+      title: 'Desktop Girlfriend source record',
+      description: expect.any(String),
+    });
+    expect(getPublicFieldNoteMetadata('obs-draft-note', fixtureRegistry())).toBeUndefined();
+  });
+
+  it('keeps pending current records out of public access while exposing OH-01', async () => {
     const { createContentAccess } = await import('../../src/content/access');
     const access = createContentAccess(contentRegistry);
 
-    expect(access.getPublicObservations()).toEqual([]);
+    expect(access.getPublicObservations().map(({ slug }) => slug)).toEqual(['desktop-girlfriend']);
     expect(access.getInternalObservations().map(({ record }) => record.missionId)).toEqual([
       'OH-01',
       'OH-02',
@@ -173,7 +190,7 @@ describe('public and internal content boundary', () => {
       createContentAccess(fixtureRegistry()).getPublicObservations(),
     ).map(({ url }: { url: string }) => url);
 
-    expect(currentUrls).toEqual(['/', '/en', '/zh']);
+    expect(currentUrls).toEqual(['/', '/en', '/zh', '/observations/desktop-girlfriend']);
     expect(fixtureUrls).toEqual(['/', '/en', '/zh', '/observations/public-observation']);
     expect(fixtureUrls).not.toContain('/en/index');
     expect(fixtureUrls).not.toContain('/zh/index');

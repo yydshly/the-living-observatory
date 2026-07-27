@@ -51,6 +51,9 @@ export function createContentAccess(registry: ContentRegistry) {
     getPublicFieldNotes(): FieldNote[] {
       return publicFieldNotes;
     },
+    getPublicFieldNoteBySlug(slug: string): FieldNote | undefined {
+      return publicFieldNotes.find((note) => note.slug === slug);
+    },
     getInternalObservations(): InternalObservation[] {
       return internalObservations;
     },
@@ -70,6 +73,10 @@ export function getPublicObservationBySlug(slug: string): Observation | undefine
 
 export function getPublicFieldNotes(): FieldNote[] {
   return createContentAccess(contentRegistry).getPublicFieldNotes();
+}
+
+export function getPublicFieldNoteBySlug(slug: string): FieldNote | undefined {
+  return createContentAccess(contentRegistry).getPublicFieldNoteBySlug(slug);
 }
 
 export function getInternalObservations(): InternalObservation[] {
