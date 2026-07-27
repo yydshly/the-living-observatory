@@ -53,7 +53,12 @@ export function PublicObservationPage({ observation }: PublicObservationPageProp
           </div>
         </dl>
         {source ? (
-          <a href={source.url} rel="noreferrer" target="_blank">
+          <a
+            aria-label={`View source: ${source.label.en} (opens external source in a new tab)`}
+            href={source.url}
+            rel="noreferrer"
+            target="_blank"
+          >
             View source: {source.label.en}
           </a>
         ) : null}

@@ -20,6 +20,9 @@ describe('public source-document pages', () => {
     expect(markup).toContain('Signal');
     expect(markup).toContain('Next Unknown');
     expect(markup).toContain('View source');
+    expect(markup).toContain(
+      'aria-label="View source: View the reviewed README source (opens external source in a new tab)"',
+    );
     expect(markup).toContain('bf0de178d258357b1aa88d3151c4bb8ebc7bb797');
     expect(
       [...markup.matchAll(/data-observation-section="([^"]+)"/g)].map((match) => match[1]),
@@ -55,6 +58,9 @@ describe('public source-document pages', () => {
     expect(markup).toContain('lang="en"');
     expect(markup).toContain('lang="zh-CN"');
     expect(markup).toContain('View source');
+    expect(markup).toContain(
+      'aria-label="View source: commit-pinned README (opens external source in a new tab)"',
+    );
     expect(markup).toContain('bf0de178d258357b1aa88d3151c4bb8ebc7bb797');
     expect(markup).not.toMatch(/revenue|adoption|screenshot/i);
     expect(markup).not.toMatch(/<(?:img|video|audio)\b/i);

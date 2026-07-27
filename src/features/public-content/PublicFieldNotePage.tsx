@@ -35,7 +35,13 @@ export function PublicFieldNotePage({ note }: PublicFieldNotePageProps): ReactEl
           </div>
         </dl>
         {note.externalSources.map((source) => (
-          <a href={source} key={source} rel="noreferrer" target="_blank">
+          <a
+            aria-label="View source: commit-pinned README (opens external source in a new tab)"
+            href={source}
+            key={source}
+            rel="noreferrer"
+            target="_blank"
+          >
             View source: commit-pinned README
           </a>
         ))}
