@@ -1,5 +1,43 @@
 import type { ContentRegistry, Observation, PendingObservation } from './schema';
 
+type SourceSnapshot = Readonly<{
+  repository: string;
+  commitSha: string;
+  readmeUrl: string;
+  associatedObservationId: 'OH-02' | 'OH-04' | 'OH-05';
+}>;
+
+const phase2SourceRecords: readonly SourceSnapshot[] = [
+  {
+    repository: 'yydshly/ai-frontier-radar',
+    commitSha: 'bcbcf66adbd6fbd17ce922498ded37af303de823',
+    readmeUrl:
+      'https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md',
+    associatedObservationId: 'OH-02',
+  },
+  {
+    repository: 'yydshly/share-get-video',
+    commitSha: 'edd3c22d777c32fd67c4028483297c31995e0a3b',
+    readmeUrl:
+      'https://github.com/yydshly/share-get-video/blob/edd3c22d777c32fd67c4028483297c31995e0a3b/README.md',
+    associatedObservationId: 'OH-04',
+  },
+  {
+    repository: 'yydshly/chalk-news-video',
+    commitSha: 'c03f0fcf8c841b8806ce6b3b212b825469bdef3a',
+    readmeUrl:
+      'https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md',
+    associatedObservationId: 'OH-04',
+  },
+  {
+    repository: 'yydshly/mcp-2099-agent-console',
+    commitSha: '2c9a399513b00e5c250e8e363207af97538d4c6b',
+    readmeUrl:
+      'https://github.com/yydshly/mcp-2099-agent-console/blob/2c9a399513b00e5c250e8e363207af97538d4c6b/README.md',
+    associatedObservationId: 'OH-05',
+  },
+];
+
 const missingPublicMaterials = [
   'Bilingual narrative sections',
   'Project description and core question',

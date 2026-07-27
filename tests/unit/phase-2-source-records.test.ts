@@ -1,0 +1,139 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+import { describe, expect, it } from 'vitest';
+
+import { contentRegistry, pendingObservations } from '../../src/content/examples';
+import { getPublicFieldNotes, getPublicObservations } from '../../src/content/access';
+
+const examplesPath = path.resolve(process.cwd(), 'src/content/examples.ts');
+
+type SourceSnapshot = {
+  repository: string;
+  commitSha: string;
+  readmeUrl: string;
+  associatedObservationId: string;
+};
+
+const stringProperty = (node: ts.ObjectLiteralExpression, name: string): string => {
+  const property = node.properties.find(
+    (candidate): candidate is ts.PropertyAssignment =>
+      ts.isPropertyAssignment(candidate) &&
+      (ts.isIdentifier(candidate.name) || ts.isStringLiteral(candidate.name)) &&
+      candidate.name.text === name,
+  );
+
+  if (!property || !ts.isStringLiteral(property.initializer)) {
+    throw new Error(`Expected ${name} to be a string property.`);
+  }
+
+  return property.initializer.text;
+};
+
+const phase2SourceRecords = (): SourceSnapshot[] => {
+  const sourceFile = ts.createSourceFile(
+    examplesPath,
+    fs.readFileSync(examplesPath, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const declaration = sourceFile.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => statement.declarationList.declarations)
+    .find(
+      (candidate) =>
+        ts.isIdentifier(candidate.name) && candidate.name.text === 'phase2SourceRecords',
+    );
+
+  if (!declaration || !declaration.initializer) {
+    throw new Error('Expected a private phase2SourceRecords declaration.');
+  }
+
+  const initializer = ts.isAsExpression(declaration.initializer)
+    ? declaration.initializer.expression
+    : declaration.initializer;
+
+  if (!ts.isArrayLiteralExpression(initializer)) {
+    throw new Error('Expected phase2SourceRecords to be an array literal.');
+  }
+
+  return initializer.elements.map((element) => {
+    if (!ts.isObjectLiteralExpression(element)) {
+      throw new Error('Expected each phase 2 source record to be an object literal.');
+    }
+
+    return {
+      repository: stringProperty(element, 'repository'),
+      commitSha: stringProperty(element, 'commitSha'),
+      readmeUrl: stringProperty(element, 'readmeUrl'),
+      associatedObservationId: stringProperty(element, 'associatedObservationId'),
+    };
+  });
+};
+
+describe('Phase 2 source-record boundary', () => {
+  it('keeps the approved commit-pinned README snapshots private and exact', () => {
+    const records = phase2SourceRecords();
+
+    expect(records).toEqual([
+      {
+        repository: 'yydshly/ai-frontier-radar',
+        commitSha: 'bcbcf66adbd6fbd17ce922498ded37af303de823',
+        readmeUrl:
+          'https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md',
+        associatedObservationId: 'OH-02',
+      },
+      {
+        repository: 'yydshly/share-get-video',
+        commitSha: 'edd3c22d777c32fd67c4028483297c31995e0a3b',
+        readmeUrl:
+          'https://github.com/yydshly/share-get-video/blob/edd3c22d777c32fd67c4028483297c31995e0a3b/README.md',
+        associatedObservationId: 'OH-04',
+      },
+      {
+        repository: 'yydshly/chalk-news-video',
+        commitSha: 'c03f0fcf8c841b8806ce6b3b212b825469bdef3a',
+        readmeUrl:
+          'https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md',
+        associatedObservationId: 'OH-04',
+      },
+      {
+        repository: 'yydshly/mcp-2099-agent-console',
+        commitSha: '2c9a399513b00e5c250e8e363207af97538d4c6b',
+        readmeUrl:
+          'https://github.com/yydshly/mcp-2099-agent-console/blob/2c9a399513b00e5c250e8e363207af97538d4c6b/README.md',
+        associatedObservationId: 'OH-05',
+      },
+    ]);
+    expect(
+      records.every(
+        ({ commitSha, readmeUrl }) =>
+          readmeUrl ===
+          `https://github.com/${readmeUrl.split('/')[3]}/${readmeUrl.split('/')[4]}/blob/${commitSha}/README.md`,
+      ),
+    ).toBe(true);
+    expect(records.map(({ associatedObservationId }) => associatedObservationId)).not.toContain(
+      'OH-03',
+    );
+  });
+
+  it('does not create a public source path or public status change for Phase 2 candidates', () => {
+    expect(pendingObservations.map(({ missionId }) => missionId)).toEqual([
+      'OH-02',
+      'OH-03',
+      'OH-04',
+      'OH-05',
+    ]);
+    expect(getPublicObservations().map(({ missionId }) => missionId)).toEqual(['OH-01']);
+    expect(
+      getPublicFieldNotes().every(
+        ({ relatedObservationIds }) => !relatedObservationIds.includes('OH-03'),
+      ),
+    ).toBe(true);
+    expect(
+      contentRegistry.assets.every(
+        ({ associatedObservationIds }) => !associatedObservationIds.includes('OH-03'),
+      ),
+    ).toBe(true);
+  });
+});
