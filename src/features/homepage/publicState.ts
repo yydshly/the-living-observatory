@@ -1,13 +1,14 @@
 import { getPublicFieldNotes, getPublicObservations } from '../../content/access';
+import type { FieldNote, Observation } from '../../content/schema';
 
 export type HomepagePublicState = {
-  publicObservationCount: number;
-  publicFieldNoteCount: number;
+  observations: Observation[];
+  fieldNotes: FieldNote[];
 };
 
 export function getHomepagePublicState(): HomepagePublicState {
   return {
-    publicObservationCount: getPublicObservations().length,
-    publicFieldNoteCount: getPublicFieldNotes().length,
+    observations: getPublicObservations(),
+    fieldNotes: getPublicFieldNotes(),
   };
 }

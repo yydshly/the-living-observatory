@@ -23,7 +23,9 @@ export type HomepageContent = {
     description: string;
   }[];
   method: { heading: string; steps: readonly [string, string, string, string] };
+  observations: { heading: string; recordLinkLabel: string };
   observationsZero: { heading: string; body: string };
+  fieldNotes: { sectionLabel: string; heading: string; recordLinkLabel: string };
   fieldNotesZero: { sectionLabel: string; heading: string; body: string };
   observer: { heading: string; body: string; supportingLabel: string };
   contact: {
@@ -97,9 +99,18 @@ export const homepageContentByLocale: Record<HomepageLocale, HomepageContent> = 
         'Publish only supported observations',
       ],
     },
+    observations: {
+      heading: 'Public Observations',
+      recordLinkLabel: 'Read observation',
+    },
     observationsZero: {
       heading: 'PUBLIC OBSERVATIONS · 0',
       body: 'No public observations yet\nThe Observatory is preparing its first public record. Current experiments remain private or under evidence review. When an observation is ready, it will appear here with its sources, limits, and next questions.',
+    },
+    fieldNotes: {
+      sectionLabel: 'Field Notes',
+      heading: 'Published Field Notes',
+      recordLinkLabel: 'Read field note',
     },
     fieldNotesZero: {
       sectionLabel: 'Field Notes',
@@ -121,6 +132,15 @@ export const homepageContentByLocale: Record<HomepageLocale, HomepageContent> = 
   },
   zh: {
     locale: 'zh',
+    observations: {
+      heading: '\u516c\u5f00\u89c2\u5bdf',
+      recordLinkLabel: '\u9605\u8bfb\u89c2\u5bdf\u8bb0\u5f55',
+    },
+    fieldNotes: {
+      sectionLabel: '\u73b0\u573a\u7b14\u8bb0',
+      heading: '\u5df2\u53d1\u5e03\u7684\u73b0\u573a\u7b14\u8bb0',
+      recordLinkLabel: '\u9605\u8bfb\u73b0\u573a\u7b14\u8bb0',
+    },
     navigation: [
       { href: '#method', label: '方法' },
       { href: '#status', label: '状态' },

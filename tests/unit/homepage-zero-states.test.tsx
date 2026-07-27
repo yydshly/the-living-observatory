@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { getHomepageContent } from '../../src/features/homepage/content';
 import { FieldNotesZeroState } from '../../src/features/homepage/FieldNotesZeroState';
+import { PublicFieldNoteRecords } from '../../src/features/homepage/PublicFieldNoteRecords';
+import { PublicObservationRecords } from '../../src/features/homepage/PublicObservationRecords';
 import { PublicObservationsZeroState } from '../../src/features/homepage/PublicObservationsZeroState';
 
 describe('Homepage zero states', () => {
@@ -25,13 +27,13 @@ describe('Homepage zero states', () => {
     );
   });
 
-  it('renders the approved bilingual zero-state copy supplied by homepage content', () => {
+  it('renders the approved bilingual zero-state copy when public record arrays are empty', () => {
     for (const locale of ['en', 'zh'] as const) {
       const content = getHomepageContent(locale);
       const markup = renderToStaticMarkup(
         <>
-          <PublicObservationsZeroState content={content.observationsZero} count={0} />
-          <FieldNotesZeroState content={content.fieldNotesZero} count={0} />
+          <PublicObservationRecords content={content} observations={[]} />
+          <PublicFieldNoteRecords content={content} fieldNotes={[]} />
         </>,
       );
 

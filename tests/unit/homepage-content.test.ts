@@ -46,10 +46,22 @@ describe('homepage public content', () => {
     );
   });
 
-  it('derives only public record counts for the current homepage state', () => {
-    expect(getHomepagePublicState()).toEqual({
-      publicObservationCount: 0,
-      publicFieldNoteCount: 0,
+  it('derives only published public records for the current homepage state', () => {
+    expect(getHomepagePublicState()).toMatchObject({
+      observations: [
+        {
+          missionId: 'OH-01',
+          slug: 'desktop-girlfriend',
+          publicationStatus: 'published',
+        },
+      ],
+      fieldNotes: [
+        {
+          id: 'FN-01-desktop-girlfriend-source-record',
+          slug: 'desktop-girlfriend-source-record',
+          publicationStatus: 'published',
+        },
+      ],
     });
   });
 });
