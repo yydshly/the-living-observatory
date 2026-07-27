@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { AssetRegistryEntry } from '../../src/assets/schema';
+import { assetRegistry, pendingAssetIntakes } from '../../src/assets/registry';
 import { validateAssetRegistry } from '../../src/assets/validation';
 import type {
   AssetReference as ContentAssetReference,
@@ -9,6 +10,7 @@ import type {
   Observation,
 } from '../../src/content/schema';
 import { validateContentRegistry } from '../../src/content/validation';
+import { contentRegistry, pendingObservations } from '../../src/content/examples';
 
 type ContentAssetUse = ContentAssetReference & {
   usage?: 'evidence' | 'presentation' | 'identity';
@@ -168,5 +170,33 @@ describe('content AssetReference governance integration', () => {
     expect(errors).toContain(
       'OH-02 assetReferences.content-linked-asset.evidenceAssetIds cannot use generated material',
     );
+  });
+
+  it('governs the published Desktop Girlfriend README as matching real source evidence', () => {
+    expect(validateContentRegistry(contentRegistry).errors).toEqual([]);
+    expect(
+      validateAssetRegistry({
+        assets: assetRegistry,
+        pendingIntakes: pendingAssetIntakes,
+        assetReferences: contentRegistry.assets,
+        observations: contentRegistry.observations,
+      }).errors,
+    ).toEqual([]);
+
+    expect(contentRegistry.assets).toContainEqual(
+      expect.objectContaining({
+        id: 'oh01-desktop-girlfriend-readme',
+        assetType: 'document',
+        sourceType: 'first-party',
+        licenseStatus: 'cleared',
+        associatedObservationIds: ['OH-01'],
+        publicationStatus: 'published',
+        truthType: 'real',
+        usage: 'evidence',
+        externalUrl:
+          'https://github.com/yydshly/desktop-girlfriend/blob/bf0de178d258357b1aa88d3151c4bb8ebc7bb797/README.md',
+      }),
+    );
+    expect(pendingObservations.map((item) => item.missionId)).not.toContain('OH-01');
   });
 });

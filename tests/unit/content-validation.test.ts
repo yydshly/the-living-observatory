@@ -9,6 +9,7 @@ import {
   type Observation,
 } from '../../src/content/schema';
 import { createContentRepository } from '../../src/content/repository';
+import { getPublicFieldNotes, getPublicObservations } from '../../src/content/access';
 import { assertContentReadiness, validateContentRegistry } from '../../src/content/validation';
 
 const missionId = 'OBS-TEST';
@@ -295,42 +296,82 @@ describe('content readiness validation', () => {
   it('keeps pending metadata-only projects out of public repository queries', () => {
     const repository = createContentRepository(contentRegistry);
 
-    expect(repository.getPublishableObservations()).toEqual([]);
-    expect(pendingObservations).toHaveLength(5);
+    expect(repository.getPublishableObservations().map((item) => item.slug)).toEqual([
+      'desktop-girlfriend',
+    ]);
+    expect(pendingObservations).toHaveLength(4);
     expect(pendingObservations.every((observation) => observation.readiness === 'pending')).toBe(
       true,
     );
     expect(pendingObservations.every((observation) => !('sections' in observation))).toBe(true);
+    expect(pendingObservations.map((observation) => observation.missionId)).toEqual([
+      'OH-02',
+      'OH-03',
+      'OH-04',
+      'OH-05',
+    ]);
   });
 
-  it('keeps Companion Habitat as a metadata-only pending intake with its required editorial inputs', () => {
-    const companionHabitat = pendingObservations.find(
-      (observation) => observation.missionId === 'OH-01',
+  it('publishes the source-pinned Desktop Girlfriend Observation and Field Note', () => {
+    expect(getPublicObservations().map((item) => item.slug)).toEqual(['desktop-girlfriend']);
+    expect(getPublicFieldNotes().map((item) => item.slug)).toEqual([
+      'desktop-girlfriend-source-record',
+    ]);
+    expect(pendingObservations.map((item) => item.missionId)).not.toContain('OH-01');
+
+    expect(contentRegistry.observations).toContainEqual(
+      expect.objectContaining({
+        missionId: 'OH-01',
+        slug: 'desktop-girlfriend',
+        readiness: 'ready',
+        publicationStatus: 'published',
+        heroAssetId: 'oh01-desktop-girlfriend-readme',
+        evidenceAssetIds: ['oh01-desktop-girlfriend-readme'],
+        relatedFieldNoteIds: ['FN-01-desktop-girlfriend-source-record'],
+        discoveryEvidenceLabels: expect.arrayContaining([
+          'creator-observation',
+          'design-hypothesis',
+        ]),
+      }),
     );
+    expect(contentRegistry.fieldNotes).toContainEqual(
+      expect.objectContaining({
+        id: 'FN-01-desktop-girlfriend-source-record',
+        slug: 'desktop-girlfriend-source-record',
+        publicationStatus: 'published',
+        relatedObservationIds: ['OH-01'],
+        externalSources: [
+          'https://github.com/yydshly/desktop-girlfriend/blob/bf0de178d258357b1aa88d3151c4bb8ebc7bb797/README.md',
+        ],
+      }),
+    );
+  });
+
+  it('removes OH-01 from metadata-only pending and asset intake records', () => {
     const repository = createContentRepository({
       observations: pendingObservations,
       fieldNotes: [],
       assets: [],
     });
 
-    expect(companionHabitat).toMatchObject({
-      readiness: 'pending',
-      slug: 'companion-habitat',
-      localizedNarrativeAvailable: false,
-    });
-    expect(companionHabitat).not.toHaveProperty('sections');
-    expect(companionHabitat).not.toHaveProperty('assets');
-    expect(contentRegistry.assets).toEqual([]);
-    expect(assetRegistry).toEqual([
+    expect(pendingObservations.map((observation) => observation.missionId)).not.toContain('OH-01');
+    expect(pendingAssetIntakes.map((intake) => intake.observationId)).not.toContain('OH-01');
+    expect(contentRegistry.assets).toContainEqual(
       expect.objectContaining({
-        id: 'signal-lens-calibration-paths',
-        associatedObservationIds: [],
-        authenticityClassification: 'presentation',
-        publicationStatus: 'draft',
-        declaredUse: 'presentation',
+        id: 'oh01-desktop-girlfriend-readme',
+        associatedObservationIds: ['OH-01'],
       }),
-    ]);
-    expect(pendingAssetIntakes).toHaveLength(5);
+    );
+    expect(assetRegistry).toContainEqual(
+      expect.objectContaining({
+        id: 'oh01-desktop-girlfriend-readme',
+        associatedObservationIds: ['OH-01'],
+        authenticityClassification: 'evidence',
+        publicationStatus: 'published',
+        declaredUse: 'evidence',
+      }),
+    );
+    expect(pendingAssetIntakes).toHaveLength(4);
     expect(
       pendingAssetIntakes.every(
         (intake) =>
@@ -341,21 +382,7 @@ describe('content readiness validation', () => {
           !('source' in intake),
       ),
     ).toBe(true);
-    expect(repository.getPublishableObservations()).not.toContainEqual(companionHabitat);
-    expect(companionHabitat?.missingMaterials).toEqual(
-      expect.arrayContaining([
-        'Signal section — authored English and Simplified Chinese source material',
-        'Question section — authored English and Simplified Chinese source material',
-        'Hypothesis section — authored English and Simplified Chinese source material',
-        'Experiment section — authored English and Simplified Chinese source material',
-        'Experience section — authored English and Simplified Chinese source material',
-        'Discovery section — authored English and Simplified Chinese source material',
-        'Next Unknown section — authored English and Simplified Chinese source material',
-        'Real hero and evidence assets — source files, provenance, rights clearance, public-use status, and accessibility descriptions',
-        'Technical explanation — implementation details supplied and approved for public disclosure',
-        'Current limitations and unresolved questions — source material supplied and approved for public disclosure',
-      ]),
-    );
+    expect(repository.getPublishableObservations()).toEqual([]);
   });
 
   it('keeps Signal Scanner pending when no attributable source, workflow, output, or evidence exists', () => {

@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { assetRegistry, pendingAssetIntakes } from '../../src/assets/registry';
 import { assetRegistryEntrySchema, type AssetRegistryEntry } from '../../src/assets/schema';
+import { createAssetRepository } from '../../src/assets/repository';
 import { validateAssetRegistry } from '../../src/assets/validation';
-import { pendingObservations } from '../../src/content/examples';
+import { contentRegistry, pendingObservations } from '../../src/content/examples';
 
-const missionId = 'OH-01';
+const missionId = 'OH-02';
 
 const validPublicImage = (): AssetRegistryEntry => ({
   id: 'asset-valid-image',
@@ -64,7 +65,7 @@ describe('asset registry governance', () => {
     asset.source.sourceType = 'unknown';
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.source.sourceType',
+      `${missionId} assets.asset-valid-image.source.sourceType`,
     );
   });
 
@@ -73,7 +74,7 @@ describe('asset registry governance', () => {
     asset.licenseStatus = 'restricted';
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.licenseStatus',
+      `${missionId} assets.asset-valid-image.licenseStatus`,
     );
   });
 
@@ -84,7 +85,7 @@ describe('asset registry governance', () => {
     asset.filePath = '/assets/generated/asset-valid-image/field-photograph.jpg';
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.authenticityClassification',
+      `${missionId} assets.asset-valid-image.authenticityClassification`,
     );
   });
 
@@ -95,7 +96,7 @@ describe('asset registry governance', () => {
     asset.filePath = '/assets/generated/asset-valid-image/field-photograph.jpg';
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.authenticityClassification',
+      `${missionId} assets.asset-valid-image.authenticityClassification`,
     );
   });
 
@@ -104,7 +105,7 @@ describe('asset registry governance', () => {
     asset.authenticityClassification = 'generated';
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.filePath',
+      `${missionId} assets.asset-valid-image.filePath`,
     );
   });
 
@@ -113,7 +114,7 @@ describe('asset registry governance', () => {
     asset.source.sourceType = 'unknown';
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.source.sourceType',
+      `${missionId} assets.asset-valid-image.source.sourceType`,
     );
   });
 
@@ -122,7 +123,7 @@ describe('asset registry governance', () => {
     asset.description = '';
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.description',
+      `${missionId} assets.asset-valid-image.description`,
     );
   });
 
@@ -131,7 +132,7 @@ describe('asset registry governance', () => {
     asset.accessibility = {};
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.accessibility.altText',
+      `${missionId} assets.asset-valid-image.accessibility.altText`,
     );
   });
 
@@ -143,7 +144,7 @@ describe('asset registry governance', () => {
     asset.technical = { containsSpokenContent: true };
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.accessibility.transcriptReference',
+      `${missionId} assets.asset-valid-image.accessibility.transcriptReference`,
     );
   });
 
@@ -163,7 +164,7 @@ describe('asset registry governance', () => {
     }
 
     expect(validate([asset]).errors.join('\n')).toContain(
-      `OH-01 assets.asset-valid-image.${field}`,
+      `${missionId} assets.asset-valid-image.${field}`,
     );
   });
 
@@ -171,7 +172,7 @@ describe('asset registry governance', () => {
     const duplicate = validPublicImage();
 
     expect(validate([validPublicImage(), duplicate]).errors.join('\n')).toContain(
-      'OH-01 assets.asset-valid-image.id',
+      `${missionId} assets.asset-valid-image.id`,
     );
   });
 
@@ -263,17 +264,51 @@ describe('asset registry governance', () => {
       assets: assetRegistry,
       pendingIntakes: pendingAssetIntakes,
       assetReferences: [],
-      observations: pendingObservations,
+      observations: contentRegistry.observations,
     });
 
     expect(result.errors).toEqual([]);
-    expect(assetRegistry).toEqual([validSignalLensPresentationAsset()]);
+    expect(assetRegistry).toEqual(
+      expect.arrayContaining([
+        validSignalLensPresentationAsset(),
+        expect.objectContaining({ id: 'oh01-desktop-girlfriend-readme' }),
+      ]),
+    );
     expect(pendingAssetIntakes.map((intake) => intake.observationId)).toEqual([
-      'OH-01',
       'OH-02',
       'OH-03',
       'OH-04',
       'OH-05',
     ]);
+  });
+
+  it('registers the owner-cleared Desktop Girlfriend README as a published evidence document', () => {
+    const asset = createAssetRepository({
+      assets: assetRegistry,
+      pendingIntakes: pendingAssetIntakes,
+      assetReferences: [],
+      observations: contentRegistry.observations,
+    }).getPublishedAsset('oh01-desktop-girlfriend-readme');
+
+    expect(asset).toMatchObject({
+      id: 'oh01-desktop-girlfriend-readme',
+      assetType: 'document',
+      authenticityClassification: 'evidence',
+      associatedObservationIds: ['OH-01'],
+      source: {
+        sourceType: 'original',
+        owner: 'yydshly',
+        sourceUrl:
+          'https://github.com/yydshly/desktop-girlfriend/blob/bf0de178d258357b1aa88d3151c4bb8ebc7bb797/README.md',
+      },
+      licenseStatus: 'public-use-cleared',
+      publicationStatus: 'published',
+      externalUrl:
+        'https://github.com/yydshly/desktop-girlfriend/blob/bf0de178d258357b1aa88d3151c4bb8ebc7bb797/README.md',
+      accessibility: {
+        documentSummary: expect.stringMatching(/(?=.*Desktop Girlfriend)(?=.*桌面女友)/s),
+      },
+      declaredUse: 'evidence',
+    });
   });
 });
