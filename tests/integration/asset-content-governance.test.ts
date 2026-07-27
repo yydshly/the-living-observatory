@@ -192,6 +192,7 @@ describe('content AssetReference governance integration', () => {
         associatedObservationIds: ['OH-01'],
         publicationStatus: 'published',
         truthType: 'real',
+        containsSpokenContent: false,
         usage: 'evidence',
         externalUrl:
           'https://github.com/yydshly/desktop-girlfriend/blob/bf0de178d258357b1aa88d3151c4bb8ebc7bb797/README.md',

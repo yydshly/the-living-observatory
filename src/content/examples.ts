@@ -164,6 +164,7 @@ export const contentRegistry: ContentRegistry = {
         zh: '提交固定版的 Desktop Girlfriend README 来源文档。',
       },
       captionTranscriptState: 'not-required',
+      containsSpokenContent: false,
       usage: 'evidence',
       externalUrl:
         'https://github.com/yydshly/desktop-girlfriend/blob/bf0de178d258357b1aa88d3151c4bb8ebc7bb797/README.md',
