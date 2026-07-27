@@ -17,8 +17,23 @@ const aiFrontierRadarResearchDocuments = [
   'ai-frontier-radar-narrative-draft.md',
 ] as const;
 
+const videoCapabilityLabResearchDocuments = [
+  'video-capability-lab-evidence-map.md',
+  'video-capability-lab-claim-matrix.md',
+  'video-capability-lab-narrative-draft.md',
+] as const;
+
+const videoCapabilityLabPrimaryReadmeUrl =
+  'https://github.com/yydshly/share-get-video/blob/edd3c22d777c32fd67c4028483297c31995e0a3b/README.md';
+const videoCapabilityLabSupportingReadmeUrl =
+  'https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md';
+
 const readResearchDocument = (name: (typeof aiFrontierRadarResearchDocuments)[number]): string =>
   fs.readFileSync(path.join(researchDirectory, name), 'utf8');
+
+const readVideoCapabilityLabResearchDocument = (
+  name: (typeof videoCapabilityLabResearchDocuments)[number],
+): string => fs.readFileSync(path.join(researchDirectory, name), 'utf8');
 
 type SourceSnapshot = {
   repository: string;
@@ -111,6 +126,52 @@ const referencesPhase2SourceRecords = (node: ts.Node): boolean => {
 };
 
 describe('Phase 2 source-record boundary', () => {
+  it('keeps OH-04 Video Capability Lab evidence bilingual and source-bounded', () => {
+    const documents = videoCapabilityLabResearchDocuments.map(
+      readVideoCapabilityLabResearchDocument,
+    );
+    const [evidenceMap, claimMatrix, narrativeDraft] = documents;
+    const combinedDocuments = documents.join('\n');
+
+    expect(combinedDocuments).toContain('OH-04');
+    expect(combinedDocuments).toContain(videoCapabilityLabPrimaryReadmeUrl);
+    expect(combinedDocuments).toContain(videoCapabilityLabSupportingReadmeUrl);
+    expect(combinedDocuments).toContain('edd3c22d777c32fd67c4028483297c31995e0a3b');
+    expect(combinedDocuments).toContain('c03f0fcf8c841b8806ce6b3b212b825469bdef3a');
+    expect(evidenceMap).toContain('Primary source / 主要来源');
+    expect(evidenceMap).toContain('Supporting source / 支持来源');
+    expect(evidenceMap).toMatch(/VCL-E-\d{3}/);
+    expect(evidenceMap).toContain('Real');
+    expect(evidenceMap).toContain('Manual');
+    expect(evidenceMap).toContain('Mock');
+    expect(evidenceMap).toContain('Reserved');
+    expect(claimMatrix).toContain('Primary source / 主要来源');
+    expect(claimMatrix).toContain('Supporting source / 支持来源');
+    expect(claimMatrix).toContain('Excluded capabilities / 排除能力');
+
+    for (const sectionName of [
+      'Signal / 信号',
+      'Question / 问题',
+      'Hypothesis / 假设',
+      'Experiment / 实验',
+      'Experience / 体验',
+      'Discovery / 发现',
+      'Next Unknown / 下一个未知',
+    ]) {
+      expect(narrativeDraft).toContain(`## ${sectionName}`);
+    }
+
+    expect(narrativeDraft).toContain('# Video Capability Lab');
+    expect(narrativeDraft).toContain('Emotion Cinema');
+    expect(combinedDocuments).not.toContain('all eight routes are real');
+    expect(combinedDocuments).not.toContain('production-quality');
+
+    for (const document of documents) {
+      expect(document).toMatch(/[A-Za-z]{4,}/);
+      expect(document).toMatch(/[\u4e00-\u9fff]/);
+    }
+  });
+
   it('keeps OH-02 research records bilingual, traceable, and source-bounded', () => {
     const documents = aiFrontierRadarResearchDocuments.map(readResearchDocument);
     const [evidenceMap, claimMatrix, narrativeDraft] = documents;
