@@ -340,14 +340,30 @@ describe('Phase 2 source-record boundary', () => {
     ).toBe(true);
   });
 
-  it('does not create a public source path or public status change for Phase 2 candidates', () => {
-    expect(pendingObservations.map(({ missionId }) => missionId)).toEqual([
+  it('publishes only the approved Phase 2 source records and keeps OH-03 pending', () => {
+    expect(pendingObservations.map(({ missionId }) => missionId)).toEqual(['OH-03']);
+    expect(getPublicObservations().map(({ missionId }) => missionId)).toEqual([
+      'OH-01',
       'OH-02',
-      'OH-03',
       'OH-04',
       'OH-05',
     ]);
-    expect(getPublicObservations().map(({ missionId }) => missionId)).toEqual(['OH-01']);
+    for (const record of getPublicObservations().filter(({ missionId }) => missionId !== 'OH-01')) {
+      expect(record.readiness).toBe('ready');
+      expect(record.projectStatus).toBe('active');
+      expect(record.publicationStatus).toBe('published');
+      expect(record.publicationDate).toBe('2026-07-27');
+      expect(record.relatedFieldNoteIds).toEqual([]);
+      expect(record.externalLinks).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            url: expect.stringMatching(
+              /^https:\/\/github\.com\/.*\/blob\/[a-f0-9]{40}\/README\.md$/,
+            ),
+          }),
+        ]),
+      );
+    }
     expect(
       getPublicFieldNotes().every(
         ({ relatedObservationIds }) => !relatedObservationIds.includes('OH-03'),

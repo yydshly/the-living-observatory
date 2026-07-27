@@ -157,17 +157,22 @@ describe('public and internal content boundary', () => {
     expect(getPublicFieldNoteMetadata('obs-draft-note', fixtureRegistry())).toBeUndefined();
   });
 
-  it('keeps pending current records out of public access while exposing OH-01', async () => {
+  it('publishes the approved source records while keeping OH-03 internal', async () => {
     const { createContentAccess } = await import('../../src/content/access');
     const access = createContentAccess(contentRegistry);
 
-    expect(access.getPublicObservations().map(({ slug }) => slug)).toEqual(['desktop-girlfriend']);
+    expect(access.getPublicObservations().map(({ missionId }) => missionId)).toEqual([
+      'OH-01',
+      'OH-02',
+      'OH-04',
+      'OH-05',
+    ]);
     expect(access.getInternalObservations().map(({ record }) => record.missionId)).toEqual([
       'OH-01',
       'OH-02',
-      'OH-03',
       'OH-04',
       'OH-05',
+      'OH-03',
     ]);
   });
 
@@ -199,6 +204,9 @@ describe('public and internal content boundary', () => {
       '/en',
       '/zh',
       '/observations/desktop-girlfriend',
+      '/observations/ai-frontier-radar',
+      '/observations/video-capability-lab',
+      '/observations/mcp-2099-agent-console',
       '/field-notes/desktop-girlfriend-source-record',
     ]);
     expect(fixtureUrls).toEqual([
