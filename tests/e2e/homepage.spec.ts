@@ -200,7 +200,7 @@ test.describe('Homepage browser acceptance', () => {
     await expect(page.locator('#contact a[href="https://github.com/yydshly"]')).toBeFocused();
   });
 
-  test('keeps the public boundary to anchors, locale routes, and the single GitHub contact', async ({
+  test('keeps the public boundary to anchors, published records, locale routes, and the single GitHub contact', async ({
     page,
   }) => {
     for (const path of ['/en', '/zh']) {
@@ -208,7 +208,11 @@ test.describe('Homepage browser acceptance', () => {
       await expect(page.locator('form')).toHaveCount(0);
       await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
       await expect(page.locator('a[href="https://github.com/yydshly"]')).toHaveCount(1);
-      await expect(page.locator('a[href^="/observations"], a[href^="/visual-lab"]')).toHaveCount(0);
+      await expect(page.locator('a[href="/observations/desktop-girlfriend"]')).toHaveCount(1);
+      await expect(
+        page.locator('a[href="/field-notes/desktop-girlfriend-source-record"]'),
+      ).toHaveCount(1);
+      await expect(page.locator('a[href="/observations"], a[href^="/visual-lab"]')).toHaveCount(0);
       await expect(page.getByText(/pending|project/i)).toHaveCount(0);
 
       const hrefs = await page
@@ -220,6 +224,8 @@ test.describe('Homepage browser acceptance', () => {
             href?.startsWith('#') ||
             href === '/en' ||
             href === '/zh' ||
+            href === '/observations/desktop-girlfriend' ||
+            href === '/field-notes/desktop-girlfriend-source-record' ||
             href === 'https://github.com/yydshly',
         ),
       ).toBe(true);

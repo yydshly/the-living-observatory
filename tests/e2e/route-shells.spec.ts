@@ -23,7 +23,7 @@ test.describe('localized homepage routes', () => {
         '/zh',
       );
       await expect(page.locator('a[href="/observations"]')).toHaveCount(0);
-      await expect(page.locator('a[href^="/observations/"]')).toHaveCount(0);
+      await expect(page.locator('a[href="/observations/desktop-girlfriend"]')).toHaveCount(1);
     }
   });
 
@@ -35,6 +35,20 @@ test.describe('localized homepage routes', () => {
       await page.goto(source);
 
       await expect(page).toHaveURL(new RegExp(`${destination}$`));
+    }
+  });
+
+  test('serves published document routes as canonical public pages', async ({ page }) => {
+    for (const [path, shell] of [
+      ['/observations/desktop-girlfriend', 'public-observation'],
+      ['/field-notes/desktop-girlfriend-source-record', 'public-field-note'],
+    ]) {
+      const response = await page.goto(path);
+
+      expect(response?.ok()).toBe(true);
+      await expect(page.locator(`[data-route-shell="${shell}"]`)).toBeAttached();
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', path);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     }
   });
 
