@@ -4,6 +4,27 @@ const observationPath = '/observations/desktop-girlfriend';
 const fieldNotePath = '/field-notes/desktop-girlfriend-source-record';
 const sourceUrl =
   'https://github.com/yydshly/desktop-girlfriend/blob/bf0de178d258357b1aa88d3151c4bb8ebc7bb797/README.md';
+const phase2Records = [
+  {
+    path: '/observations/ai-frontier-radar',
+    sources: [
+      'https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md',
+    ],
+  },
+  {
+    path: '/observations/video-capability-lab',
+    sources: [
+      'https://github.com/yydshly/share-get-video/blob/edd3c22d777c32fd67c4028483297c31995e0a3b/README.md',
+      'https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md',
+    ],
+  },
+  {
+    path: '/observations/mcp-2099-agent-console',
+    sources: [
+      'https://github.com/yydshly/mcp-2099-agent-console/blob/2c9a399513b00e5c250e8e363207af97538d4c6b/README.md',
+    ],
+  },
+] as const;
 
 test.describe('published public content', () => {
   test('lists the published record on both locale homes instead of a zero state', async ({
@@ -13,8 +34,12 @@ test.describe('published public content', () => {
       await page.goto(path);
 
       await expect(page.locator(`a[href="${observationPath}"]`)).toBeVisible();
+      for (const record of phase2Records) {
+        await expect(page.locator(`a[href="${record.path}"]`)).toBeVisible();
+      }
       await expect(page.locator(`a[href="${fieldNotePath}"]`)).toBeVisible();
       await expect(page.locator('#public-observations-zero-heading')).toHaveCount(0);
+      await expect(page.getByText('Voice Chamber', { exact: true })).toHaveCount(0);
     }
 
     await page.goto('/zh');
@@ -67,6 +92,36 @@ test.describe('published public content', () => {
     await popup.close();
   });
 
+  test('renders each Phase 2 source record with keyboard-reachable pinned README links', async ({
+    page,
+  }) => {
+    for (const record of phase2Records) {
+      await page.goto(record.path);
+      await expect(page.locator('[data-route-shell="public-observation"]')).toBeVisible();
+
+      const sourceLinks = page.locator(
+        '[data-observation-source-links="true"] [data-observation-source-link="true"]',
+      );
+      await expect(sourceLinks).toHaveCount(record.sources.length);
+
+      for (const url of record.sources) {
+        const source = page.locator(`a[href="${url}"]`);
+        await expect(source).toBeVisible();
+        await source.focus();
+        await expect(source).toBeFocused();
+      }
+
+      if (record.path === '/observations/video-capability-lab') {
+        const primaryBounds = await sourceLinks.nth(0).boundingBox();
+        const supportingBounds = await sourceLinks.nth(1).boundingBox();
+
+        expect(primaryBounds).not.toBeNull();
+        expect(supportingBounds).not.toBeNull();
+        expect(supportingBounds!.y).toBeGreaterThan(primaryBounds!.y);
+      }
+    }
+  });
+
   test('keeps the internal registry and Visual Lab noindexed and unlinked from public homes', async ({
     page,
   }) => {
@@ -83,6 +138,10 @@ test.describe('published public content', () => {
         /noindex.*nofollow/,
       );
     }
+
+    const pendingResponse = await page.goto('/observations/voice-chamber');
+    expect(pendingResponse?.status()).toBe(404);
+    await expect(page.getByText('Voice Chamber', { exact: true })).toHaveCount(0);
   });
 
   test('fits public homes without horizontal overflow at 390px and 320px', async ({ page }) => {

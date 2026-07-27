@@ -210,11 +210,15 @@ test.describe('Homepage browser acceptance', () => {
       await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
       await expect(page.locator('a[href="https://github.com/yydshly"]')).toHaveCount(1);
       await expect(page.locator('a[href="/observations/desktop-girlfriend"]')).toHaveCount(1);
+      await expect(page.locator('a[href="/observations/ai-frontier-radar"]')).toHaveCount(1);
+      await expect(page.locator('a[href="/observations/video-capability-lab"]')).toHaveCount(1);
+      await expect(page.locator('a[href="/observations/mcp-2099-agent-console"]')).toHaveCount(1);
       await expect(
         page.locator('a[href="/field-notes/desktop-girlfriend-source-record"]'),
       ).toHaveCount(1);
       await expect(page.locator('a[href="/observations"], a[href^="/visual-lab"]')).toHaveCount(0);
       await expect(page.getByText(/pending|project/i)).toHaveCount(0);
+      await expect(page.getByText('Voice Chamber', { exact: true })).toHaveCount(0);
 
       const hrefs = await page
         .locator('a[href]')
@@ -226,6 +230,9 @@ test.describe('Homepage browser acceptance', () => {
             href === '/en' ||
             href === '/zh' ||
             href === '/observations/desktop-girlfriend' ||
+            href === '/observations/ai-frontier-radar' ||
+            href === '/observations/video-capability-lab' ||
+            href === '/observations/mcp-2099-agent-console' ||
             href === '/field-notes/desktop-girlfriend-source-record' ||
             href === 'https://github.com/yydshly',
         ),

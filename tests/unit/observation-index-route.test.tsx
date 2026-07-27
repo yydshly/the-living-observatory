@@ -28,7 +28,7 @@ const questionsByMissionId = [
 ] as const;
 
 describe('internal observation index route', () => {
-  it('renders the ready public record and pending registry with bounded research framing', () => {
+  it('renders four ready source records and the sole pending registry entry', () => {
     const markup = renderToStaticMarkup(createElement(ObservationIndexPage));
 
     expect(metadata.robots).toBe('noindex,nofollow');
@@ -36,8 +36,8 @@ describe('internal observation index route', () => {
     expect(metadata.description).toContain('Internal status-first registry');
     expect(markup).toContain('data-route-shell="internal-observation-index"');
     expect(markup).toContain('id="observation-index-content"');
-    expect(markup).toContain('Ready 1');
-    expect(markup).toContain('Pending 4');
+    expect(markup).toContain('Ready 4');
+    expect(markup).toContain('Pending 1');
     expect(markup).toContain('Draft 0');
     expect(markup).toContain('current Registry counts, not future claims');
     expect(markup).toContain('<ol');
@@ -46,18 +46,22 @@ describe('internal observation index route', () => {
     expect(entries.map((entry) => entry.missionId)).toEqual([
       'OH-01',
       'OH-02',
-      'OH-03',
       'OH-04',
       'OH-05',
+      'OH-03',
     ]);
-    expect(entries.map((entry) => entry.slug)).toEqual(
-      [desktopGirlfriendObservation, ...pendingObservations].map((entry) => entry.slug),
-    );
+    expect(entries.map((entry) => entry.slug)).toEqual([
+      'desktop-girlfriend',
+      'ai-frontier-radar',
+      'video-capability-lab',
+      'mcp-2099-agent-console',
+      'voice-chamber',
+    ]);
     expect(entries.map((entry) => entry.accessState)).toEqual([
       'ready',
-      'pending',
-      'pending',
-      'pending',
+      'ready',
+      'ready',
+      'ready',
       'pending',
     ]);
 
@@ -65,7 +69,7 @@ describe('internal observation index route', () => {
       expect(markup).toContain(observation.projectName);
     }
 
-    const entryPositions = ['OH-01', 'OH-02', 'OH-03', 'OH-04', 'OH-05'].map((missionId) =>
+    const entryPositions = ['OH-01', 'OH-02', 'OH-04', 'OH-05', 'OH-03'].map((missionId) =>
       markup.indexOf(`>${missionId} —`),
     );
     expect(
@@ -84,10 +88,10 @@ describe('internal observation index route', () => {
     expect(markup.match(/Design Specification research framing only/g)).toHaveLength(5);
     expect(
       markup.match(/Pending — source material and publication approval required/g),
-    ).toHaveLength(4);
+    ).toHaveLength(1);
     expect(markup).not.toContain('Open internal prototype');
     expect(markup).not.toContain('remains pending and is not a public project page');
-    expect(markup.match(/Detail unavailable while pending/g)).toHaveLength(4);
+    expect(markup.match(/Detail unavailable while pending/g)).toHaveLength(1);
     expect(markup).not.toMatch(/<a\b/);
     expect(markup).not.toContain('href="/observations/companion-habitat"');
     expect(markup).not.toMatch(/<(?:img|video|audio)\b/i);
@@ -134,19 +138,14 @@ describe('internal observation index route', () => {
     ).toEqual({ kind: 'future-observation', href: '/observations/future-observation' });
   });
 
-  it('keeps pending records internal while exposing only OH-01 on the public Homepage', async () => {
+  it('keeps OH-03 internal while exposing the published source records on the public Homepage', async () => {
     expect(contentRegistry.observations).toHaveLength(5);
     expect(desktopGirlfriendObservation).toMatchObject({
       missionId: 'OH-01',
       readiness: 'ready',
       publicationStatus: 'published',
     });
-    expect(pendingObservations.map((observation) => observation.missionId)).toEqual([
-      'OH-02',
-      'OH-03',
-      'OH-04',
-      'OH-05',
-    ]);
+    expect(pendingObservations.map((observation) => observation.missionId)).toEqual(['OH-03']);
     expect(pendingObservations.every((observation) => observation.readiness === 'pending')).toBe(
       true,
     );
@@ -160,7 +159,11 @@ describe('internal observation index route', () => {
 
     expect(publicMarkup).toContain('data-route-shell="locale-home"');
     expect(publicMarkup).toContain('/observations/desktop-girlfriend');
+    expect(publicMarkup).toContain('/observations/ai-frontier-radar');
+    expect(publicMarkup).toContain('/observations/video-capability-lab');
+    expect(publicMarkup).toContain('/observations/mcp-2099-agent-console');
     expect(publicMarkup).not.toContain('/observations/companion-habitat');
+    expect(publicMarkup).not.toContain('/observations/voice-chamber');
 
     try {
       await IndexPage({ params: Promise.resolve({ locale: 'en' }) });

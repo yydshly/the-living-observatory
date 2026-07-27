@@ -18,4 +18,17 @@ describe('homepage metadata', () => {
       languages: { en: '/en', 'zh-CN': '/zh' },
     });
   });
+
+  it.each(['en', 'zh'] as const)(
+    'keeps %s Homepage metadata generic and free of pending or record-specific claims',
+    (locale) => {
+      const metadata = buildHomepageMetadata(locale);
+      const serialized = JSON.stringify(metadata);
+
+      expect(metadata.alternates?.canonical).toBe(`/${locale}`);
+      expect(serialized).not.toMatch(
+        /Voice Chamber|AI Frontier Radar|Video Capability Lab|MCP 2099 Agent Console/i,
+      );
+    },
+  );
 });

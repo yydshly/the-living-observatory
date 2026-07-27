@@ -27,6 +27,106 @@ export const assetRegistry: AssetRegistryEntry[] = [
     declaredUse: 'evidence',
   },
   {
+    id: 'oh02-ai-frontier-radar-readme',
+    name: 'AI Frontier Radar README',
+    assetType: 'document',
+    source: {
+      sourceType: 'original',
+      owner: 'yydshly',
+      sourceUrl:
+        'https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md',
+      acquisitionDate: '2026-07-27',
+    },
+    associatedObservationIds: ['OH-02'],
+    authenticityClassification: 'evidence',
+    licenseStatus: 'public-use-cleared',
+    publicationStatus: 'published',
+    externalUrl:
+      'https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md',
+    description:
+      'Commit-pinned public README source document for AI Frontier Radar; it records repository documentation and is not runtime proof.',
+    accessibility: {
+      documentSummary:
+        'AI Frontier Radar repository README pinned to commit bcbcf66adbd6fbd17ce922498ded37af303de823. It is source evidence for the documented V1.0-beta local workflow, not independent runtime verification.',
+    },
+    declaredUse: 'evidence',
+  },
+  {
+    id: 'oh04-video-capability-lab-readme',
+    name: 'Video Capability Lab README',
+    assetType: 'document',
+    source: {
+      sourceType: 'original',
+      owner: 'yydshly',
+      sourceUrl:
+        'https://github.com/yydshly/share-get-video/blob/edd3c22d777c32fd67c4028483297c31995e0a3b/README.md',
+      acquisitionDate: '2026-07-27',
+    },
+    associatedObservationIds: ['OH-04'],
+    authenticityClassification: 'evidence',
+    licenseStatus: 'public-use-cleared',
+    publicationStatus: 'published',
+    externalUrl:
+      'https://github.com/yydshly/share-get-video/blob/edd3c22d777c32fd67c4028483297c31995e0a3b/README.md',
+    description:
+      'Commit-pinned public README source document for Video Capability Lab; it records repository documentation and is not runtime proof.',
+    accessibility: {
+      documentSummary:
+        'Video Capability Lab repository README pinned to commit edd3c22d777c32fd67c4028483297c31995e0a3b. It is source evidence for documented capability states, not independent runtime verification.',
+    },
+    declaredUse: 'evidence',
+  },
+  {
+    id: 'oh04-chalk-news-video-readme',
+    name: 'Chalk News Video README',
+    assetType: 'document',
+    source: {
+      sourceType: 'original',
+      owner: 'yydshly',
+      sourceUrl:
+        'https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md',
+      acquisitionDate: '2026-07-27',
+    },
+    associatedObservationIds: ['OH-04'],
+    authenticityClassification: 'evidence',
+    licenseStatus: 'public-use-cleared',
+    publicationStatus: 'published',
+    externalUrl:
+      'https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md',
+    description:
+      'Commit-pinned public README source document for the Chalk News Video supporting pipeline; it records repository documentation and is not runtime proof.',
+    accessibility: {
+      documentSummary:
+        'Chalk News Video repository README pinned to commit c03f0fcf8c841b8806ce6b3b212b825469bdef3a. It is source evidence for the supporting sample pipeline only, not independent runtime verification.',
+    },
+    declaredUse: 'evidence',
+  },
+  {
+    id: 'oh05-mcp-2099-agent-console-readme',
+    name: 'MCP 2099 Agent Console README',
+    assetType: 'document',
+    source: {
+      sourceType: 'original',
+      owner: 'yydshly',
+      sourceUrl:
+        'https://github.com/yydshly/mcp-2099-agent-console/blob/2c9a399513b00e5c250e8e363207af97538d4c6b/README.md',
+      acquisitionDate: '2026-07-27',
+    },
+    associatedObservationIds: ['OH-05'],
+    authenticityClassification: 'evidence',
+    licenseStatus: 'public-use-cleared',
+    publicationStatus: 'published',
+    externalUrl:
+      'https://github.com/yydshly/mcp-2099-agent-console/blob/2c9a399513b00e5c250e8e363207af97538d4c6b/README.md',
+    description:
+      'Commit-pinned public README source document for MCP 2099 Agent Console; it records repository documentation and is not runtime proof.',
+    accessibility: {
+      documentSummary:
+        'MCP 2099 Agent Console repository README pinned to commit 2c9a399513b00e5c250e8e363207af97538d4c6b. It is source evidence for the documented Local Mock boundary, not independent runtime verification.',
+    },
+    declaredUse: 'evidence',
+  },
+  {
     id: 'signal-lens-calibration-paths',
     name: 'Signal Lens calibration paths',
     assetType: 'image',
@@ -53,28 +153,7 @@ const missingMaterialNote =
 
 export const pendingAssetIntakes: PendingAssetIntake[] = [
   {
-    observationId: 'OH-02',
-    requestedClassification: 'pending',
-    requestedAssetType: 'image',
-    intakeStatus: 'pending',
-    missingMaterialNote,
-  },
-  {
     observationId: 'OH-03',
-    requestedClassification: 'pending',
-    requestedAssetType: 'image',
-    intakeStatus: 'pending',
-    missingMaterialNote,
-  },
-  {
-    observationId: 'OH-04',
-    requestedClassification: 'pending',
-    requestedAssetType: 'image',
-    intakeStatus: 'pending',
-    missingMaterialNote,
-  },
-  {
-    observationId: 'OH-05',
     requestedClassification: 'pending',
     requestedAssetType: 'image',
     intakeStatus: 'pending',

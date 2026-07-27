@@ -298,22 +298,25 @@ describe('content readiness validation', () => {
 
     expect(repository.getPublishableObservations().map((item) => item.slug)).toEqual([
       'desktop-girlfriend',
+      'ai-frontier-radar',
+      'video-capability-lab',
+      'mcp-2099-agent-console',
     ]);
-    expect(pendingObservations).toHaveLength(4);
+    expect(pendingObservations).toHaveLength(1);
     expect(pendingObservations.every((observation) => observation.readiness === 'pending')).toBe(
       true,
     );
     expect(pendingObservations.every((observation) => !('sections' in observation))).toBe(true);
-    expect(pendingObservations.map((observation) => observation.missionId)).toEqual([
-      'OH-02',
-      'OH-03',
-      'OH-04',
-      'OH-05',
-    ]);
+    expect(pendingObservations.map((observation) => observation.missionId)).toEqual(['OH-03']);
   });
 
-  it('publishes the source-pinned Desktop Girlfriend Observation and Field Note', () => {
-    expect(getPublicObservations().map((item) => item.slug)).toEqual(['desktop-girlfriend']);
+  it('publishes the source-pinned Observations while retaining the OH-01 Field Note', () => {
+    expect(getPublicObservations().map((item) => item.slug)).toEqual([
+      'desktop-girlfriend',
+      'ai-frontier-radar',
+      'video-capability-lab',
+      'mcp-2099-agent-console',
+    ]);
     expect(getPublicFieldNotes().map((item) => item.slug)).toEqual([
       'desktop-girlfriend-source-record',
     ]);
@@ -368,7 +371,7 @@ describe('content readiness validation', () => {
         declaredUse: 'evidence',
       }),
     );
-    expect(pendingAssetIntakes).toHaveLength(4);
+    expect(pendingAssetIntakes).toEqual([expect.objectContaining({ observationId: 'OH-03' })]);
     expect(
       pendingAssetIntakes.every(
         (intake) =>
@@ -382,26 +385,25 @@ describe('content readiness validation', () => {
     expect(repository.getPublishableObservations()).toEqual([]);
   });
 
-  it('keeps Signal Scanner pending when no attributable source, workflow, output, or evidence exists', () => {
-    const signalScanner = pendingObservations.find(
+  it('publishes OH-02 only with the reviewed README as real source evidence', () => {
+    const aiFrontierRadar = getPublicObservations().find(
       (observation) => observation.missionId === 'OH-02',
     );
 
-    expect(signalScanner).toMatchObject({
-      readiness: 'pending',
-      slug: 'signal-scanner',
-      localizedNarrativeAvailable: false,
+    expect(aiFrontierRadar).toMatchObject({
+      readiness: 'ready',
+      slug: 'ai-frontier-radar',
+      heroAssetId: 'oh02-ai-frontier-radar-readme',
+      evidenceAssetIds: ['oh02-ai-frontier-radar-readme'],
+      relatedFieldNoteIds: [],
     });
-    expect(signalScanner).not.toHaveProperty('sections');
-    expect(signalScanner).not.toHaveProperty('assets');
-    expect(signalScanner?.missingMaterials).toEqual(
-      expect.arrayContaining([
-        'Attributable repository, README, and development documentation',
-        'Verified input data sources and collection boundaries',
-        'Verified processing workflow and technical explanation',
-        'Real output, screenshot, report, or code evidence with public-use approval',
-        'Owner-approved bilingual narrative, limitations, and unresolved questions',
-      ]),
+    expect(contentRegistry.assets).toContainEqual(
+      expect.objectContaining({
+        id: 'oh02-ai-frontier-radar-readme',
+        associatedObservationIds: ['OH-02'],
+        truthType: 'real',
+        usage: 'evidence',
+      }),
     );
   });
 });

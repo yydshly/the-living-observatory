@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { contentRegistry } from '../../src/content/examples';
@@ -109,6 +111,19 @@ const fixtureRegistry = (): ContentRegistry => {
 };
 
 describe('public and internal content boundary', () => {
+  it('keeps the public-boundary reference aligned with the published registry', () => {
+    const reference = readFileSync(
+      new URL('../../docs/public-content-boundary.md', import.meta.url),
+      'utf8',
+    );
+
+    expect(reference).toContain(
+      'The current Registry has four published Observation records (OH-01, OH-02, OH-04, and OH-05), one pending Observation record (OH-03), and four public Observation URLs.',
+    );
+    expect(reference).toContain('The public query returns only validated ready Observations');
+    expect(reference).toContain('are `noindex, nofollow`.');
+  });
+
   it('keeps pending and unpublished-ready records out of public access while exposing derived internal states', async () => {
     const { createContentAccess } = await import('../../src/content/access');
     const access = createContentAccess(fixtureRegistry());
@@ -157,17 +172,22 @@ describe('public and internal content boundary', () => {
     expect(getPublicFieldNoteMetadata('obs-draft-note', fixtureRegistry())).toBeUndefined();
   });
 
-  it('keeps pending current records out of public access while exposing OH-01', async () => {
+  it('publishes the approved source records while keeping OH-03 internal', async () => {
     const { createContentAccess } = await import('../../src/content/access');
     const access = createContentAccess(contentRegistry);
 
-    expect(access.getPublicObservations().map(({ slug }) => slug)).toEqual(['desktop-girlfriend']);
+    expect(access.getPublicObservations().map(({ missionId }) => missionId)).toEqual([
+      'OH-01',
+      'OH-02',
+      'OH-04',
+      'OH-05',
+    ]);
     expect(access.getInternalObservations().map(({ record }) => record.missionId)).toEqual([
       'OH-01',
       'OH-02',
-      'OH-03',
       'OH-04',
       'OH-05',
+      'OH-03',
     ]);
   });
 
@@ -199,6 +219,9 @@ describe('public and internal content boundary', () => {
       '/en',
       '/zh',
       '/observations/desktop-girlfriend',
+      '/observations/ai-frontier-radar',
+      '/observations/video-capability-lab',
+      '/observations/mcp-2099-agent-console',
       '/field-notes/desktop-girlfriend-source-record',
     ]);
     expect(fixtureUrls).toEqual([
@@ -218,5 +241,12 @@ describe('public and internal content boundary', () => {
     expect(fixtureUrls).not.toContain('/observations/unlisted-observation');
     expect(fixtureUrls).not.toContain('/field-notes/obs-draft-note');
     expect(fixtureUrls).not.toContain('/field-notes/obs-unlisted-note');
+
+    expect(currentUrls).not.toContain('/observations');
+    expect(currentUrls).not.toContain('/observations/companion-habitat');
+    expect(currentUrls).not.toContain('/observations/voice-chamber');
+    expect(currentUrls).not.toContain('/visual-lab/signal-lens');
+    expect(currentUrls).not.toContain('/en/index');
+    expect(currentUrls).not.toContain('/zh/index');
   });
 });

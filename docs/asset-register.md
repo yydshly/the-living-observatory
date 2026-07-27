@@ -4,17 +4,22 @@ The Asset Registry is the single source of truth for every visual, audio, video,
 
 ## Current baseline
 
-There are no registered assets. The following Observation IDs have a pending intake record only:
+Four commit-pinned public README source documents are registered as evidence for the Phase 2 source records. They record repository documentation, never runtime proof.
 
-| Observation | Project           | Intake state |
-| ----------- | ----------------- | ------------ |
-| OH-01       | Companion Habitat | pending      |
-| OH-02       | Signal Scanner    | pending      |
-| OH-03       | Voice Chamber     | pending      |
-| OH-04       | Emotion Cinema    | pending      |
-| OH-05       | Autonomous Core   | pending      |
+| Asset ID                             | Observation | Commit-pinned README source                                                                                                                                                                        | Status                                                                  |
+| ------------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `oh02-ai-frontier-radar-readme`      | OH-02       | [`yydshly/ai-frontier-radar` README at `bcbcf66adbd6fbd17ce922498ded37af303de823`](https://github.com/yydshly/ai-frontier-radar/blob/bcbcf66adbd6fbd17ce922498ded37af303de823/README.md)           | Published, public-use-cleared source evidence                           |
+| `oh04-video-capability-lab-readme`   | OH-04       | [`yydshly/share-get-video` README at `edd3c22d777c32fd67c4028483297c31995e0a3b`](https://github.com/yydshly/share-get-video/blob/edd3c22d777c32fd67c4028483297c31995e0a3b/README.md)               | Published, public-use-cleared source evidence                           |
+| `oh04-chalk-news-video-readme`       | OH-04       | [`yydshly/chalk-news-video` README at `c03f0fcf8c841b8806ce6b3b212b825469bdef3a`](https://github.com/yydshly/chalk-news-video/blob/c03f0fcf8c841b8806ce6b3b212b825469bdef3a/README.md)             | Published, public-use-cleared supporting source evidence for OH-04 only |
+| `oh05-mcp-2099-agent-console-readme` | OH-05       | [`yydshly/mcp-2099-agent-console` README at `2c9a399513b00e5c250e8e363207af97538d4c6b`](https://github.com/yydshly/mcp-2099-agent-console/blob/2c9a399513b00e5c250e8e363207af97538d4c6b/README.md) | Published, public-use-cleared source evidence                           |
 
-Every current intake truthfully states that a source file, provenance, rights information, and public-ready description have not been supplied. A pending intake has no path, URL, source claim, license claim, asset title, or asset description.
+OH-03 is the only Observation with a pending asset intake record:
+
+| Observation | Project       | Intake state |
+| ----------- | ------------- | ------------ |
+| OH-03       | Voice Chamber | pending      |
+
+The pending intake truthfully states that a source file, provenance, rights information, and public-ready description have not been supplied. A pending intake has no path, URL, source claim, license claim, asset title, or asset description.
 
 ## Before registering a real asset
 
