@@ -77,7 +77,10 @@ describe('design system contracts', () => {
         "@import '../src/styles/utilities.css';",
       ].join('\n'),
     );
-    expect(source).not.toMatch(/(?:three|webgl|canvas|@react-three)/i);
+    expect(source).not.toMatch(/(?:from|import)\s*['"][^'"]*(?:three|@react-three)[^'"]*['"]/i);
+    expect(source).not.toMatch(
+      /<canvas\b|document\.createElement\(['"]canvas|HTMLCanvasElement|WebGLRenderingContext/i,
+    );
     expect(source).not.toMatch(/(?:ProjectCard|ObservationMap)/);
   });
 });

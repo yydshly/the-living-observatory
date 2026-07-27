@@ -47,21 +47,30 @@ describe('homepage public content', () => {
   });
 
   it('derives only published public records for the current homepage state', () => {
-    expect(getHomepagePublicState()).toMatchObject({
-      observations: [
-        {
-          missionId: 'OH-01',
-          slug: 'desktop-girlfriend',
-          publicationStatus: 'published',
-        },
-      ],
-      fieldNotes: [
-        {
-          id: 'FN-01-desktop-girlfriend-source-record',
-          slug: 'desktop-girlfriend-source-record',
-          publicationStatus: 'published',
-        },
-      ],
-    });
+    const publicState = getHomepagePublicState();
+
+    expect(
+      publicState.observations.map(({ missionId, slug, publicationStatus }) => ({
+        missionId,
+        slug,
+        publicationStatus,
+      })),
+    ).toEqual([
+      { missionId: 'OH-01', slug: 'desktop-girlfriend', publicationStatus: 'published' },
+      { missionId: 'OH-02', slug: 'ai-frontier-radar', publicationStatus: 'published' },
+      { missionId: 'OH-04', slug: 'video-capability-lab', publicationStatus: 'published' },
+      {
+        missionId: 'OH-05',
+        slug: 'mcp-2099-agent-console',
+        publicationStatus: 'published',
+      },
+    ]);
+    expect(publicState.fieldNotes).toEqual([
+      expect.objectContaining({
+        id: 'FN-01-desktop-girlfriend-source-record',
+        slug: 'desktop-girlfriend-source-record',
+        publicationStatus: 'published',
+      }),
+    ]);
   });
 });

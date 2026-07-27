@@ -6,6 +6,7 @@ import { FieldNotesZeroState } from '../../src/features/homepage/FieldNotesZeroS
 import { PublicFieldNoteRecords } from '../../src/features/homepage/PublicFieldNoteRecords';
 import { PublicObservationRecords } from '../../src/features/homepage/PublicObservationRecords';
 import { PublicObservationsZeroState } from '../../src/features/homepage/PublicObservationsZeroState';
+import { getHomepagePublicState } from '../../src/features/homepage/publicState';
 
 describe('Homepage zero states', () => {
   it('renders the approved public-only Observation and Field Notes zero states', () => {
@@ -60,4 +61,25 @@ describe('Homepage zero states', () => {
       /requires a zero public Field Notes count/,
     );
   });
+
+  it.each(['en', 'zh'] as const)(
+    'replaces only the Observation zero state with public record links for %s',
+    (locale) => {
+      const content = getHomepageContent(locale);
+      const publicState = getHomepagePublicState();
+      const observationMarkup = renderToStaticMarkup(
+        <PublicObservationRecords content={content} observations={publicState.observations} />,
+      );
+      const fieldNotesZeroMarkup = renderToStaticMarkup(
+        <PublicFieldNoteRecords content={content} fieldNotes={[]} />,
+      );
+
+      expect(observationMarkup).not.toContain('public-observations-zero-heading');
+      expect(observationMarkup).toContain('/observations/ai-frontier-radar');
+      expect(observationMarkup).toContain('/observations/video-capability-lab');
+      expect(observationMarkup).toContain('/observations/mcp-2099-agent-console');
+      expect(observationMarkup).not.toContain('voice-chamber');
+      expect(fieldNotesZeroMarkup).toContain(content.fieldNotesZero.heading);
+    },
+  );
 });

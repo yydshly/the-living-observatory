@@ -4,7 +4,7 @@ import { assetRegistry, pendingAssetIntakes } from '../../src/assets/registry';
 import { assetRegistryEntrySchema, type AssetRegistryEntry } from '../../src/assets/schema';
 import { createAssetRepository } from '../../src/assets/repository';
 import { validateAssetRegistry } from '../../src/assets/validation';
-import { contentRegistry, pendingObservations } from '../../src/content/examples';
+import { contentRegistry } from '../../src/content/examples';
 
 const missionId = 'OH-02';
 
@@ -91,7 +91,7 @@ const validate = (assets: AssetRegistryEntry[] = [validPublicImage()]) =>
     assets,
     pendingIntakes: [],
     assetReferences: [],
-    observations: pendingObservations,
+    observations: contentRegistry.observations,
   });
 
 describe('asset registry governance', () => {

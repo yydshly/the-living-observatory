@@ -226,5 +226,12 @@ describe('public and internal content boundary', () => {
     expect(fixtureUrls).not.toContain('/observations/unlisted-observation');
     expect(fixtureUrls).not.toContain('/field-notes/obs-draft-note');
     expect(fixtureUrls).not.toContain('/field-notes/obs-unlisted-note');
+
+    expect(currentUrls).not.toContain('/observations');
+    expect(currentUrls).not.toContain('/observations/companion-habitat');
+    expect(currentUrls).not.toContain('/observations/voice-chamber');
+    expect(currentUrls).not.toContain('/visual-lab/signal-lens');
+    expect(currentUrls).not.toContain('/en/index');
+    expect(currentUrls).not.toContain('/zh/index');
   });
 });

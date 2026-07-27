@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+const phase2PublicRoutes = [
+  ['/observations/ai-frontier-radar', 'public-observation'],
+  ['/observations/video-capability-lab', 'public-observation'],
+  ['/observations/mcp-2099-agent-console', 'public-observation'],
+] as const;
+
 test.describe('localized homepage routes', () => {
   test('serves the localized Homepage with canonical and language alternates', async ({ page }) => {
     for (const [path, language] of [
@@ -50,6 +56,15 @@ test.describe('localized homepage routes', () => {
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', path);
       await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     }
+
+    for (const [path, shell] of phase2PublicRoutes) {
+      const response = await page.goto(path);
+
+      expect(response?.ok()).toBe(true);
+      await expect(page.locator(`[data-route-shell="${shell}"]`)).toBeAttached();
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', path);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    }
   });
 
   test('serves the custom not-found shell for an unknown route', async ({ page }) => {
@@ -57,5 +72,21 @@ test.describe('localized homepage routes', () => {
 
     expect(response?.status()).toBe(404);
     await expect(page.locator('main[data-route-state="not-found"]')).toBeAttached();
+  });
+
+  test('keeps pending and internal-only paths out of the public route shell', async ({ page }) => {
+    const pendingResponse = await page.goto('/observations/voice-chamber');
+
+    expect(pendingResponse?.status()).toBe(404);
+    await expect(page.locator('[data-route-shell="public-observation"]')).toHaveCount(0);
+
+    await page.goto('/observations/companion-habitat');
+    await expect(
+      page.locator('[data-route-shell="internal-observation-prototype"]'),
+    ).toBeAttached();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      /noindex.*nofollow/,
+    );
   });
 });
