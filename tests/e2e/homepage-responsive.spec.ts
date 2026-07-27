@@ -144,33 +144,49 @@ test.describe('Homepage responsive geometry', () => {
 
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto('/en');
+      for (const path of ['/en', '/zh']) {
+        await page.goto(path);
 
-      const eyebrow = requiredBox(
-        await page.locator('[data-homepage-hero] p').first().boundingBox(),
-      );
-      const eyebrowUsesHeroRail = await page
-        .locator('[data-homepage-hero] p')
-        .first()
-        .evaluate((element) => element.parentElement?.hasAttribute('data-homepage-hero') ?? false);
-      const lens = requiredBox(await page.locator('[data-homepage-hero] figure svg').boundingBox());
-      const title = requiredBox(await page.locator('[data-homepage-hero] h1').boundingBox());
-      const actions = await actionBoxes(page);
-      const axisX = await handoffAxisX(page);
-      const documentWidth = await page.evaluate(
-        () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
-      );
+        const eyebrow = requiredBox(
+          await page.locator('[data-homepage-hero] p').first().boundingBox(),
+        );
+        const eyebrowUsesHeroRail = await page
+          .locator('[data-homepage-hero] p')
+          .first()
+          .evaluate((element) => element.parentElement?.hasAttribute('data-homepage-hero') ?? false);
+        const lens = requiredBox(await page.locator('[data-homepage-hero] figure svg').boundingBox());
+        const title = requiredBox(await page.locator('[data-homepage-hero] h1').boundingBox());
+        const actions = await actionBoxes(page);
+        const axisX = await handoffAxisX(page);
+        const documentWidth = await page.evaluate(
+          () => document.scrollingElement?.scrollWidth ?? document.documentElement.scrollWidth,
+        );
 
-      expect(intersects(eyebrow, lens)).toBe(false);
-      expect(intersects(eyebrow, title)).toBe(false);
-      expect(eyebrow.y).toBeGreaterThanOrEqual(lens.y + lens.height);
-      expect(eyebrow.y + eyebrow.height).toBeLessThanOrEqual(title.y);
-      expect(eyebrowUsesHeroRail).toBe(true);
-      expect(documentWidth).toBeLessThanOrEqual(width);
-      for (const action of actions) {
-        expect(action.height).toBeGreaterThanOrEqual(44);
-        expect(axisX - (action.x + action.width)).toBeGreaterThanOrEqual(20);
+        expect(intersects(eyebrow, lens)).toBe(false);
+        expect(intersects(eyebrow, title)).toBe(false);
+        expect(eyebrow.y).toBeGreaterThanOrEqual(lens.y + lens.height);
+        expect(eyebrow.y + eyebrow.height).toBeLessThanOrEqual(title.y);
+        expect(eyebrowUsesHeroRail).toBe(true);
+        expect(documentWidth).toBeLessThanOrEqual(width);
+        for (const action of actions) {
+          expect(action.height).toBeGreaterThanOrEqual(44);
+          expect(axisX - (action.x + action.width)).toBeGreaterThanOrEqual(20);
+        }
       }
+    }
+  });
+
+  test('keeps reduced-motion overflow clipped outside the mobile composition', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const viewport of [
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/en');
+      expect(
+        await page.locator('[data-homepage-hero]').evaluate((hero) => getComputedStyle(hero).overflowX),
+      ).toBe('clip');
     }
   });
 
