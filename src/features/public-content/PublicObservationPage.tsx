@@ -21,7 +21,6 @@ type PublicObservationPageProps = {
 };
 
 export function PublicObservationPage({ observation }: PublicObservationPageProps): ReactElement {
-  const source = observation.externalLinks[0];
   const sourceRecordId = `${observation.slug}-source-record`;
 
   return (
@@ -52,16 +51,17 @@ export function PublicObservationPage({ observation }: PublicObservationPageProp
             <dd>Repository documentation; not independent runtime verification.</dd>
           </div>
         </dl>
-        {source ? (
+        {observation.externalLinks.map((source) => (
           <a
             aria-label={`View source: ${source.label.en} (opens external source in a new tab)`}
             href={source.url}
+            key={source.url}
             rel="noreferrer"
             target="_blank"
           >
             View source: {source.label.en}
           </a>
-        ) : null}
+        ))}
       </section>
 
       <section

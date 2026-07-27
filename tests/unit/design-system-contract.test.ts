@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 const workspaceRoot = join(import.meta.dirname, '..', '..');
@@ -16,7 +17,67 @@ const sourceFilesIn = (directory: string): string[] =>
     return /\.(?:ts|tsx|css)$/.test(entry.name) ? [path] : [];
   });
 
+const isProhibitedThreePackage = (specifier: string) =>
+  specifier === 'three' || specifier.startsWith('three/') || specifier.startsWith('@react-three/');
+
+const hasProhibitedThreeDependency = (source: string) => {
+  const sourceFile = ts.createSourceFile('dependency-check.ts', source, ts.ScriptTarget.Latest);
+  let hasDependency = false;
+
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      isProhibitedThreePackage(node.moduleSpecifier.text)
+    ) {
+      hasDependency = true;
+      return;
+    }
+
+    if (
+      ts.isCallExpression(node) &&
+      node.arguments[0] &&
+      ts.isStringLiteral(node.arguments[0]) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) && node.expression.text === 'require')) &&
+      isProhibitedThreePackage(node.arguments[0].text)
+    ) {
+      hasDependency = true;
+      return;
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+  return hasDependency;
+};
+
+const prohibitedThreeDependencyFixtures = [
+  "import * as THREE from 'three';",
+  "import { Canvas } from '@react-three/fiber';",
+  "const THREE = require('three');",
+  "const fiber = require('@react-three/fiber');",
+  "const THREE = await import('three');",
+  "const fiber = await import('@react-three/fiber');",
+] as const;
+
 describe('design system contracts', () => {
+  it.each(prohibitedThreeDependencyFixtures)(
+    'rejects prohibited Three implementation dependency syntax: %s',
+    (fixture) => {
+      expect(hasProhibitedThreeDependency(fixture)).toBe(true);
+    },
+  );
+
+  it('allows source-record prose that names an external WebGL project without importing it', () => {
+    expect(
+      hasProhibitedThreeDependency(
+        'A commit-pinned README documents a React/WebGL console as source evidence.',
+      ),
+    ).toBe(false);
+  });
+
   it('defines semantic visual, typography, spacing, and interaction tokens', () => {
     const tokens = readWorkspaceFile('src/styles/tokens.css');
 
@@ -77,7 +138,11 @@ describe('design system contracts', () => {
         "@import '../src/styles/utilities.css';",
       ].join('\n'),
     );
-    expect(source).not.toMatch(/(?:from|import)\s*['"][^'"]*(?:three|@react-three)[^'"]*['"]/i);
+    expect(
+      sourceFilesIn(join(workspaceRoot, 'src'))
+        .concat(sourceFilesIn(join(workspaceRoot, 'app')))
+        .some((path) => hasProhibitedThreeDependency(readFileSync(path, 'utf8'))),
+    ).toBe(false);
     expect(source).not.toMatch(
       /<canvas\b|document\.createElement\(['"]canvas|HTMLCanvasElement|WebGLRenderingContext/i,
     );
