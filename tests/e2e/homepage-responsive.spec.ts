@@ -153,8 +153,12 @@ test.describe('Homepage responsive geometry', () => {
         const eyebrowUsesHeroRail = await page
           .locator('[data-homepage-hero] p')
           .first()
-          .evaluate((element) => element.parentElement?.hasAttribute('data-homepage-hero') ?? false);
-        const lens = requiredBox(await page.locator('[data-homepage-hero] figure svg').boundingBox());
+          .evaluate(
+            (element) => element.parentElement?.hasAttribute('data-homepage-hero') ?? false,
+          );
+        const lens = requiredBox(
+          await page.locator('[data-homepage-hero] figure svg').boundingBox(),
+        );
         const title = requiredBox(await page.locator('[data-homepage-hero] h1').boundingBox());
         const actions = await actionBoxes(page);
         const axisX = await handoffAxisX(page);
@@ -185,7 +189,9 @@ test.describe('Homepage responsive geometry', () => {
       await page.setViewportSize(viewport);
       await page.goto('/en');
       expect(
-        await page.locator('[data-homepage-hero]').evaluate((hero) => getComputedStyle(hero).overflowX),
+        await page
+          .locator('[data-homepage-hero]')
+          .evaluate((hero) => getComputedStyle(hero).overflowX),
       ).toBe('clip');
     }
   });
