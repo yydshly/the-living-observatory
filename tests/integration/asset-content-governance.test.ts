@@ -81,6 +81,7 @@ const readyObservation = (): Observation => ({
 
 const relatedFieldNote = (): FieldNote => ({
   id: 'FN-ASSET-GOVERNANCE',
+  slug: 'asset-governance-note',
   type: 'experiment-log',
   title: localized('Asset governance fixture note'),
   abstract: localized('Test-only related content.'),

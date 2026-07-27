@@ -130,6 +130,11 @@ export const pendingObservationSchema = z
 export const fieldNoteSchema = z
   .object({
     id: z.string().trim().min(1),
+    slug: z
+      .string()
+      .trim()
+      .min(1)
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     type: z.enum(['research-record', 'reflection-article', 'experiment-log']),
     title: localizedTextSchema,
     abstract: localizedTextSchema,

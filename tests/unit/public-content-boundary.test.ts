@@ -60,6 +60,7 @@ const assetsFor = (missionId: string): AssetReference[] =>
 
 const noteFor = (missionId: string): FieldNote => ({
   id: `${missionId}-note`,
+  slug: `${missionId.toLowerCase()}-note`,
   type: 'research-record',
   title: localized(`${missionId} note`),
   abstract: localized(`${missionId} abstract`),

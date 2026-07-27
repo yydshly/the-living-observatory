@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { assetRegistry, pendingAssetIntakes } from '../../src/assets/registry';
 import { contentRegistry, pendingObservations } from '../../src/content/examples';
-import type { AssetReference, FieldNote, Observation } from '../../src/content/schema';
+import {
+  fieldNoteSchema,
+  type AssetReference,
+  type FieldNote,
+  type Observation,
+} from '../../src/content/schema';
 import { createContentRepository } from '../../src/content/repository';
 import { assertContentReadiness, validateContentRegistry } from '../../src/content/validation';
 
@@ -12,6 +17,7 @@ const localized = (value: string) => ({ en: `${value} in English`, zh: `${value}
 
 const validFieldNote = (): FieldNote => ({
   id: 'FN-TEST',
+  slug: 'test-field-note',
   type: 'research-record',
   title: localized('Field note title'),
   abstract: localized('Field note abstract'),
@@ -134,6 +140,25 @@ describe('content readiness validation', () => {
     });
 
     expect(result.errors.join('\n')).toContain('OBS-TWO slug');
+  });
+
+  it('accepts a Field Note with a public URL slug', () => {
+    const note = { ...validFieldNote(), id: 'FN-01' };
+
+    expect(
+      fieldNoteSchema.safeParse({ ...note, slug: 'desktop-girlfriend-source-record' }).success,
+    ).toBe(true);
+  });
+
+  it('rejects duplicate Field Note slugs', () => {
+    const note = { ...validFieldNote(), id: 'FN-01', slug: 'desktop-girlfriend-source-record' };
+    const result = validateContentRegistry({
+      observations: [],
+      fieldNotes: [note, { ...note, id: 'FN-02' }],
+      assets: [],
+    });
+
+    expect(result.errors).toContain('FN-02 slug duplicates FN-01');
   });
 
   it('rejects an invalid related content ID', () => {

@@ -111,6 +111,7 @@ export function validateContentRegistry(registry: ContentRegistry): ContentValid
       .map((note) => note.id),
   );
   const slugOwners = new Map<string, string>();
+  const fieldNoteSlugOwners = new Map<string, string>();
 
   const validateAssetForPublicUse = (asset: AssetReference, missionId: string) => {
     if (!['cleared', 'creative-commons', 'public-domain'].includes(asset.licenseStatus)) {
@@ -142,6 +143,13 @@ export function validateContentRegistry(registry: ContentRegistry): ContentValid
   });
 
   parsed.fieldNotes.forEach((note) => {
+    const owner = fieldNoteSlugOwners.get(note.slug);
+    if (owner) {
+      errors.push(`${note.id} slug duplicates ${owner}`);
+    } else {
+      fieldNoteSlugOwners.set(note.slug, note.id);
+    }
+
     note.relatedObservationIds.forEach((missionId) => {
       if (!observationIds.has(missionId)) {
         errors.push(`${note.id} relatedObservationIds references unknown mission ${missionId}`);
